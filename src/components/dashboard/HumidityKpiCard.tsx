@@ -149,7 +149,7 @@ export const HumidityKpiCard: React.FC<HumidityKpiCardProps> = React.memo(
           <div className="-mt-11 text-center">
             <div className={`text-[36px] font-bold tracking-tight tabular-nums leading-none ${valueColor}`}>
               {effectiveHum !== null ? effectiveHum.toFixed(1) : '--'}
-              <span className="text-[16px] font-semibold text-sky-600 ml-1">%RH</span>
+              <span className="text-[18px] font-semibold text-sky-600 ml-1">%</span>
             </div>
             <p className="text-[11px] font-medium text-slate-500 mt-1">
               {effectiveHum !== null ? stabilityLabel : 'Esperando lectura del sensor'}

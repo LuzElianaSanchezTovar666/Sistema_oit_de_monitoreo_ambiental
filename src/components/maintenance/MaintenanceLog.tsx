@@ -145,32 +145,32 @@ export const MaintenanceLog: React.FC<MaintenanceLogProps> = ({
               return (
                 <div
                   key={s.id_sensor}
-                  className="bg-white border border-[#b3c9b8]/80 rounded-[18px] p-4 space-y-3 text-xs flex flex-col justify-between shadow-2xs"
+                  className="bg-slate-50/80 border border-slate-200/85 rounded-[18px] p-4 space-y-3 text-xs flex flex-col justify-between"
                 >
                   <div className="space-y-1.5">
                     <div className="flex items-center justify-between gap-2">
-                      <span className="font-bold text-sm text-[#123729] flex items-center gap-1.5">
+                      <span className="font-bold text-sm text-slate-900 flex items-center gap-1.5">
                         <Cpu className="w-4 h-4 text-[#194c34]" />
                         {s.modelo}
                       </span>
-                      <span className="px-2 py-0.5 rounded-full text-[10px] font-semibold bg-[#eaf4e7] text-[#194c34] border border-[#b3c9b8]">
+                      <span className="px-2 py-0.5 rounded-full text-[10px] font-semibold bg-emerald-50 text-emerald-700 border border-emerald-200">
                         {s.estado}
                       </span>
                     </div>
-                    <div className="text-[#405b4b] font-mono truncate">
+                    <div className="text-slate-500 font-mono truncate">
                       Equipo: {dev?.nombre || s.dispositivo_id}
                     </div>
                   </div>
-                  <div className="pt-2.5 border-t border-[#eaf4e7] space-y-1 font-mono text-[11px] text-[#405b4b]">
+                  <div className="pt-2.5 border-t border-slate-200/70 space-y-1 text-[11px] text-slate-500">
                     <div className="flex items-center justify-between">
                       <span>Última calibración:</span>
-                      <span className="text-[#123729] font-semibold">
+                      <span className="text-slate-900 font-semibold tabular-nums">
                         {new Date(s.ultima_calibracion).toLocaleDateString()}
                       </span>
                     </div>
                     <div className="flex items-center justify-between">
                       <span>Próxima revisión:</span>
-                      <span className="text-[#194c34] font-semibold">90 días</span>
+                      <span className="text-emerald-700 font-semibold">90 días</span>
                     </div>
                   </div>
                 </div>

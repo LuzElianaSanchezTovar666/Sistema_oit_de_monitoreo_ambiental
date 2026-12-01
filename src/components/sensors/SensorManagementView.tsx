@@ -509,9 +509,9 @@ export const SensorManagementView: React.FC<SensorManagementViewProps> = ({
       </div>
 
       {/* Filtros */}
-      <div className="bg-[#fafbf6] border border-[#b3c9b8]/80 rounded-[20px] shadow-[0_2px_12px_rgba(18,55,41,0.04)] p-4 grid grid-cols-1 md:grid-cols-4 gap-3">
+      <div className="bg-white border border-slate-200/85 rounded-[22px] shadow-[0_8px_28px_rgba(15,23,42,0.05)] p-4 sm:p-5 grid grid-cols-1 md:grid-cols-4 gap-3">
         <div className="md:col-span-2 relative">
-          <Search className="w-4 h-4 absolute left-3.5 top-1/2 -translate-y-1/2 text-[#405b4b] pointer-events-none" />
+          <Search className="w-4 h-4 absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400 pointer-events-none" />
           <input
             type="text"
             value={search}

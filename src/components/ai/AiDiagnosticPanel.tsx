@@ -151,7 +151,7 @@ export const AiDiagnosticPanel: React.FC<AiDiagnosticPanelProps> = React.memo(({
       />
 
       {/* Selectores de Ubicación y Sensor */}
-      <div className="flex flex-wrap items-center justify-between gap-3 bg-[#fafbf6] border border-[#b3c9b8]/80 shadow-[0_2px_12px_rgba(18,55,41,0.04)] p-4 rounded-[20px]">
+      <div className="flex flex-wrap items-center justify-between gap-3 bg-white border border-slate-200/85 shadow-[0_6px_22px_rgba(15,23,42,0.04)] p-4 sm:p-5 rounded-[22px]">
         <div className="flex flex-wrap items-center gap-3">
           <label htmlFor="ai-loc" className="text-xs text-slate font-medium">
             Ubicación:
@@ -223,19 +223,19 @@ export const AiDiagnosticPanel: React.FC<AiDiagnosticPanelProps> = React.memo(({
       {/* Tarjeta de Diagnóstico Principal */}
       {report && (
         <div
-          className={`rounded-[16px] bg-sheet-white p-6 space-y-5 border ${
+          className={`rounded-[24px] bg-white p-6 space-y-5 border shadow-[0_8px_28px_rgba(15,23,42,0.05)] ${
             report.es_anomalia
-              ? 'border-emerald-300 shadow-sm'
-              : 'border-sage-mist/60'
+              ? 'border-amber-200'
+              : 'border-slate-200/85'
           }`}
         >
           {/* Fila superior: Estado, Riesgo y Parámetros */}
           <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
             <div className="flex items-center gap-3.5">
               <div
-                className={`w-12 h-12 rounded-full flex items-center justify-center shrink-0 ${
+                className={`w-12 h-12 rounded-2xl flex items-center justify-center shrink-0 ${
                   report.es_anomalia
-                    ? 'bg-emerald-600 text-pure-white shadow-sm'
+                    ? 'bg-amber-50 text-amber-600 border border-amber-200'
                     : 'bg-emerald-50 text-emerald-700 border border-emerald-200'
                 }`}
               >
@@ -248,86 +248,76 @@ export const AiDiagnosticPanel: React.FC<AiDiagnosticPanelProps> = React.memo(({
               <div>
                 <div className="flex flex-wrap items-center gap-2">
                   <span
-                    className={`text-xs px-2.5 py-0.5 rounded-[6px] border font-semibold ${badge.color}`}
+                    className={`text-xs px-2.5 py-0.5 rounded-full border font-semibold ${badge.color}`}
                   >
                     {badge.label}
                   </span>
-                  <span className="text-slate">·</span>
-                  <span className="text-xs text-slate font-mono">
+                  <span className="text-slate-300">·</span>
+                  <span className="text-xs text-slate-500 font-medium">
                     {report.sensor_identificador} ({report.ubicacion_nombre})
                   </span>
                 </div>
-                <h3 className="text-[17px] font-semibold text-bark mt-1">
+                <h3 className="text-lg font-bold text-slate-900 mt-1">
                   {report.es_anomalia
-                    ? 'Comportamiento Estadísticamente Atípico Detectado'
-                    : 'Comportamiento Ambiental Estable y Nominal'}
+                    ? 'Cambio Fuera de lo Normal Detectado'
+                    : 'Comportamiento Ambiental Estable'}
                 </h3>
               </div>
             </div>
 
-            {/* Métricas clave en chips */}
-            <div className="flex flex-wrap items-center gap-2 text-xs font-mono">
-              <div className="px-3 py-1.5 rounded-[8px] bg-cream-paper border border-sage-mist flex items-center gap-1.5">
-                <Thermometer className="w-3.5 h-3.5 text-canopy" />
+            {/* Métricas clave en chips con colores secundarios */}
+            <div className="flex flex-wrap items-center gap-2 text-xs">
+              <div className="px-3 py-1.5 rounded-xl bg-orange-50 border border-orange-200 text-orange-800 font-bold flex items-center gap-1.5 tabular-nums">
+                <Thermometer className="w-3.5 h-3.5 text-orange-600" />
                 <span>
                   {report.temperatura !== null && report.temperatura !== undefined
                     ? `${report.temperatura.toFixed(1)} °C`
-                    : 'N/A'}
+                    : 'Sin dato'}
                 </span>
-                {report.z_score_temp !== null && report.z_score_temp !== undefined && (
-                  <span className="text-slate text-[10px]">
-                    (Z: {report.z_score_temp > 0 ? `+${report.z_score_temp}` : report.z_score_temp}σ)
-                  </span>
-                )}
               </div>
 
-              <div className="px-3 py-1.5 rounded-[8px] bg-cream-paper border border-sage-mist flex items-center gap-1.5">
-                <Droplets className="w-3.5 h-3.5 text-canopy" />
+              <div className="px-3 py-1.5 rounded-xl bg-sky-50 border border-sky-200 text-sky-800 font-bold flex items-center gap-1.5 tabular-nums">
+                <Droplets className="w-3.5 h-3.5 text-sky-600" />
                 <span>
                   {report.humedad !== null && report.humedad !== undefined
-                    ? `${report.humedad.toFixed(1)} %RH`
-                    : 'N/A'}
+                    ? `${report.humedad.toFixed(1)} %`
+                    : 'Sin dato'}
                 </span>
-                {report.z_score_hum !== null && report.z_score_hum !== undefined && (
-                  <span className="text-slate text-[10px]">
-                    (Z: {report.z_score_hum > 0 ? `+${report.z_score_hum}` : report.z_score_hum}σ)
-                  </span>
-                )}
               </div>
 
               <div
-                className={`px-3 py-1.5 rounded-[8px] border font-bold ${
+                className={`px-3 py-1.5 rounded-xl border font-bold tabular-nums ${
                   report.score_ia !== null && report.score_ia !== undefined && report.score_ia >= 0.7
-                    ? 'bg-emerald-100 text-emerald-900 border-emerald-300'
-                    : 'bg-cream-paper text-slate border-sage-mist'
+                    ? 'bg-amber-50 text-amber-800 border-amber-200'
+                    : 'bg-slate-50 text-slate-700 border-slate-200'
                 }`}
-                title="Puntuación de anomalía calculada por Isolation Forest / Z-Score [0.0 - 1.0]"
+                title="Índice de variación calculado por el sistema de análisis inteligente (0 a 1)"
               >
-                Score IA: {report.score_ia !== null && report.score_ia !== undefined ? report.score_ia.toFixed(4) : 'N/A'}
+                Índice de variación: {report.score_ia !== null && report.score_ia !== undefined ? report.score_ia.toFixed(2) : 'N/D'}
               </div>
             </div>
           </div>
 
-          {/* Explicación Técnica */}
-          <div className="bg-cream-paper p-5 rounded-[12px] space-y-2">
-            <h4 className="text-xs font-semibold text-bark font-mono uppercase tracking-wider flex items-center gap-1.5">
-              <BrainCircuit className="w-4 h-4 text-canopy" />
-              Explicación del Comportamiento Detectado
+          {/* Explicación clara */}
+          <div className="bg-slate-50 border border-slate-200/80 p-5 rounded-2xl space-y-2">
+            <h4 className="text-xs font-bold text-slate-800 uppercase tracking-wider flex items-center gap-1.5">
+              <BrainCircuit className="w-4 h-4 text-[#194c34]" />
+              Explicación del comportamiento detectado
             </h4>
-            <p className="text-xs text-bark leading-relaxed font-sans">
+            <p className="text-xs sm:text-sm text-slate-700 leading-relaxed font-sans">
               {report.explicacion}
             </p>
           </div>
 
-          {/* Dos Columnas: Posibles Causas (Hipótesis) y Recomendaciones Operativas */}
+          {/* Dos Columnas: Posibles Causas y Recomendaciones Operativas */}
           <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
             {/* Posibles Causas */}
-            <div className="bg-cream-paper rounded-[12px] p-5 space-y-3">
-              <h4 className="text-xs font-semibold text-bark flex items-center gap-2">
-                <AlertTriangle className="w-4 h-4 text-green-600" />
-                <span>Posibles Causas Orientativas (Hipótesis)</span>
+            <div className="bg-slate-50 border border-slate-200/80 rounded-2xl p-5 space-y-3">
+              <h4 className="text-xs font-bold text-slate-900 flex items-center gap-2">
+                <AlertTriangle className="w-4 h-4 text-amber-600" />
+                <span>Posibles causas</span>
               </h4>
-              <ul className="space-y-2 text-xs text-slate">
+              <ul className="space-y-2 text-xs text-slate-600">
                 {report.posibles_causas.map((causa, idx) => (
                   <li key={idx} className="flex items-start gap-2">
                     <span className="text-canopy font-bold shrink-0 mt-0.5">›</span>

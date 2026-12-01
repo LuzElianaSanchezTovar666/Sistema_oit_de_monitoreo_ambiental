@@ -245,9 +245,9 @@ export const LocationCatalogView: React.FC<LocationCatalogViewProps> = ({
       </div>
 
       {/* Filtros */}
-      <div className="bg-[#fafbf6] border border-[#b3c9b8]/80 rounded-[20px] shadow-[0_2px_12px_rgba(18,55,41,0.04)] p-4 grid grid-cols-1 sm:grid-cols-3 gap-3">
+      <div className="bg-white border border-slate-200/85 rounded-[22px] shadow-[0_8px_28px_rgba(15,23,42,0.05)] p-4 sm:p-5 grid grid-cols-1 sm:grid-cols-3 gap-3">
         <div className="sm:col-span-2 relative">
-          <Search className="w-4 h-4 absolute left-3.5 top-1/2 -translate-y-1/2 text-[#405b4b] pointer-events-none" />
+          <Search className="w-4 h-4 absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400 pointer-events-none" />
           <input
             type="text"
             value={search}
@@ -270,7 +270,7 @@ export const LocationCatalogView: React.FC<LocationCatalogViewProps> = ({
       </div>
 
       {error && (
-        <div className="p-4 rounded-[18px] bg-[#fdecec] border border-[#e2a6ac] text-[#7f1621] text-sm flex items-center gap-2.5">
+        <div className="p-4 rounded-[18px] bg-red-50 border border-red-200 text-red-700 text-sm flex items-center gap-2.5">
           <AlertCircle className="w-4 h-4 shrink-0" />
           <span>{error}</span>
         </div>
@@ -278,7 +278,7 @@ export const LocationCatalogView: React.FC<LocationCatalogViewProps> = ({
 
       {/* Tarjetas del Catálogo */}
       {loading ? (
-        <div className="p-10 flex items-center justify-center gap-3 text-[#405b4b] text-sm bg-[#fafbf6] rounded-[20px] border border-[#b3c9b8]/80">
+        <div className="p-10 flex items-center justify-center gap-3 text-slate-500 text-sm bg-white rounded-[22px] border border-slate-200/85 shadow-[0_6px_22px_rgba(15,23,42,0.04)]">
           <Loader2 className="w-5 h-5 animate-spin text-[#194c34]" />
           <span>Cargando catálogo de zonas...</span>
         </div>
@@ -305,22 +305,22 @@ export const LocationCatalogView: React.FC<LocationCatalogViewProps> = ({
           {items.map((u) => (
             <div
               key={u.ubicacion_id}
-              className="group relative overflow-hidden bg-gradient-to-br from-[#fafbf6] to-[#f2f8f1] border border-[#b3c9b8]/85 rounded-[22px] p-5 shadow-[0_3px_14px_rgba(18,55,41,0.05)] hover:shadow-[0_8px_24px_rgba(18,55,41,0.1)] hover:border-[#78987e] transition-all duration-200 flex flex-col justify-between space-y-4"
+              className="group relative overflow-hidden bg-white border border-slate-200/85 rounded-[22px] p-5 shadow-[0_8px_28px_rgba(15,23,42,0.05)] hover:shadow-[0_12px_32px_rgba(15,23,42,0.09)] hover:border-slate-300 transition-all duration-200 flex flex-col justify-between space-y-4"
             >
               <div
                 className={`absolute top-0 left-0 right-0 h-1 ${
-                  u.estado === 'ACTIVA' ? 'bg-[#194c34]' : 'bg-[#84988a]'
+                  u.estado === 'ACTIVA' ? 'bg-emerald-600' : 'bg-slate-400'
                 }`}
               />
               <div className="space-y-3">
                 <div className="flex items-start justify-between gap-3">
                   <div className="flex items-center gap-3 min-w-0">
-                    <div className="w-10 h-10 rounded-xl bg-[#194c34] text-white flex items-center justify-center shrink-0 shadow-sm">
+                    <div className="w-10 h-10 rounded-2xl bg-emerald-50 border border-emerald-200 text-[#194c34] flex items-center justify-center shrink-0">
                       <MapPin className="w-4 h-4" />
                     </div>
                     <div className="min-w-0">
-                      <h3 className="text-base font-bold text-[#123729] truncate">{u.nombre}</h3>
-                      <span className="inline-block text-[11px] font-mono font-semibold text-[#194c34] bg-[#eaf4e7] border border-[#b3c9b8] px-2 py-0.5 rounded-md mt-0.5">
+                      <h3 className="text-base font-bold text-slate-900 truncate">{u.nombre}</h3>
+                      <span className="inline-block text-[11px] font-mono font-semibold text-[#194c34] bg-slate-100 border border-slate-200 px-2 py-0.5 rounded-md mt-0.5">
                         {u.codigo_area}
                       </span>
                     </div>
@@ -328,26 +328,26 @@ export const LocationCatalogView: React.FC<LocationCatalogViewProps> = ({
                   <span
                     className={`px-2.5 py-1 rounded-full text-[11px] font-semibold shrink-0 border ${
                       u.estado === 'ACTIVA'
-                        ? 'bg-[#e5f5eb] text-[#194c34] border-[#86efac]'
-                        : 'bg-[#eef4f0] text-[#405b4b] border-[#c4d4c7]'
+                        ? 'bg-emerald-50 text-emerald-700 border-emerald-200'
+                        : 'bg-slate-100 text-slate-600 border-slate-200'
                     }`}
                   >
                     {u.estado === 'ACTIVA' ? 'Activa' : 'Inactiva'}
                   </span>
                 </div>
 
-                <div className="flex items-center gap-2 text-xs text-[#405b4b]">
-                  <span className="font-semibold text-[#123729]">Tipo de zona:</span>
-                  <span className="px-2 py-0.5 rounded-full bg-white border border-[#b3c9b8]/70 text-[#265336] font-medium">
+                <div className="flex items-center gap-2 text-xs text-slate-600">
+                  <span className="font-semibold text-slate-800">Tipo de zona:</span>
+                  <span className="px-2.5 py-0.5 rounded-full bg-slate-50 border border-slate-200 text-slate-700 font-medium">
                     {u.tipo}
                   </span>
                 </div>
                 {u.descripcion && (
-                  <p className="text-xs text-[#405b4b] leading-relaxed">{u.descripcion}</p>
+                  <p className="text-xs text-slate-500 leading-relaxed">{u.descripcion}</p>
                 )}
               </div>
 
-              <div className="pt-3 border-t border-[#b3c9b8]/55 flex flex-wrap items-center justify-between gap-2">
+              <div className="pt-3 border-t border-slate-100 flex flex-wrap items-center justify-between gap-2">
                 <button
                   type="button"
                   onClick={() => {
@@ -373,10 +373,10 @@ export const LocationCatalogView: React.FC<LocationCatalogViewProps> = ({
                     <button
                       type="button"
                       onClick={() => handleToggleEstado(u)}
-                      className={`px-3 py-1.5 rounded-full text-xs font-semibold inline-flex items-center gap-1 cursor-pointer border transition-colors ${
+                      className={`px-3 py-1.5 rounded-xl text-xs font-semibold inline-flex items-center gap-1 cursor-pointer border transition-colors ${
                         u.estado === 'ACTIVA'
-                          ? 'bg-[#fdf2f3] border-[#e2a6ac] text-[#a51e2c] hover:bg-[#fde4e7]'
-                          : 'bg-[#eaf4e7] border-[#78987e] text-[#194c34] hover:bg-[#d7e7d8]'
+                          ? 'bg-red-50 border-red-200 text-red-700 hover:bg-red-100'
+                          : 'bg-emerald-50 border-emerald-200 text-emerald-700 hover:bg-emerald-100'
                       }`}
                     >
                       <Power className="w-3 h-3" />

@@ -666,20 +666,20 @@
 
 .console-content .simoa-table-wrap {
   overflow-x: auto;
-  border-radius: 16px;
-  border: 1px solid rgba(179, 201, 184, 0.85);
+  border-radius: 20px;
+  border: 1px solid #e2e8f0;
   background-color: #ffffff;
-  box-shadow: 0 2px 10px rgba(18, 55, 41, 0.04);
+  box-shadow: 0 8px 28px rgba(15, 23, 42, 0.04);
 }
 
 .console-content .simoa-table-wrap thead th {
-  background-color: #e4efe4;
-  color: #123729;
+  background-color: #f8fafc;
+  color: #475569;
   font-weight: 700;
   font-size: 11px;
-  letter-spacing: 0.04em;
+  letter-spacing: 0.05em;
   text-transform: uppercase;
-  border-bottom: 1px solid #b3c9b8;
+  border-bottom: 1px solid #e2e8f0;
 }
 
 .console-content .simoa-table-wrap tbody tr {
@@ -687,7 +687,7 @@
 }
 
 .console-content .simoa-table-wrap tbody tr:hover {
-  background-color: #f3f9f2;
+  background-color: #f8fafc;
 }
 
 .console-content .simoa-btn-primary {
@@ -697,15 +697,15 @@
   gap: 0.5rem;
   background-color: #194c34;
   color: #ffffff;
-  border-radius: 9999px;
+  border-radius: 12px;
   font-weight: 600;
-  box-shadow: 0 3px 10px rgba(25, 76, 52, 0.18);
+  box-shadow: 0 4px 12px rgba(25, 76, 52, 0.2);
   transition: background-color 160ms ease, transform 140ms ease, box-shadow 160ms ease;
 }
 
 .console-content .simoa-btn-primary:hover:enabled {
   background-color: #123729;
-  box-shadow: 0 5px 14px rgba(18, 55, 41, 0.24);
+  box-shadow: 0 6px 16px rgba(18, 55, 41, 0.25);
 }
 
 .console-content .simoa-btn-secondary {
@@ -714,16 +714,17 @@
   justify-content: center;
   gap: 0.5rem;
   background-color: #ffffff;
-  color: #194c34;
-  border: 1px solid #9bb7a1;
-  border-radius: 9999px;
+  color: #334155;
+  border: 1px solid #cbd5e1;
+  border-radius: 12px;
   font-weight: 600;
-  transition: background-color 160ms ease, border-color 160ms ease;
+  transition: background-color 160ms ease, border-color 160ms ease, color 160ms ease;
 }
 
 .console-content .simoa-btn-secondary:hover:enabled {
-  background-color: #eaf4e7;
-  border-color: #194c34;
+  background-color: #f8fafc;
+  border-color: #94a3b8;
+  color: #0f172a;
 }
 
 .console-content .simoa-btn-danger {
@@ -731,15 +732,44 @@
   align-items: center;
   justify-content: center;
   gap: 0.5rem;
-  background-color: #fdf2f3;
-  color: #a51e2c;
-  border: 1px solid #e2a6ac;
-  border-radius: 9999px;
+  background-color: #fef2f2;
+  color: #dc2626;
+  border: 1px solid #fecaca;
+  border-radius: 12px;
   font-weight: 600;
   transition: background-color 160ms ease, border-color 160ms ease;
 }
 
 .console-content .simoa-btn-danger:hover:enabled {
-  background-color: #fde4e7;
-  border-color: #a51e2c;
+  background-color: #fee2e2;
+  border-color: #f87171;
+}
+
+.console-content :is(.bg-deep-abyss, .bg-sheet-white, .steep-card) {
+  background-color: #ffffff;
+  border-color: #e2e8f0;
+  border-radius: 22px;
+  box-shadow: 0 8px 28px rgba(15, 23, 42, 0.05);
+}
+
+.console-content .bg-obsidian-shell {
+  background-color: #f8fafc;
+}
+
+.console-content .border-graphite-fill,
+.console-content .border-graphite-fill\/50,
+.console-content .border-graphite-fill\/60 {
+  border-color: #e2e8f0;
+}
+
+.console-content :is(.apple-pill-input, .apple-pill-select) {
+  border-radius: 12px;
+  border-color: #cbd5e1;
+  background-color: #ffffff;
+  color: #0f172a;
+}
+
+.console-content :is(.apple-pill-input, .apple-pill-select):focus {
+  border-color: #194c34;
+  box-shadow: 0 0 0 3px rgba(25, 76, 52, 0.12);
 }

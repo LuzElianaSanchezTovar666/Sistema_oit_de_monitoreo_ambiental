@@ -370,7 +370,7 @@ export const HistoricalAnalytics: React.FC<HistoricalAnalyticsProps> = React.mem
       />
 
       {/* Panel de Filtros */}
-      <form onSubmit={handleConsultar} className="bg-[#fafbf6] border border-[#b3c9b8]/80 shadow-[0_3px_14px_rgba(18,55,41,0.04)] p-5 sm:p-6 rounded-[22px] space-y-4">
+      <form onSubmit={handleConsultar} className="bg-white border border-slate-200/85 shadow-[0_8px_28px_rgba(15,23,42,0.05)] p-5 sm:p-6 rounded-[24px] space-y-4">
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3">
           <div>
             <label htmlFor="rf10-ubi" className="block text-xs text-slate font-medium mb-1">
@@ -634,58 +634,64 @@ export const HistoricalAnalytics: React.FC<HistoricalAnalyticsProps> = React.mem
 
       {/* Tarjetas KPI Consolidadas (sobre todos los registros filtrados) */}
       <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-        <div className="bg-sheet-white rounded-[16px] p-5 space-y-2">
+        <div className="bg-white rounded-[22px] border border-orange-200/80 shadow-[0_8px_28px_rgba(15,23,42,0.05)] p-5 space-y-2.5">
           <div className="flex items-center justify-between">
-            <span className="text-xs font-semibold text-slate flex items-center gap-1.5">
-              <Thermometer className="w-4 h-4 text-canopy" />
+            <span className="text-xs font-bold text-slate-700 flex items-center gap-2">
+              <span className="w-7 h-7 rounded-xl bg-orange-50 text-orange-600 border border-orange-200 flex items-center justify-center">
+                <Thermometer className="w-4 h-4" />
+              </span>
               Temperatura (°C)
             </span>
-            <span className="text-[11px] font-mono text-slate">
-              {tempStats?.muestras ?? 0} muestras
+            <span className="text-[11px] font-semibold text-slate-500">
+              {tempStats?.muestras ?? 0} lecturas
             </span>
           </div>
-          <div className="text-2xl font-semibold text-canopy font-mono tabular-nums">
+          <div className="text-2xl font-bold text-orange-600 tabular-nums">
             {tempStats?.promedio !== null && tempStats?.promedio !== undefined
               ? `${tempStats.promedio.toFixed(2)} °C`
-              : 'No disponible'}
+              : 'Sin datos'}
           </div>
-          <div className="text-[11px] font-mono text-slate flex flex-wrap gap-x-3 gap-y-1">
+          <div className="text-[11px] text-slate-500 flex flex-wrap gap-x-3 gap-y-1 pt-1 border-t border-slate-100">
             <span>
-              Mín: {tempStats?.minimo !== null && tempStats?.minimo !== undefined ? `${tempStats.minimo} °C` : 'No disponible'}
+              Mín: <strong className="text-slate-800">{tempStats?.minimo !== null && tempStats?.minimo !== undefined ? `${tempStats.minimo} °C` : '—'}</strong>
             </span>
             <span>
-              Máx: {tempStats?.maximo !== null && tempStats?.maximo !== undefined ? `${tempStats.maximo} °C` : 'No disponible'}
+              Máx: <strong className="text-slate-800">{tempStats?.maximo !== null && tempStats?.maximo !== undefined ? `${tempStats.maximo} °C` : '—'}</strong>
             </span>
             <span>
-              σ (muestral):{' '}
-              {tempStats?.desviacion_estandar !== null && tempStats?.desviacion_estandar !== undefined
-                ? `${tempStats.desviacion_estandar} °C`
-                : 'No disponible'}
+              Variación:{' '}
+              <strong className="text-slate-800">
+                {tempStats?.desviacion_estandar !== null && tempStats?.desviacion_estandar !== undefined
+                  ? `${tempStats.desviacion_estandar} °C`
+                  : '—'}
+              </strong>
             </span>
           </div>
         </div>
 
-        <div className="bg-sheet-white rounded-[16px] p-5 space-y-2">
+        <div className="bg-white rounded-[22px] border border-sky-200/80 shadow-[0_8px_28px_rgba(15,23,42,0.05)] p-5 space-y-2.5">
           <div className="flex items-center justify-between">
-            <span className="text-xs font-semibold text-slate flex items-center gap-1.5">
-              <Droplets className="w-4 h-4 text-canopy" />
-              Humedad Relativa (%RH)
+            <span className="text-xs font-bold text-slate-700 flex items-center gap-2">
+              <span className="w-7 h-7 rounded-xl bg-sky-50 text-sky-600 border border-sky-200 flex items-center justify-center">
+                <Droplets className="w-4 h-4" />
+              </span>
+              Humedad del aire (%)
             </span>
-            <span className="text-[11px] font-mono text-slate">
-              {humStats?.muestras ?? 0} muestras
+            <span className="text-[11px] font-semibold text-slate-500">
+              {humStats?.muestras ?? 0} lecturas
             </span>
           </div>
-          <div className="text-2xl font-semibold text-bark font-mono tabular-nums">
+          <div className="text-2xl font-bold text-sky-600 tabular-nums">
             {humStats?.promedio !== null && humStats?.promedio !== undefined
-              ? `${humStats.promedio.toFixed(2)} %RH`
-              : 'No disponible'}
+              ? `${humStats.promedio.toFixed(2)} %`
+              : 'Sin datos'}
           </div>
-          <div className="text-[11px] font-mono text-slate flex flex-wrap gap-x-3 gap-y-1">
+          <div className="text-[11px] text-slate-500 flex flex-wrap gap-x-3 gap-y-1 pt-1 border-t border-slate-100">
             <span>
-              Mín: {humStats?.minimo !== null && humStats?.minimo !== undefined ? `${humStats.minimo} %RH` : 'No disponible'}
+              Mín: <strong className="text-slate-800">{humStats?.minimo !== null && humStats?.minimo !== undefined ? `${humStats.minimo} %` : '—'}</strong>
             </span>
             <span>
-              Máx: {humStats?.maximo !== null && humStats?.maximo !== undefined ? `${humStats.maximo} %RH` : 'No disponible'}
+              Máx: <strong className="text-slate-800">{humStats?.maximo !== null && humStats?.maximo !== undefined ? `${humStats.maximo} %` : '—'}</strong>
             </span>
             <span>
               σ (muestral):{' '}

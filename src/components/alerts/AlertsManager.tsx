@@ -302,10 +302,10 @@ export const AlertsManager: React.FC<AlertsManagerProps> = React.memo(
         </div>
 
         {/* Filtros combinados en backend */}
-        <div className="bg-[#fafbf6] border border-[#b3c9b8]/80 rounded-[20px] shadow-[0_2px_12px_rgba(18,55,41,0.04)] p-4">
+        <div className="bg-white border border-slate-200/85 rounded-[22px] shadow-[0_8px_28px_rgba(15,23,42,0.05)] p-4 sm:p-5">
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-6 gap-2.5 text-xs">
             <div className="relative">
-              <Search className="w-3.5 h-3.5 absolute left-3 top-1/2 -translate-y-1/2 text-[#405b4b] pointer-events-none" />
+              <Search className="w-3.5 h-3.5 absolute left-3 top-1/2 -translate-y-1/2 text-slate-400 pointer-events-none" />
               <input
                 type="text"
                 aria-label="Buscar alertas"
@@ -405,7 +405,7 @@ export const AlertsManager: React.FC<AlertsManagerProps> = React.memo(
         {/* Listado Paginado */}
         <div className="space-y-3">
           {loading ? (
-            <div className="bg-[#fafbf6] border border-[#b3c9b8]/80 rounded-[20px] p-10 flex items-center justify-center gap-2 text-xs text-[#405b4b]">
+            <div className="bg-white border border-slate-200/85 rounded-[22px] p-10 flex items-center justify-center gap-2 text-xs text-slate-500 shadow-[0_6px_22px_rgba(15,23,42,0.04)]">
               <Loader2 className="w-5 h-5 animate-spin text-[#194c34]" />
               <span>Consultando historial de alertas...</span>
             </div>
@@ -421,32 +421,32 @@ export const AlertsManager: React.FC<AlertsManagerProps> = React.memo(
               return (
                 <div
                   key={alt.id_alerta}
-                  className={`relative overflow-hidden bg-[#fafbf6] rounded-[20px] p-5 shadow-[0_3px_14px_rgba(18,55,41,0.05)] transition-all border ${
+                  className={`relative overflow-hidden bg-white rounded-[22px] p-5 shadow-[0_6px_22px_rgba(15,23,42,0.05)] transition-all border ${
                     alt.nivel === 'CRITICA' && estadoNorm !== 'RESUELTA'
-                      ? 'border-[#e2a6ac] bg-gradient-to-r from-[#fffafa] to-[#fafbf6]'
+                      ? 'border-red-200'
                       : estadoNorm === 'PENDIENTE'
-                      ? 'border-[#d3b76b]'
+                      ? 'border-amber-200'
                       : estadoNorm === 'ATENDIDA'
-                      ? 'border-[#a8cbc2]'
-                      : 'border-[#b3c9b8]/80 opacity-95'
+                      ? 'border-sky-200'
+                      : 'border-slate-200/85 opacity-95'
                   }`}
                 >
                   <div
                     className={`absolute top-0 bottom-0 left-0 w-1.5 ${
                       estadoNorm === 'RESUELTA'
-                        ? 'bg-[#194c34]'
+                        ? 'bg-emerald-600'
                         : alt.nivel === 'CRITICA'
-                        ? 'bg-[#a51e2c]'
-                        : 'bg-[#b46906]'
+                        ? 'bg-red-600'
+                        : 'bg-amber-500'
                     }`}
                   />
                   <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pl-2">
                     <div className="flex items-start gap-3.5">
                       <div
-                        className={`w-10 h-10 rounded-xl flex items-center justify-center shrink-0 mt-0.5 shadow-2xs ${
+                        className={`w-10 h-10 rounded-2xl flex items-center justify-center shrink-0 mt-0.5 ${
                           alt.nivel === 'CRITICA'
-                            ? 'bg-[#fde4e7] text-[#a51e2c] border border-[#e2a6ac]'
-                            : 'bg-[#fff3c9] text-[#9a5b04] border border-[#d3b76b]'
+                            ? 'bg-red-50 text-red-600 border border-red-200'
+                            : 'bg-amber-50 text-amber-600 border border-amber-200'
                         }`}
                       >
                         {alt.nivel === 'CRITICA' ? (

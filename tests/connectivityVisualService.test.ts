@@ -161,7 +161,7 @@ test('RF-19: DeviceConnectivityPanel calcula contador global y soporta filtros r
   // Contador global: 1 ONLINE de 3 activos (el 4to es inactivo)
   assert.ok(html.includes('1'), 'Debe mostrar 1 nodo online');
   assert.ok(html.includes('3'), 'Debe mostrar 3 nodos activos en total');
-  assert.ok(html.includes('Contador Global'), 'Debe renderizar encabezado de Contador Global');
+  assert.ok(html.includes('Equipos activos'), 'Debe renderizar encabezado de Equipos activos');
 
   // Filtros rápidos para que el técnico identifique en < 3s
   assert.ok(html.includes('Conectados (1)'));

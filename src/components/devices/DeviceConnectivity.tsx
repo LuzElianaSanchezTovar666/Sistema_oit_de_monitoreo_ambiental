@@ -211,20 +211,22 @@ export function DeviceConnectivityPanel({
 
   return (
     <section
-      aria-label="Supervisión de conectividad de nodos IoT"
-      className="rounded-[16px] bg-sheet-white border border-sage-mist/70 p-5 space-y-4"
+      aria-label="Supervisión de conexión de dispositivos"
+      className="h-full rounded-[24px] bg-white border border-slate-200/85 shadow-[0_8px_28px_rgba(15,23,42,0.05)] p-5 sm:p-6 space-y-4 font-sans"
     >
       {/* Encabezado y Contador Global */}
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-sage-mist/60 pb-3">
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-slate-100 pb-3.5">
         <div>
           <div className="flex items-center gap-2">
-            <Radio className="w-5 h-5 text-canopy animate-pulse" aria-hidden="true" />
-            <h2 className="apple-card-heading text-bark text-[17px] font-semibold">
-              Conectividad de Nodos en Tiempo Real
+            <div className="w-8 h-8 rounded-xl bg-emerald-50 border border-emerald-200 text-[#194c34] flex items-center justify-center shrink-0">
+              <Radio className="w-4 h-4" aria-hidden="true" />
+            </div>
+            <h2 className="text-base font-bold text-slate-900 leading-tight">
+              Conexión de dispositivos
             </h2>
           </div>
-          <p className="text-xs text-slate mt-0.5">
-            Supervisión continua con detección de caídas, nivel de señal WiFi y regla preventiva de cobertura.
+          <p className="text-xs text-slate-500 mt-1">
+            Estado en tiempo real de los equipos y su señal inalámbrica.
           </p>
         </div>
 
@@ -233,47 +235,47 @@ export function DeviceConnectivityPanel({
           <div
             role="status"
             aria-label={`Contador global: ${stats.online} de ${stats.totalActivos} dispositivos conectados`}
-            className="flex items-center gap-3 bg-cream-paper border border-sage-mist rounded-xl px-4 py-2"
+            className="flex items-center gap-3 bg-slate-50 border border-slate-200 rounded-xl px-3.5 py-2 shrink-0"
           >
             <div>
-              <div className="text-[10px] uppercase font-mono tracking-wider text-slate">
-                Contador Global
+              <div className="text-[10px] uppercase font-bold tracking-wider text-slate-500">
+                Equipos activos
               </div>
-              <div className="text-[15px] font-bold text-bark flex items-center gap-1.5">
-                <span className="text-canopy">{stats.online}</span>
-                <span className="text-slate font-normal">de</span>
+              <div className="text-sm font-bold text-slate-900 flex items-center gap-1 tabular-nums">
+                <span className="text-emerald-700">{stats.online}</span>
+                <span className="text-slate-400 font-normal">de</span>
                 <span>{stats.totalActivos}</span>
-                <span className="text-xs font-medium text-slate">conectados</span>
+                <span className="text-[11px] font-medium text-slate-500">en línea</span>
               </div>
             </div>
-            <div className="h-8 w-[1px] bg-sage-mist" />
+            <div className="h-7 w-[1px] bg-slate-200" />
             <div className="text-right">
-              <div className="text-[10px] uppercase font-mono tracking-wider text-slate">Disponibilidad</div>
-              <div className="text-xs font-mono font-bold text-canopy">
-                {stats.totalActivos === 0 ? 'No disponible' : `${stats.pct}%`}
+              <div className="text-[10px] uppercase font-bold tracking-wider text-slate-500">Disponibilidad</div>
+              <div className="text-xs font-bold text-emerald-700 tabular-nums">
+                {stats.totalActivos === 0 ? 'Sin datos' : `${stats.pct}%`}
               </div>
             </div>
           </div>
         )}
       </div>
 
-      {/* Barra de Filtros Rápidos (Identificación en < 3 segundos) */}
+      {/* Barra de Filtros Rápidos */}
       {stats && (
         <div
           role="toolbar"
           aria-label="Filtros rápidos de conectividad"
           className="flex flex-wrap items-center gap-1.5 text-xs"
         >
-          <span className="text-slate text-[11px] font-medium mr-1 flex items-center gap-1">
+          <span className="text-slate-500 text-[11px] font-semibold mr-1 flex items-center gap-1">
             <Filter className="w-3.5 h-3.5" aria-hidden="true" /> Filtrar:
           </span>
           <button
             type="button"
             onClick={() => setFilterMode('ALL')}
-            className={`px-3 py-1 rounded-full font-medium transition-colors cursor-pointer ${
+            className={`px-3 py-1 rounded-full font-semibold transition-colors cursor-pointer ${
               filterMode === 'ALL'
-                ? 'bg-bark text-sheet-white'
-                : 'bg-cream-paper text-slate hover:bg-sage-mist/50'
+                ? 'bg-[#194c34] text-white'
+                : 'bg-slate-100 text-slate-600 hover:bg-slate-200'
             }`}
           >
             Todos ({devices?.length ?? 0})
@@ -281,10 +283,10 @@ export function DeviceConnectivityPanel({
           <button
             type="button"
             onClick={() => setFilterMode('ONLINE')}
-            className={`px-3 py-1 rounded-full font-medium transition-colors cursor-pointer ${
+            className={`px-3 py-1 rounded-full font-semibold transition-colors cursor-pointer ${
               filterMode === 'ONLINE'
-                ? 'bg-canopy text-sheet-white'
-                : 'bg-cream-paper text-slate hover:bg-sage-mist/50'
+                ? 'bg-emerald-600 text-white'
+                : 'bg-slate-100 text-slate-600 hover:bg-slate-200'
             }`}
           >
             Conectados ({stats.online})

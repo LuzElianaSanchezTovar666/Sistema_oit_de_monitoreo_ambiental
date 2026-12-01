@@ -121,18 +121,20 @@ const MqttMonitorPanelInner: React.FC<MqttMonitorPanelProps> = ({ userRole }) =>
   };
 
   return (
-    <div className="bg-sheet-white rounded-[16px] p-5 border border-sage-mist/60 space-y-5">
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-sage-mist/60 pb-3">
-        <div>
-          <div className="flex items-center gap-2">
-            <Radio className="w-5 h-5 text-canopy" />
-            <h2 className="text-[17px] font-semibold text-bark">
+    <div className="bg-white rounded-[24px] p-5 sm:p-6 border border-slate-200/85 shadow-[0_8px_28px_rgba(15,23,42,0.05)] space-y-5 font-sans">
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-slate-100 pb-4">
+        <div className="flex items-start gap-3">
+          <div className="w-10 h-10 rounded-2xl bg-emerald-50 border border-emerald-200 text-[#194c34] flex items-center justify-center shrink-0">
+            <Radio className="w-5 h-5" />
+          </div>
+          <div>
+            <h2 className="text-base sm:text-lg font-bold text-slate-900">
               Monitor de Comunicación y Registros Rechazados
             </h2>
+            <p className="text-xs text-slate-500 mt-0.5">
+              Estado del servicio de comunicación, lecturas válidas recibidas y registros rechazados.
+            </p>
           </div>
-          <p className="text-xs text-slate mt-0.5">
-            Estado del servicio de comunicación, lecturas válidas recibidas y registros rechazados.
-          </p>
         </div>
 
         <div className="flex flex-wrap items-center gap-2">
@@ -141,16 +143,16 @@ const MqttMonitorPanelInner: React.FC<MqttMonitorPanelProps> = ({ userRole }) =>
               type="button"
               onClick={handleInvalidateCache}
               disabled={invalidating}
-              className="px-3.5 py-1.5 rounded-full bg-cream-paper border border-sage-mist hover:border-canopy text-xs font-medium text-bark cursor-pointer disabled:opacity-50"
+              className="simoa-btn-secondary px-3.5 py-1.5 text-xs cursor-pointer disabled:opacity-50"
             >
-              {invalidating ? 'Actualizando caché...' : 'Refrescar caché MQTT'}
+              {invalidating ? 'Actualizando...' : 'Refrescar estado'}
             </button>
           )}
           <button
             type="button"
             onClick={() => void loadData()}
             disabled={loading}
-            className="px-3.5 py-1.5 rounded-full bg-cream-paper border border-sage-mist hover:border-canopy text-xs font-medium text-bark inline-flex items-center gap-1.5 cursor-pointer disabled:opacity-50"
+            className="simoa-btn-secondary px-3.5 py-1.5 text-xs cursor-pointer disabled:opacity-50"
           >
             <RefreshCw className={`w-3.5 h-3.5 ${loading ? 'animate-spin' : ''}`} />
             Actualizar
