@@ -287,7 +287,7 @@ export const LiveTelemetryView: React.FC<LiveTelemetryViewProps> = React.memo(({
               <span
                 role="status"
                 aria-label={`Red IoT: ${globalConnectivityStats.online} de ${globalConnectivityStats.totalActivos} dispositivos conectados`}
-                title="Contador global de nodos IoT conectados al sistema"
+                title="Contador global de dispositivos conectados al sistema"
                 className="hidden md:inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-cream-paper border border-sage-mist text-xs font-medium text-bark"
               >
                 <span className="w-2 h-2 rounded-full bg-emerald-500 animate-pulse" />
@@ -297,37 +297,81 @@ export const LiveTelemetryView: React.FC<LiveTelemetryViewProps> = React.memo(({
                 <span className="text-slate">conectados</span>
               </span>
             )}
+            <span
+              role="status"
+              className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-cream-paper border border-sage-mist text-xs font-medium text-bark"
+            >
+              {rf08StreamConnected && !rf08Stale && recentRows.length > 0 && pressureAge <= 30_000 ? (
+                <>
+                  <span className="w-2 h-2 rounded-full bg-emerald-500 animate-pulse" />
+                  <span className="text-canopy font-semibold">Recibiendo telemetría</span>
+                </>
+              ) : rf08StreamConnected ? (
+                <>
+                  <span className="w-2 h-2 rounded-full bg-amber-500" />
+                  <span className="text-bark">Conexión activa · En espera de mediciones</span>
+                </>
+              ) : (
+                <>
+                  <span className="w-2 h-2 rounded-full bg-slate-400" />
+                  <span className="text-slate">Sin conexión en vivo</span>
+                </>
+              )}
+            </span>
           </div>
           <p className="text-[14px] text-slate mt-1">
             {currentLocation?.descripcion}
           </p>
         </div>
 
-        {/* Pestañas de ubicaciones */}
-        <div className="flex items-center gap-1.5 p-1.5 rounded-[8px] bg-cream-paper overflow-x-auto">
-          {locations.map((loc) => {
-            const isSelected = loc.id_ubicacion === currentLocation?.id_ubicacion;
-            const hasAlert = activeAlerts.some((a) => a.ubicacion_id === loc.id_ubicacion && a.estado !== 'RESUELTA');
-            return (
-              <button
-                key={loc.id_ubicacion}
-                onClick={() => onSelectLocation(loc.id_ubicacion)}
-                className={`flex items-center gap-2 px-4 py-1.5 text-[13px] rounded-full transition-colors whitespace-nowrap cursor-pointer ${
-                  isSelected
-                    ? 'bg-brand-forest text-white font-medium'
-                    : 'text-[#777b86] hover:text-[#17191c]'
-                }`}
-              >
-                <span className="truncate max-w-[160px]" title={loc.nombre}>
-                  {loc.nombre}
-                </span>
-                {hasAlert && (
-                  <span className="w-2 h-2 rounded-full bg-[#15803d] animate-ping" />
-                )}
-              </button>
-            );
-          })}
-        </div>
+        {/* Selector de zonas sin recorte ni scroll horizontal */}
+        {locations.length > 6 ? (
+          <div className="min-w-[240px]">
+            <label htmlFor="live-zone-select" className="sr-only">
+              Seleccionar zona de invernadero
+            </label>
+            <select
+              id="live-zone-select"
+              value={currentLocation?.id_ubicacion || ''}
+              onChange={(e) => onSelectLocation(e.target.value)}
+              className="w-full px-3.5 py-2 rounded-[10px] bg-cream-paper border border-sage-mist text-xs font-medium text-bark"
+            >
+              {locations.map((loc) => {
+                const hasAlert = activeAlerts.some((a) => a.ubicacion_id === loc.id_ubicacion && a.estado !== 'RESUELTA');
+                return (
+                  <option key={loc.id_ubicacion} value={loc.id_ubicacion}>
+                    {loc.nombre} ({loc.codigo_area}){hasAlert ? ' · Alerta activa' : ''}
+                  </option>
+                );
+              })}
+            </select>
+          </div>
+        ) : (
+          <div className="flex flex-wrap items-center gap-1.5 p-1.5 rounded-[12px] bg-cream-paper">
+            {locations.map((loc) => {
+              const isSelected = loc.id_ubicacion === currentLocation?.id_ubicacion;
+              const hasAlert = activeAlerts.some((a) => a.ubicacion_id === loc.id_ubicacion && a.estado !== 'RESUELTA');
+              return (
+                <button
+                  key={loc.id_ubicacion}
+                  onClick={() => onSelectLocation(loc.id_ubicacion)}
+                  className={`flex items-center gap-2 px-3.5 py-1.5 text-[13px] rounded-full transition-colors cursor-pointer ${
+                    isSelected
+                      ? 'bg-brand-forest text-white font-medium'
+                      : 'text-[#777b86] hover:text-[#17191c]'
+                  }`}
+                >
+                  <span className="text-left" title={loc.nombre}>
+                    {loc.nombre}
+                  </span>
+                  {hasAlert && (
+                    <span className="w-2 h-2 rounded-full bg-[#15803d] animate-ping shrink-0" />
+                  )}
+                </button>
+              );
+            })}
+          </div>
+        )}
       </div>
 
       {/* Banner de Alerta Crítica Activa si existe */}
@@ -359,11 +403,11 @@ export const LiveTelemetryView: React.FC<LiveTelemetryViewProps> = React.memo(({
         </div>
       )}
 
-      {/* Filtro por Dispositivo MySQL en ubicación actual (RF-05) */}
+      {/* Filtro por Dispositivo en ubicación actual */}
       {mysqlDevicesInLoc && mysqlDevicesInLoc.length > 0 && (
         <div className="flex flex-wrap items-center justify-between gap-3 bg-sheet-white px-5 py-3 rounded-[16px]">
           <div className="text-xs text-slate">
-            <span className="font-semibold text-bark">Dispositivo en MySQL:</span>{' '}
+            <span className="font-semibold text-bark">Dispositivo activo:</span>{' '}
             {activeSensorConfig ? (
               <span className="inline-flex items-center gap-2">
                 <span className="sensor-badge-purple">
@@ -374,13 +418,13 @@ export const LiveTelemetryView: React.FC<LiveTelemetryViewProps> = React.memo(({
                 </span>
               </span>
             ) : (
-              <span>Sin sensor vinculado en MySQL</span>
+              <span>Sin sensor vinculado</span>
             )}
           </div>
           <select
             value={effectiveDeviceId}
             onChange={(e) => setSelectedMysqlDeviceId(e.target.value)}
-            aria-label="Filtrar por dispositivo en MySQL"
+            aria-label="Filtrar por dispositivo"
             className="px-3 py-1.5 rounded-[8px] bg-cream-paper border border-sage-mist text-xs text-bark font-mono"
           >
             <option value="ALL">Todos los dispositivos ({mysqlDevicesInLoc.length})</option>
@@ -478,75 +522,90 @@ export const LiveTelemetryView: React.FC<LiveTelemetryViewProps> = React.memo(({
               Lecturas recientes
             </h3>
             <span className="px-2 py-0.5 rounded-[5px] bg-cream-paper text-canopy text-[10px] font-mono flex items-center gap-1">
-              <Database className="w-3 h-3" /> MySQL
+              <Database className="w-3 h-3" /> Historial en vivo
             </span>
           </div>
         </div>
 
-        {/* Cabecera fija para la lista virtualizada */}
-        <div className="grid grid-cols-6 bg-cream-paper text-slate font-mono text-[11px] uppercase tracking-wider border-b border-sage-mist/60 px-5 py-2.5">
-          <div>ID Paquete</div>
-          <div>Estampa de Tiempo</div>
-          <div className="text-right">Temperatura</div>
-          <div className="text-right">Humedad</div>
-          <div className="text-right">Score ML</div>
-          <div className="text-center">Estado</div>
-        </div>
-
-        {/* VirtualList: solo renderiza las filas visibles en el viewport */}
-        <VirtualList
-          items={recentRows}
-          rowHeight={42}
-          viewportHeight={252}
-          keyExtractor={(m) => m.id_medicion}
-          renderItem={(m) => (
-            <div
-              className="grid grid-cols-6 items-center px-5 h-[42px] border-b border-sage-mist/30 hover:bg-cream-paper/50 transition-colors font-mono text-xs tabular-nums"
-            >
-              <div className="text-slate truncate">{m.id_medicion.slice(-10)}</div>
-              <div className="text-bark">
-                {new Date(m.timestamp).toLocaleTimeString()}
-              </div>
-              <div
-                className={`text-right font-semibold ${
-                  m.temperatura !== null && m.temperatura > (activeSensorConfig?.limites.temp_max ?? 30)
-                    ? 'text-[#15803d]'
-                    : 'text-canopy'
-                }`}
-              >
-                {m.temperatura === null ? '—' : m.temperatura.toFixed(2) + ' °C'}
-              </div>
-              <div className="text-right text-bark">
-                {m.humedad === null ? '—' : m.humedad.toFixed(1) + ' %RH'}
-              </div>
-              <div className="text-right text-slate">{m.score_anomalia_ia ?? '—'}</div>
-              <div className="text-center">
-                {m.es_fuera_de_umbral ? (
-                  <span className="inline-flex items-center gap-1 text-[11px] font-sans text-[#15803d] font-semibold">
-                    <AlertTriangle className="w-3 h-3" /> Alerta
-                  </span>
-                ) : (
-                  <span className="inline-flex items-center gap-1 text-[11px] font-sans text-canopy font-medium">
-                    <CheckCircle2 className="w-3 h-3" /> Registrado
-                  </span>
-                )}
-              </div>
+        {recentRows.length === 0 ? (
+          <div className="p-8 text-center space-y-1.5">
+            <p className="text-sm font-medium text-bark">
+              Aún no hay lecturas recientes para esta zona
+            </p>
+            <p className="text-xs text-slate">
+              {mysqlDevicesInLoc && mysqlDevicesInLoc.length === 0
+                ? 'No hay dispositivos vinculados a esta zona todavía. Registra un dispositivo para comenzar a recibir mediciones.'
+                : 'La conexión está lista. Cuando los dispositivos envíen mediciones, aparecerán aquí automáticamente.'}
+            </p>
+          </div>
+        ) : (
+          <>
+            {/* Cabecera fija para la lista virtualizada */}
+            <div className="grid grid-cols-6 bg-cream-paper text-slate font-mono text-[11px] uppercase tracking-wider border-b border-sage-mist/60 px-5 py-2.5">
+              <div>Registro</div>
+              <div>Hora de lectura</div>
+              <div className="text-right">Temperatura</div>
+              <div className="text-right">Humedad</div>
+              <div className="text-right">Índice de anomalía</div>
+              <div className="text-center">Estado</div>
             </div>
-          )}
-        />
+
+            {/* VirtualList: solo renderiza las filas visibles en el viewport */}
+            <VirtualList
+              items={recentRows}
+              rowHeight={42}
+              viewportHeight={252}
+              keyExtractor={(m) => m.id_medicion}
+              renderItem={(m) => (
+                <div
+                  className="grid grid-cols-6 items-center px-5 h-[42px] border-b border-sage-mist/30 hover:bg-cream-paper/50 transition-colors font-mono text-xs tabular-nums"
+                >
+                  <div className="text-slate truncate">{m.id_medicion.slice(-10)}</div>
+                  <div className="text-bark">
+                    {new Date(m.timestamp).toLocaleTimeString()}
+                  </div>
+                  <div
+                    className={`text-right font-semibold ${
+                      m.temperatura !== null && m.temperatura > (activeSensorConfig?.limites.temp_max ?? 30)
+                        ? 'text-[#15803d]'
+                        : 'text-canopy'
+                    }`}
+                  >
+                    {m.temperatura === null ? '—' : m.temperatura.toFixed(2) + ' °C'}
+                  </div>
+                  <div className="text-right text-bark">
+                    {m.humedad === null ? '—' : m.humedad.toFixed(1) + ' %RH'}
+                  </div>
+                  <div className="text-right text-slate">{m.score_anomalia_ia ?? '—'}</div>
+                  <div className="text-center">
+                    {m.es_fuera_de_umbral ? (
+                      <span className="inline-flex items-center gap-1 text-[11px] font-sans text-[#15803d] font-semibold">
+                        <AlertTriangle className="w-3 h-3" /> Alerta
+                      </span>
+                    ) : (
+                      <span className="inline-flex items-center gap-1 text-[11px] font-sans text-canopy font-medium">
+                        <CheckCircle2 className="w-3 h-3" /> Registrado
+                      </span>
+                    )}
+                  </div>
+                </div>
+              )}
+            />
+          </>
+        )}
       </div>
 
-      {/* RF-03: Dispositivos y Mediciones Históricas en MySQL por Ubicación */}
+      {/* Dispositivos y Mediciones Históricas por Ubicación */}
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
         <DeviceConnectivityPanel devices={mysqlDevicesInLoc ?? null} />
 
         <div className="bg-sheet-white rounded-[16px] p-5 space-y-3">
           <div className="flex items-center justify-between">
             <h3 className="text-[15px] font-semibold text-bark">
-              Agrupación de mediciones por ubicación (MySQL)
+              Resumen de mediciones por zona
             </h3>
             <span className="text-[11px] font-mono text-slate">
-              {mysqlMediciones.length} en recinto actual
+              {mysqlMediciones.length} en esta zona
             </span>
           </div>
           <div className="space-y-2 text-xs">

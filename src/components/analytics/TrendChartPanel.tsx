@@ -393,7 +393,7 @@ const SingleSeriesSvgChart: React.FC<SingleSeriesSvgChartProps> = React.memo(
             </span>
             <span className="inline-flex items-center gap-1.5">
               <span className="w-2.5 h-2.5 rotate-45 bg-signal-yellow" />
-              {anomaliasDisponibles ? 'Anomalía IA (RF-18)' : 'Anomalía IA (RF-18 pendiente)'}
+              {anomaliasDisponibles ? 'Anomalía IA' : 'Anomalía IA (pendiente)'}
             </span>
           </div>
         </div>
@@ -453,7 +453,7 @@ export const TrendChartPanel: React.FC<TrendChartPanelProps> = React.memo(
         <div className="flex flex-wrap items-center justify-between gap-2 px-1">
           <h2 className="text-[15px] font-semibold text-bark flex items-center gap-2">
             <Sparkles className="w-4 h-4 text-canopy" />
-            <span>Gráficos de Tendencia Dinámicos (SVG · RF-11)</span>
+            <span>Gráficos de Tendencia Dinámicos</span>
           </h2>
           {trendData && (
             <span className="text-[11px] font-mono text-slate">

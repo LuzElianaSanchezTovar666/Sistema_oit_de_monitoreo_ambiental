@@ -63,8 +63,8 @@ def rf16_test_context():
 
     with db_cursor() as cursor:
         cursor.execute(
-            "INSERT INTO ubicaciones (ubicacion_id, nombre, codigo_area, tipo, estado) VALUES (%s, %s, %s, 'Laboratorio', 'ACTIVA')",
-            (location_id, f"Lab RF16 {tag}", f"L{tag[:4]}"),
+            "INSERT INTO ubicaciones (ubicacion_id, nombre, codigo_area, tipo, estado) VALUES (%s, %s, %s, 'Invernadero', 'ACTIVA')",
+            (location_id, f"Invernadero RF16 {tag}", f"L{tag[:4]}"),
         )
         mac = "02:" + ":".join([tag[k:k+2] for k in range(0, 8, 2)]) + ":16"
         cursor.execute(

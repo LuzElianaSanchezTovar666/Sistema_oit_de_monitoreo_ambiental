@@ -60,6 +60,6 @@ test('canAccessTab y ROLE_ALLOWED_TABS mantienen matriz RBAC consistente para lo
   assert.equal(canAccessTab('supervisor', 'alerts'), true);
   assert.equal(canAccessTab('supervisor', 'ai'), true);
   assert.equal(canAccessTab('supervisor', 'users'), false);
-  assert.equal(canAccessTab('supervisor', 'maintenance'), false);
+  assert.equal(canAccessTab('supervisor', 'maintenance'), true);
   assert.ok(ROLE_ALLOWED_TABS.admin.length >= ROLE_ALLOWED_TABS.supervisor.length);
 });

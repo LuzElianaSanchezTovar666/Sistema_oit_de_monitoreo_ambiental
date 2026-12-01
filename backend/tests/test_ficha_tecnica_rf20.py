@@ -66,10 +66,10 @@ def rf20_device_fixture():
         cursor.execute(
             """
             INSERT INTO ubicaciones (ubicacion_id, nombre, codigo_area, tipo, descripcion, estado)
-            VALUES (%s, %s, %s, 'Laboratorio', 'Ubicacion RF20', 'ACTIVA'),
-                   (%s, %s, %s, 'Almacén', 'Ubicacion 2 RF20', 'ACTIVA')
+            VALUES (%s, %s, %s, 'Invernadero', 'Ubicacion RF20', 'ACTIVA'),
+                   (%s, %s, %s, 'Cultivo', 'Ubicacion 2 RF20', 'ACTIVA')
             """,
-            (ubi_id, f"Sala Principal {tag}", f"SP-{tag[:4]}", ubi2_id, f"Laboratorio {tag}", f"LAB-{tag[:4]}"),
+            (ubi_id, f"Invernadero Principal {tag}", f"SP-{tag[:4]}", ubi2_id, f"Zona Cultivo {tag}", f"CULT-{tag[:4]}"),
         )
         # Dispositivo 1
         cursor.execute(
@@ -89,7 +89,7 @@ def rf20_device_fixture():
                 f"AA:BB:CC:{tag[:2].upper()}:{tag[2:4].upper()}:{tag[4:6].upper()}",
                 "192.168.1.150",
                 ubi_id,
-                f"Sala Principal {tag}",
+                f"Invernadero Principal {tag}",
                 f"client-{tag}",
                 f"simoa/dispositivos/NODE-{tag[:6]}/telemetria",
                 f"user-{tag}",
@@ -113,7 +113,7 @@ def rf20_device_fixture():
                 f"Nodo Vacio {tag}",
                 f"11:22:33:{tag[:2].upper()}:{tag[2:4].upper()}:{tag[4:6].upper()}",
                 ubi_id,
-                f"Sala Principal {tag}",
+                f"Invernadero Principal {tag}",
                 f"client-empty-{tag}",
                 f"simoa/dispositivos/EMPTY-{tag[:6]}/telemetria",
                 f"user-empty-{tag}",
@@ -308,7 +308,7 @@ def test_patch_technical_parameters_rn22(rf20_device_fixture):
             "firmware_version": "v1.4.3",
             "ip_address": "192.168.10.88",
             "ubicacion_id": ubi2_id,
-            "observacion_tecnica": "Nodo reubicado en Laboratorio y actualizado a v1.4.3",
+            "observacion_tecnica": "Nodo reubicado en Zona Cultivo y actualizado a v1.4.3",
         },
         headers={"Authorization": f"Bearer {token_tec}"},
     )

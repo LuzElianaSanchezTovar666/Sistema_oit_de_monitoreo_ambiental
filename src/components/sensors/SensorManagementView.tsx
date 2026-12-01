@@ -439,7 +439,7 @@ export const SensorManagementView: React.FC<SensorManagementViewProps> = ({
     <div className="space-y-6 animate-fadeIn">
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div>
-          <p className="sauce-eyebrow text-neon-pulse">RF-04 · INSTRUMENTACIÓN MYSQL</p>
+          <p className="sauce-eyebrow text-neon-pulse">SENSORES DEL INVERNADERO</p>
           <h1 className="text-2xl font-medium text-pure-white mt-1">
             Registro y Vinculación de Sensores Ambientales
           </h1>
@@ -463,7 +463,7 @@ export const SensorManagementView: React.FC<SensorManagementViewProps> = ({
               className="px-4 py-2.5 rounded-[56px] bg-deep-abyss border border-neon-pulse/60 text-neon-pulse hover:bg-neon-pulse/10 text-xs font-medium inline-flex items-center gap-2 cursor-pointer"
             >
               <Sliders className="w-3.5 h-3.5" />
-              Configurar Umbrales (RF-12)
+              Configurar Umbrales
             </button>
           )}
 
@@ -642,7 +642,7 @@ export const SensorManagementView: React.FC<SensorManagementViewProps> = ({
           <div className="bg-deep-abyss border border-graphite-fill rounded-[20px] w-full max-w-lg p-6 space-y-4 text-pure-white max-h-[90vh] overflow-y-auto">
             <div className="flex items-center justify-between">
               <h2 className="text-lg font-medium">
-                {editing ? 'Editar sensor ambiental' : 'Registrar y vincular sensor (RF-04)'}
+                {editing ? 'Editar sensor ambiental' : 'Registrar y vincular sensor'}
               </h2>
               <button onClick={() => setFormOpen(false)} className="text-slate-text hover:text-pure-white cursor-pointer">
                 <X className="w-4 h-4" />
@@ -810,7 +810,7 @@ export const SensorManagementView: React.FC<SensorManagementViewProps> = ({
           <div className="bg-deep-abyss border border-signal-yellow/50 rounded-[20px] w-full max-w-md p-6 space-y-4 text-pure-white">
             <div className="flex items-center gap-2 text-signal-yellow">
               <ShieldAlert className="w-5 h-5" />
-              <h3 className="text-lg font-medium">Cambiar estado operativo (RN-05)</h3>
+              <h3 className="text-lg font-medium">Cambiar estado operativo</h3>
             </div>
             <p className="text-xs text-slate-text">
               Sensor: <strong className="text-pure-white font-mono">{estadoTarget.identificador}</strong>
@@ -827,7 +827,7 @@ export const SensorManagementView: React.FC<SensorManagementViewProps> = ({
             </select>
             {(nuevoEstado === 'FALLA' || nuevoEstado === 'CALIBRACION') && (
               <p className="text-xs text-signal-yellow bg-signal-yellow/10 p-3 rounded-[10px]">
-                Regla RN-05: mientras permanezca en {nuevoEstado}, las mediciones conservarán su trazabilidad pero no dispararán alertas de producción ni se eliminarán mediciones previas.
+                Mientras permanezca en {nuevoEstado}, las mediciones conservarán su trazabilidad pero no dispararán alertas de producción ni se eliminarán mediciones previas.
               </p>
             )}
             <div className="flex justify-end gap-2 pt-2">
@@ -859,7 +859,7 @@ export const SensorManagementView: React.FC<SensorManagementViewProps> = ({
             <div className="flex items-center justify-between">
               <div>
                 <p className="sauce-eyebrow text-neon-pulse">
-                  RF-12 · LÍMITES Y UMBRALES AMBIENTALES · {cfgModalSensor.modelo}
+                  LÍMITES Y UMBRALES AMBIENTALES · {cfgModalSensor.modelo}
                 </p>
                 <h3 className="text-lg font-medium">
                   Configuración de umbrales ({cfgModalSensor.identificador})
@@ -878,7 +878,7 @@ export const SensorManagementView: React.FC<SensorManagementViewProps> = ({
               <div>
                 <label className="block text-[11px] text-slate-text mb-1">Ubicación</label>
                 <select
-                  aria-label="Seleccionar ubicación RF-12"
+                  aria-label="Seleccionar ubicación"
                   value={cfgUbicacionId}
                   onChange={(e) => {
                     const uid = e.target.value;
@@ -907,7 +907,7 @@ export const SensorManagementView: React.FC<SensorManagementViewProps> = ({
               <div>
                 <label className="block text-[11px] text-slate-text mb-1">Dispositivo</label>
                 <select
-                  aria-label="Seleccionar dispositivo RF-12"
+                  aria-label="Seleccionar dispositivo"
                   value={cfgDispositivoId}
                   onChange={(e) => {
                     const did = e.target.value;
@@ -937,7 +937,7 @@ export const SensorManagementView: React.FC<SensorManagementViewProps> = ({
               <div>
                 <label className="block text-[11px] text-slate-text mb-1">Sensor</label>
                 <select
-                  aria-label="Seleccionar sensor RF-12"
+                  aria-label="Seleccionar sensor"
                   value={cfgModalSensor.id_sensor}
                   onChange={(e) => {
                     const target = items.find((x) => x.id_sensor === e.target.value);
@@ -1263,7 +1263,7 @@ export const SensorManagementView: React.FC<SensorManagementViewProps> = ({
           <div className="bg-deep-abyss border border-graphite-fill rounded-[20px] w-full max-w-xl p-6 space-y-4 text-pure-white max-h-[90vh] overflow-y-auto">
             <div className="flex items-center justify-between">
               <div>
-                <p className="sauce-eyebrow text-neon-pulse">RF-05 · MAGNITUDES Y UNIDADES ESTÁNDAR</p>
+                <p className="sauce-eyebrow text-neon-pulse">MAGNITUDES Y UNIDADES ESTÁNDAR</p>
                 <h3 className="text-lg font-medium">
                   Variables monitoreadas ({varsModalSensor.identificador})
                 </h3>
@@ -1319,7 +1319,7 @@ export const SensorManagementView: React.FC<SensorManagementViewProps> = ({
 
                 <div className="space-y-2.5">
                   <p className="text-xs font-medium text-pure-white">
-                    Variables soportadas por {varsConfig.modelo} (unidades estándar inmutables RN-06):
+                    Variables soportadas por {varsConfig.modelo} (unidades estándar inmutables):
                   </p>
 
                   {varsConfig.variables_disponibles.some((v) => v.variable === 'temperatura') && (

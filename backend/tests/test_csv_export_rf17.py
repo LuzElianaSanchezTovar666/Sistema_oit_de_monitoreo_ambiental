@@ -63,8 +63,8 @@ def rf17_test_context():
 
     with db_cursor() as cursor:
         cursor.execute(
-            "INSERT INTO ubicaciones (ubicacion_id, nombre, codigo_area, tipo, estado) VALUES (%s, %s, %s, 'Laboratorio', 'ACTIVA')",
-            (location_id, f"Lab CSV {tag}", f"C{tag[:4]}"),
+            "INSERT INTO ubicaciones (ubicacion_id, nombre, codigo_area, tipo, estado) VALUES (%s, %s, %s, 'Invernadero', 'ACTIVA')",
+            (location_id, f"Invernadero CSV {tag}", f"C{tag[:4]}"),
         )
         mac = "02:" + ":".join([tag[k:k+2] for k in range(0, 8, 2)]) + ":17"
         # Nombre de dispositivo con prefijo de inyección de fórmula para probar RN-19

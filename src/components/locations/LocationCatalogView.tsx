@@ -186,12 +186,12 @@ export const LocationCatalogView: React.FC<LocationCatalogViewProps> = ({
     <div className="space-y-6 animate-fadeIn">
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div>
-          <p className="sauce-eyebrow text-neon-pulse">RF-03 · CATÁLOGO MYSQL</p>
+          <p className="sauce-eyebrow text-neon-pulse">ZONAS PRODUCTIVAS</p>
           <h1 className="text-2xl font-medium text-pure-white mt-1">
             Zonas del Invernadero y Áreas de Monitoreo
           </h1>
           <p className="text-sm text-slate-text mt-0.5">
-            Administra las zonas del invernadero, códigos de área y dispositivos asignados con reglas RN-04.
+            Administra las zonas del invernadero, códigos de área y dispositivos asignados.
           </p>
         </div>
 

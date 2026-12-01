@@ -58,8 +58,8 @@ def rf19_environment():
     nodes = [node_online, node_weak, node_exact, node_offline, node_inactive]
     with db_cursor() as cursor:
         cursor.execute(
-            "INSERT INTO ubicaciones (ubicacion_id, nombre, codigo_area, tipo, estado) VALUES (%s, %s, %s, 'Laboratorio', 'ACTIVA')",
-            (loc_id, f"Lab RF19 {tag}", tag[:8]),
+            "INSERT INTO ubicaciones (ubicacion_id, nombre, codigo_area, tipo, estado) VALUES (%s, %s, %s, 'Invernadero', 'ACTIVA')",
+            (loc_id, f"Invernadero RF19 {tag}", tag[:8]),
         )
         for i, dev_id in enumerate(nodes):
             mac = "04:" + ":".join([tag[k:k + 2] for k in range(0, 8, 2)] + [f"{i:02X}"])

@@ -107,7 +107,7 @@ export const TemperatureKpiCard: React.FC<TemperatureKpiCardProps> = React.memo(
                 ? `Banda: ${tempMin.toFixed(1)}° - ${tempMax.toFixed(1)}°C`
                 : 'Rango: Sin configurar'}
             </span>
-            <span title={snapshot?.z_score_motivo || 'Z-Score estadístico RF-08'}>
+            <span title={snapshot?.z_score_motivo || 'Análisis estadístico de temperatura'}>
               Z: {zScoreDisplay}
             </span>
           </div>

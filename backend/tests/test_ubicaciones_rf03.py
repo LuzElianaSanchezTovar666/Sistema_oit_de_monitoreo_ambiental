@@ -178,7 +178,7 @@ def test_rf03_asignacion_reasignacion_historial_mediciones_y_rn04():
         assert dev_res.json()["dispositivo"]["ubicacion_id"] == "ubi-lab-01"
         assert dev_res.json()["dispositivo"]["ubicacion"] == "Zona de Germinación y Semilleros"
 
-        # Insertar medición histórica mientras el dispositivo estaba en Laboratorio (ubi-lab-01)
+        # Insertar medición histórica mientras el dispositivo estaba en Zona de Germinación (ubi-lab-01)
         with db_cursor() as cursor:
             cursor.execute(
                 "INSERT INTO mediciones (dispositivo_id, ubicacion_id, temperatura, humedad) VALUES (%s, %s, 21.4, 52.0)",
@@ -203,7 +203,7 @@ def test_rf03_asignacion_reasignacion_historial_mediciones_y_rn04():
             == 400
         )
 
-        # RN-04: Impedir desactivar Laboratorio porque tiene dispositivo activo asociado
+        # RN-04: Impedir desactivar Zona de Germinación porque tiene dispositivo activo asociado
         block_deact = client.patch(
             "/api/ubicaciones/ubi-lab-01/estado",
             json={"estado": "INACTIVA"},
@@ -233,14 +233,14 @@ def test_rf03_asignacion_reasignacion_historial_mediciones_y_rn04():
         assert hist_items[0]["ubicacion_nueva_id"] == "ubi-bio-02"
         assert hist_items[0]["usuario_responsable_correo"] == "admin.rf03@simoa-ejemplo.org"
 
-        # Insertar nueva medición ya estando en Bioterio (ubi-bio-02)
+        # Insertar nueva medición ya estando en Zona de Cultivo Hidropónico (ubi-bio-02)
         with db_cursor() as cursor:
             cursor.execute(
                 "INSERT INTO mediciones (dispositivo_id, ubicacion_id, temperatura, humedad) VALUES (%s, %s, 24.8, 60.5)",
                 (disp_id, "ubi-bio-02"),
             )
 
-        # Consultar dispositivos de Bioterio (debe incluir el dispositivo reasignado)
+        # Consultar dispositivos de Zona de Cultivo Hidropónico (debe incluir el dispositivo reasignado)
         by_ubi = client.get(
             "/api/ubicaciones/ubi-bio-02/dispositivos",
             headers={"Authorization": f"Bearer {adm_token}"},
