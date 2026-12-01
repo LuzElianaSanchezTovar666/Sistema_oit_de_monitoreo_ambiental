@@ -1,15 +1,21 @@
 import React from 'react';
 import {
+  LogOut,
+  Shield,
+  Wrench,
+  User as UserIcon,
   Bell,
   Radio,
   SlidersHorizontal,
-  UserCheck,
-  Shield,
-  Wrench,
-  Eye,
-  LogOut,
+  ClipboardCheck,
+  Menu,
 } from 'lucide-react';
 import { Usuario, UserRole } from '../../types/iot';
+
+export interface ModuleSubOption {
+  id: string;
+  label: string;
+}
 
 interface NavbarProps {
   currentUser: Usuario;
@@ -17,13 +23,30 @@ interface NavbarProps {
   activeAlertCount: number;
   onOpenAlerts: () => void;
   onOpenSimulator?: () => void;
-  onOpenPerformanceMonitor?: () => void;
+  onOpenPerformanceMonitor: () => void;
   activeTab: string;
   onTabChange: (tab: string) => void;
   isStreaming: boolean;
   onToggleStreaming?: () => void;
-  onBackToLanding?: () => void;
+  onBackToLanding: () => void;
+  onOpenMobileSidebar?: () => void;
+  subOptions?: ModuleSubOption[];
+  activeSubOption?: string;
+  onSelectSubOption?: (id: string) => void;
 }
+
+const MODULE_TITLES: Record<string, { title: string; subtitle: string }> = {
+  dashboard: { title: 'Monitoreo en Vivo', subtitle: 'Telemetría de temperatura y humedad en invernaderos' },
+  devices: { title: 'Dispositivos IoT', subtitle: 'Inventario, conectividad y fichas técnicas de nodos ESP32' },
+  locations: { title: 'Zonas e Invernaderos', subtitle: 'Catálogo de invernaderos y zonas internas de cultivo' },
+  sensors: { title: 'Sensores y Umbrales', subtitle: 'Configuración de sondas, variables y rangos por cultivo' },
+  alerts: { title: 'Alertas e Incidencias', subtitle: 'Seguimiento de desviaciones e historial operativo' },
+  analytics: { title: 'Histórico y Analítica', subtitle: 'Consultas históricas, tendencias y exportación de reportes' },
+  ai: { title: 'Diagnóstico IA', subtitle: 'Detección estadística de anomalías (Isolation Forest / Z-Score)' },
+  maintenance: { title: 'Mantenimiento Técnico', subtitle: 'Bitácora de intervenciones y calibración de equipos' },
+  users: { title: 'Gestión de Usuarios', subtitle: 'Administración de cuentas y roles RF-01' },
+  simulator: { title: 'Pruebas de Sensores', subtitle: 'Simulador de campo en entorno de desarrollo' },
+};
 
 export const Navbar: React.FC<NavbarProps> = ({
   currentUser,
@@ -31,17 +54,20 @@ export const Navbar: React.FC<NavbarProps> = ({
   activeAlertCount,
   onOpenAlerts,
   onOpenSimulator,
-  activeTab,
-  onTabChange,
   isStreaming,
   onToggleStreaming,
   onBackToLanding,
+  activeTab,
+  onOpenMobileSidebar,
+  subOptions,
+  activeSubOption,
+  onSelectSubOption,
 }) => {
   const roleIcons: Record<UserRole, React.ReactNode> = {
-    admin: <Shield className="w-3.5 h-3.5 text-[#17191c]" />,
-    cliente: <UserCheck className="w-3.5 h-3.5 text-[#17191c]" />,
-    tecnico: <Wrench className="w-3.5 h-3.5 text-[#17191c]" />,
-    supervisor: <Eye className="w-3.5 h-3.5 text-[#17191c]" />,
+    admin: <Shield className="w-3.5 h-3.5 text-brand-forest" />,
+    cliente: <UserIcon className="w-3.5 h-3.5 text-brand-forest" />,
+    tecnico: <Wrench className="w-3.5 h-3.5 text-brand-forest" />,
+    supervisor: <ClipboardCheck className="w-3.5 h-3.5 text-brand-forest" />,
   };
 
   const roleLabels: Record<UserRole, string> = {
@@ -51,79 +77,83 @@ export const Navbar: React.FC<NavbarProps> = ({
     supervisor: 'Supervisor',
   };
 
-  const navItems: Array<{ id: string; label: string; allowedRoles: UserRole[] }> = [
-    { id: 'dashboard', label: 'Monitoreo en Vivo', allowedRoles: ['admin', 'cliente', 'tecnico', 'supervisor'] },
-    { id: 'devices', label: 'Dispositivos', allowedRoles: ['admin', 'cliente', 'tecnico', 'supervisor'] },
-    { id: 'locations', label: 'Ubicaciones', allowedRoles: ['admin', 'cliente', 'tecnico', 'supervisor'] },
-    { id: 'sensors', label: 'Sensores', allowedRoles: ['admin', 'cliente', 'tecnico', 'supervisor'] },
-    { id: 'alerts', label: 'Alertas', allowedRoles: ['admin', 'cliente', 'supervisor'] },
-    { id: 'analytics', label: 'Analítica', allowedRoles: ['admin', 'cliente', 'supervisor'] },
-    { id: 'ai', label: 'Diagnóstico IA', allowedRoles: ['admin', 'supervisor'] },
-  ];
-
-  const visibleNavItems = navItems.filter((item) => item.allowedRoles.includes(currentUser.rol));
+  const moduleMeta = MODULE_TITLES[activeTab] || {
+    title: 'Consola SIMOA',
+    subtitle: 'Monitoreo ambiental de invernaderos',
+  };
 
   return (
     <div className="sticky top-0 z-30 font-sans">
-      {/* Announcement Bar — Environmental Mint */}
-      <div className="w-full bg-garden-sage border-b border-garden-border text-garden-deep px-6 py-2 flex items-center justify-center gap-2.5 text-[13px] font-medium">
-        <span
-          className={`w-2 h-2 rounded-full shrink-0 ${
-            isStreaming ? 'bg-[#16A34A] animate-pulse' : 'bg-[#94A3B8]'
-          }`}
-        />
-        <span className="truncate">
-          Consola SIMOA · Sesión activa ({roleLabels[currentUser.rol]})
-        </span>
-      </div>
+      {/* Top Navigation — Clean Botanical White */}
+      <header className="flex items-center justify-between gap-4 px-4 sm:px-6 h-[68px] bg-sheet-white/95 backdrop-blur-md border-b border-sage-mist/45 shadow-[0_2px_14px_rgba(13,59,30,0.04)]">
+        {/* Left: Mobile Sidebar Toggle + Brand Logo + Active Module Title */}
+        <div className="flex items-center gap-3 min-w-0">
+          {onOpenMobileSidebar && (
+            <button
+              type="button"
+              onClick={onOpenMobileSidebar}
+              aria-label="Abrir menú lateral"
+              className="md:hidden p-2 rounded-xl border border-garden-border bg-garden-mint text-garden-deep cursor-pointer"
+            >
+              <Menu className="w-4 h-4" />
+            </button>
+          )}
 
-      {/* Top Navigation — Clean Botanical White, 72px height */}
-      <header className="flex items-center justify-between gap-6 px-6 h-[72px] bg-sheet-white/95 backdrop-blur-md border-b border-sage-mist/45 shadow-[0_2px_14px_rgba(13,59,30,0.04)]">
-        {/* Brand Logo */}
-        <div className="flex items-center gap-3 shrink-0">
           <button
             onClick={onBackToLanding}
             title="Volver a la página principal SIMOA"
-            className="flex items-center gap-2.5 focus:outline-none cursor-pointer group"
+            className="flex items-center gap-2.5 focus:outline-none cursor-pointer group shrink-0"
           >
             <img
               src="/assets/images/simoa-logo.webp"
               alt="SIMOA"
-              className="h-10 sm:h-11 w-auto object-contain transition-transform duration-200 group-hover:scale-[1.02]"
+              className="h-9 sm:h-10 w-auto object-contain transition-transform duration-200 group-hover:scale-[1.02]"
             />
           </button>
+
+          <div className="hidden sm:flex flex-col border-l border-garden-border pl-3 min-w-0">
+            <span className="text-[13px] font-bold text-garden-deep truncate leading-tight">
+              {moduleMeta.title}
+            </span>
+            <span className="text-[11px] text-slate truncate leading-tight">
+              {moduleMeta.subtitle}
+            </span>
+          </div>
         </div>
 
-        {/* Navigation Links — Pill tabs */}
-        <nav className="hidden lg:flex items-center gap-1 bg-garden-mint p-1 rounded-full border border-garden-border">
-          {visibleNavItems.map((item) => {
-            const isActive = activeTab === item.id;
-            return (
-              <button
-                key={item.id}
-                onClick={() => onTabChange(item.id)}
-                className={`px-4 py-2 rounded-full text-[13px] transition-all whitespace-nowrap shrink-0 cursor-pointer flex items-center gap-2 ${
-                  isActive
-                    ? 'bg-brand-forest text-white font-semibold shadow-xs'
-                    : 'text-brand-forest font-medium hover:bg-white'
-                }`}
-              >
-                {item.id === 'sensors' && (
-                  <span className="w-1.5 h-1.5 rounded-full bg-current" />
-                )}
-                {item.label}
-              </button>
-            );
-          })}
-        </nav>
+        {/* Center: Subopciones únicamente del módulo seleccionado (cuando existan) */}
+        {subOptions && subOptions.length > 0 && onSelectSubOption ? (
+          <nav
+            aria-label="Subopciones del módulo"
+            className="hidden lg:flex items-center gap-1 bg-garden-mint p-1 rounded-full border border-garden-border"
+          >
+            {subOptions.map((sub) => {
+              const isSubActive = activeSubOption === sub.id;
+              return (
+                <button
+                  key={sub.id}
+                  type="button"
+                  onClick={() => onSelectSubOption(sub.id)}
+                  className={`px-3.5 py-1.5 rounded-full text-[12px] transition-all whitespace-nowrap cursor-pointer ${
+                    isSubActive
+                      ? 'bg-brand-forest text-white font-semibold shadow-xs'
+                      : 'text-brand-forest font-medium hover:bg-white'
+                  }`}
+                >
+                  {sub.label}
+                </button>
+              );
+            })}
+          </nav>
+        ) : null}
 
-        {/* Actions & Authenticated Profile */}
-        <div className="flex items-center gap-2.5 shrink-0">
+        {/* Right: Actions & Authenticated Profile */}
+        <div className="flex items-center gap-2 sm:gap-2.5 shrink-0">
           {onToggleStreaming && (
             <button
               onClick={onToggleStreaming}
               title={isStreaming ? 'Pausar transmisión en vivo' : 'Reanudar transmisión en vivo'}
-              className="hidden sm:flex items-center gap-2 px-3.5 py-1.5 text-[13px] rounded-full border border-[#C8E6C9] bg-white text-[#1B5E20] hover:bg-[#E8F5E9] transition-colors cursor-pointer font-medium"
+              className="hidden sm:flex items-center gap-2 px-3 py-1.5 text-[12px] rounded-full border border-[#C8E6C9] bg-white text-[#1B5E20] hover:bg-[#E8F5E9] transition-colors cursor-pointer font-medium"
             >
               <Radio
                 className={`w-3.5 h-3.5 ${
@@ -137,7 +167,7 @@ export const Navbar: React.FC<NavbarProps> = ({
           {onOpenSimulator && (['admin', 'tecnico'] as UserRole[]).includes(currentUser.rol) && (
             <button
               onClick={onOpenSimulator}
-              className="apple-blue-pill flex items-center gap-2 px-4 py-1.5 text-[13px] font-semibold cursor-pointer"
+              className="apple-blue-pill flex items-center gap-2 px-3.5 py-1.5 text-[12px] font-semibold cursor-pointer"
               title="Abrir Simulador de Sensores"
             >
               <SlidersHorizontal className="w-3.5 h-3.5 text-white" />
@@ -161,12 +191,12 @@ export const Navbar: React.FC<NavbarProps> = ({
           )}
 
           {/* Authenticated User Badge */}
-          <div className="flex items-center gap-2 px-3.5 py-1.5 rounded-full border border-[#C8E6C9] bg-[#F2F8F4]">
-            <div className="w-7 h-7 rounded-full bg-[#1B5E20] flex items-center justify-center font-bold text-[12px] text-white">
+          <div className="flex items-center gap-2 px-3 py-1.5 rounded-full border border-[#C8E6C9] bg-[#F2F8F4]">
+            <div className="w-7 h-7 rounded-full bg-[#1B5E20] flex items-center justify-center font-bold text-[12px] text-white shrink-0">
               {currentUser.nombre.charAt(0)}
             </div>
             <div className="hidden sm:flex flex-col">
-              <span className="text-[13px] font-semibold text-[#0D3B1E] whitespace-nowrap leading-tight">
+              <span className="text-[12px] font-semibold text-[#0D3B1E] whitespace-nowrap leading-tight">
                 {currentUser.nombre}
               </span>
               <span className="text-[11px] text-[#3B694C] flex items-center gap-1 font-medium">
@@ -180,7 +210,7 @@ export const Navbar: React.FC<NavbarProps> = ({
           <button
             onClick={onLogout}
             title="Cerrar sesión"
-            className="flex items-center gap-1.5 px-3.5 py-1.5 rounded-full border border-[#C8E6C9] bg-white text-[#1B5E20] hover:bg-[#E8F5E9] text-[13px] font-medium transition-colors cursor-pointer"
+            className="flex items-center gap-1.5 px-3 py-1.5 rounded-full border border-[#C8E6C9] bg-white text-[#1B5E20] hover:bg-[#E8F5E9] text-[12px] font-medium transition-colors cursor-pointer"
           >
             <LogOut className="w-3.5 h-3.5" />
             <span className="hidden md:inline">Salir</span>

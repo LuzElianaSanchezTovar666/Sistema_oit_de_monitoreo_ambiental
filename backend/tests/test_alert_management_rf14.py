@@ -65,7 +65,7 @@ def test_rf14_bitacora_filtros_transiciones_auditoria_rn16_concurrencia_y_rbac()
                 json={
                     "nombre": f"Sala RF14 {suffix}",
                     "codigo_area": f"AREA-{suffix.upper()}",
-                    "tipo": "Laboratorio",
+                    "tipo": "Invernadero",
                     "estado": "ACTIVA",
                 },
             )
@@ -206,7 +206,7 @@ def test_rf14_bitacora_filtros_transiciones_auditoria_rn16_concurrencia_y_rbac()
                 json={
                     "estado_nuevo": "RESUELTA",
                     "accion_correctiva": "Se cerró puerta del recinto y se estabilizó compresor.",
-                    "causa_raiz": "Puerta de cámara abierta",
+                    "causa_raiz": "Cortina térmica de invernadero abierta",
                     "observaciones": "Temperatura estabilizada en 21.0 °C.",
                     "expected_version": 2,
                 },

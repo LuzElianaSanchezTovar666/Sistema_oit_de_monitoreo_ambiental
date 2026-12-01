@@ -1,15 +1,32 @@
 import { UserRole, Usuario } from '../types/iot';
 
 export type BackendRole = 'Administrador' | 'Operador' | 'Técnico' | 'Supervisor';
+export type BackendUserStatus = 'activo' | 'inactivo';
 
 export interface BackendUserProfile {
   id_usuario: number;
   nombre: string;
   correo: string;
   rol: BackendRole;
-  estado: 'activo' | 'inactivo';
+  estado: BackendUserStatus;
   fecha_creacion?: string | null;
   fecha_actualizacion?: string | null;
+}
+
+export interface CreateUserPayload {
+  nombre: string;
+  correo: string;
+  password: string;
+  rol: BackendRole;
+  estado: BackendUserStatus;
+}
+
+export interface UpdateUserPayload {
+  nombre: string;
+  correo: string;
+  rol: BackendRole;
+  estado: BackendUserStatus;
+  password?: string;
 }
 
 export interface LoginResult {
@@ -50,6 +67,18 @@ function getCookie(name: string): string {
     .split('; ')
     .find((row) => row.startsWith(`${name}=`));
   return match ? decodeURIComponent(match.split('=')[1] || '') : '';
+}
+
+export const ROLE_ALLOWED_TABS: Record<UserRole, readonly string[]> = {
+  admin: ['dashboard', 'devices', 'locations', 'sensors', 'alerts', 'analytics', 'ai', 'maintenance', 'users', 'simulator'],
+  cliente: ['dashboard', 'devices', 'locations', 'sensors', 'alerts', 'analytics', 'ai'],
+  tecnico: ['dashboard', 'devices', 'locations', 'sensors', 'maintenance', 'simulator'],
+  supervisor: ['dashboard', 'devices', 'locations', 'sensors', 'alerts', 'analytics', 'ai'],
+};
+
+export function canAccessTab(role: UserRole, tab: string): boolean {
+  const allowed = ROLE_ALLOWED_TABS[role] || ROLE_ALLOWED_TABS.cliente;
+  return allowed.includes(tab);
 }
 
 export function getDefaultTabForRole(role: UserRole): string {
@@ -110,4 +139,76 @@ export async function logoutSession(): Promise<void> {
     credentials: 'include',
     headers: csrfToken ? { 'X-CSRF-Token': csrfToken } : {},
   }).catch(() => {});
+}
+
+function buildJsonAuthHeaders(): Record<string, string> {
+  const csrfToken = getCookie('simoa_csrf');
+  return csrfToken
+    ? { 'Content-Type': 'application/json', 'X-CSRF-Token': csrfToken }
+    : { 'Content-Type': 'application/json' };
+}
+
+async function parseAuthJsonResponse<T>(response: Response, fallbackError: string): Promise<T> {
+  const data = await response.json().catch(() => ({}));
+  if (!response.ok) {
+    throw new Error((data as { detail?: string }).detail || fallbackError);
+  }
+  return data as T;
+}
+
+export async function fetchUsers(): Promise<BackendUserProfile[]> {
+  const response = await fetch('/api/auth/users', {
+    method: 'GET',
+    credentials: 'include',
+  });
+  return parseAuthJsonResponse<BackendUserProfile[]>(response, 'No fue posible consultar los usuarios.');
+}
+
+export async function createUserAccount(payload: CreateUserPayload): Promise<BackendUserProfile> {
+  const response = await fetch('/api/auth/users', {
+    method: 'POST',
+    credentials: 'include',
+    headers: buildJsonAuthHeaders(),
+    body: JSON.stringify(payload),
+  });
+  return parseAuthJsonResponse<BackendUserProfile>(response, 'No fue posible registrar el usuario.');
+}
+
+export async function updateUserAccount(
+  idUsuario: number,
+  payload: UpdateUserPayload
+): Promise<BackendUserProfile> {
+  const response = await fetch(`/api/auth/users/${idUsuario}`, {
+    method: 'PUT',
+    credentials: 'include',
+    headers: buildJsonAuthHeaders(),
+    body: JSON.stringify(payload),
+  });
+  return parseAuthJsonResponse<BackendUserProfile>(response, 'No fue posible actualizar el usuario.');
+}
+
+export async function updateUserRole(
+  idUsuario: number,
+  rol: BackendRole
+): Promise<BackendUserProfile> {
+  const response = await fetch(`/api/auth/users/${idUsuario}/rol`, {
+    method: 'PATCH',
+    credentials: 'include',
+    headers: buildJsonAuthHeaders(),
+    body: JSON.stringify({ rol }),
+  });
+  return parseAuthJsonResponse<BackendUserProfile>(response, 'No fue posible actualizar el rol.');
+}
+
+export async function updateUserStatus(
+  idUsuario: number,
+  estado: BackendUserStatus
+): Promise<BackendUserProfile> {
+  const response = await fetch(`/api/auth/users/${idUsuario}/estado`, {
+    method: 'PATCH',
+    credentials: 'include',
+    headers: buildJsonAuthHeaders(),
+    body: JSON.stringify({ estado }),
+  });
+  return parseAuthJsonResponse<BackendUserProfile>(response, 'No fue posible cambiar el estado del usuario.');
 }

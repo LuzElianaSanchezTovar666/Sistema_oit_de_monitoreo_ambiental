@@ -466,7 +466,7 @@ export const DeviceManagement: React.FC<DeviceManagementProps> = React.memo(
         {/* Barra de Búsqueda y Filtros */}
         <div className="bg-deep-abyss border border-graphite-fill/50 rounded-[20px] p-4 grid grid-cols-1 md:grid-cols-4 gap-3">
           <div className="md:col-span-2 relative">
-            <Search className="w-4 h-4 absolute left-3.5 top-3 text-slate-text" />
+            <Search className="w-4 h-4 absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-text pointer-events-none" />
             <input
               type="text"
               placeholder="Buscar por nombre, código, MAC o ubicación..."
@@ -651,7 +651,7 @@ export const DeviceManagement: React.FC<DeviceManagementProps> = React.memo(
                     required
                     value={newNombre}
                     onChange={(e) => setNewNombre(e.target.value)}
-                    placeholder="Ej. Nodo Bioterio Norte"
+                    placeholder="Ej. Nodo Invernadero Norte"
                     className="apple-pill-input w-full py-2.5"
                   />
                 </div>

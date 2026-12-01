@@ -1,5 +1,3 @@
-USE `simoa`;
-
 CREATE TABLE IF NOT EXISTS `ubicaciones` (
   `ubicacion_id` VARCHAR(64) NOT NULL,
   `nombre` VARCHAR(120) NOT NULL,
@@ -16,10 +14,10 @@ CREATE TABLE IF NOT EXISTS `ubicaciones` (
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 INSERT IGNORE INTO `ubicaciones` (`ubicacion_id`, `nombre`, `codigo_area`, `tipo`, `descripcion`, `estado`) VALUES
-  ('ubi-lab-01', 'Laboratorio', 'AREA-01', 'Laboratorio', 'Laboratorio principal de control ambiental', 'ACTIVA'),
-  ('ubi-bio-02', 'Bioterio', 'AREA-02', 'Bioterio', 'Recinto biológico de temperatura controlada', 'ACTIVA'),
-  ('ubi-cam-03', 'Cámara fría', 'AREA-03', 'Cámara fría', 'Unidad de refrigeración y cadena de frío', 'ACTIVA'),
-  ('ubi-bod-04', 'Bodega', 'AREA-04', 'Bodega', 'Almacenamiento general de insumos', 'ACTIVA');
+  ('ubi-lab-01', 'Zona de Germinación y Semilleros', 'AREA-01', 'Germinación', 'Área de propagación y plántulas del invernadero con control estricto de humedad y temperatura basal', 'ACTIVA'),
+  ('ubi-bio-02', 'Zona de Cultivo Hidropónico', 'AREA-02', 'Cultivo', 'Nave central de producción vegetal y camas de cultivo hidropónico del invernadero', 'ACTIVA'),
+  ('ubi-cam-03', 'Zona de Ventilación y Nebulización', 'AREA-03', 'Climatización', 'Módulo de extractores, cortinas térmicas y aspersión para regulación microclimática del invernadero', 'ACTIVA'),
+  ('ubi-bod-04', 'Área de Fertirriego y Nutrientes', 'AREA-04', 'Fertirriego', 'Estación de preparación de soluciones nutritivas, tanques y bombeo de riego del invernadero', 'ACTIVA');
 
 ALTER TABLE `dispositivos`
   ADD KEY IF NOT EXISTS `idx_dispositivos_ubicacion` (`ubicacion_id`);

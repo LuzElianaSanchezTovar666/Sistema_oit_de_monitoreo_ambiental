@@ -131,18 +131,18 @@ Responde ÚNICAMENTE con el objeto JSON válido.`;
 
       if (isTempHigh) {
         nivelRiesgo = parseFloat(maxTemp) > sensor.limites.temp_critica_max ? 'CRITICO' : 'MODERADO';
-        diagnostico = `Tendencia de gradiente térmico ascendente con superación del umbral operacional superior (${maxTemp}°C frente a máx ${sensor.limites.temp_max}°C). Se observa riesgo de compromiso en cadena de frío.`;
+        diagnostico = `Tendencia de gradiente térmico ascendente con superación del umbral operacional superior (${maxTemp}°C frente a máx ${sensor.limites.temp_max}°C). Se observa riesgo de estrés térmico en la zona del invernadero.`;
         patrones.push('Inercia térmica positiva sostenida durante los últimos ciclos');
         patrones.push('Disminución de humedad relativa acoplada a incremento térmico');
-        recomendaciones.push('Verificar el estado del compresor HVAC o ciclo de descongelamiento automático');
-        recomendaciones.push('Inspeccionar hermeticidad de sellos de goma y compuertas del recinto');
-        recomendaciones.push('Activar protocolo de contingencia si la temperatura no desciende en 15 minutos');
+        recomendaciones.push('Verificar el estado de extractores, ventilación cenital o cortinas térmicas');
+        recomendaciones.push('Inspeccionar el sistema de nebulización y sombreado de la nave');
+        recomendaciones.push('Activar revisión operativa si la temperatura no desciende en 15 minutos');
       } else if (isTempLow) {
         nivelRiesgo = 'MODERADO';
         diagnostico = `Gradiente térmico descendente por debajo de la cota mínima especificada (${minTemp}°C frente a mín ${sensor.limites.temp_min}°C).`;
-        patrones.push('Sobrecarga de refrigeración o flujo convectivo directo sobre la sonda');
-        recomendaciones.push('Comprobar termostato electrónico y relé de estado sólido');
-        recomendaciones.push('Verificar que la sonda no esté colocada en la tobera directa de aire frío');
+        patrones.push('Exceso de ventilación nocturna o flujo convectivo directo sobre la sonda');
+        recomendaciones.push('Comprobar cierre de cortinas laterales y ventilación del invernadero');
+        recomendaciones.push('Verificar la ubicación de la sonda respecto a corrientes de aire externas');
       } else if (isHumHigh || isHumLow) {
         nivelRiesgo = 'MODERADO';
         diagnostico = `Desviación en los niveles de humedad relativa (${avgHum}%RH) fuera de la banda deseada (${sensor.limites.hum_min}% - ${sensor.limites.hum_max}%).`;

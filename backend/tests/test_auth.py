@@ -272,3 +272,166 @@ def test_logout_revoca_token_en_mysql():
             headers={"Authorization": f"Bearer {token}"},
         )
         assert after_res.status_code == 401
+
+
+def test_rf01_gestion_usuarios_crud_rbac_y_ultimo_admin():
+    with TestClient(app) as client:
+        adm_token = client.post(
+            "/api/auth/login",
+            json={"correo": "admin.test@simoa-ejemplo.org", "password": "AdminPass123!"},
+        ).json()["access_token"]
+        op_token = client.post(
+            "/api/auth/login",
+            json={"correo": "operador.test@simoa-ejemplo.org", "password": "OperadorPass123!"},
+        ).json()["access_token"]
+        tec_token = client.post(
+            "/api/auth/login",
+            json={"correo": "tecnico.test@simoa-ejemplo.org", "password": "TecnicoPass123!"},
+        ).json()["access_token"]
+        sup_token = client.post(
+            "/api/auth/login",
+            json={"correo": "supervisor.test@simoa-ejemplo.org", "password": "SupervisorPass123!"},
+        ).json()["access_token"]
+
+        # 1. Perfiles no autorizados bloqueados en todos los endpoints de usuarios (403)
+        for non_admin in (op_token, tec_token, sup_token):
+            assert client.get("/api/auth/users", headers={"Authorization": f"Bearer {non_admin}"}).status_code == 403
+            assert (
+                client.post(
+                    "/api/auth/users",
+                    json={
+                        "nombre": "Intento",
+                        "correo": "intento@simoa-ejemplo.org",
+                        "password": "Password123!",
+                        "rol": "Operador",
+                        "estado": "activo",
+                    },
+                    headers={"Authorization": f"Bearer {non_admin}"},
+                ).status_code
+                == 403
+            )
+
+        # 2. Administrador lista usuarios existentes y no se expone password_hash
+        list_res = client.get("/api/auth/users", headers={"Authorization": f"Bearer {adm_token}"})
+        assert list_res.status_code == 200
+        users_list = list_res.json()
+        assert len(users_list) >= 5
+        assert all("password_hash" not in u and "password" not in u for u in users_list)
+
+        # 3. Registro exitoso de usuario nuevo y rechazo de correo duplicado
+        new_email = "nuevo.rf01@simoa-ejemplo.org"
+        with db_cursor() as cursor:
+            cursor.execute("DELETE FROM usuarios WHERE correo = %s", (new_email,))
+
+        create_res = client.post(
+            "/api/auth/users",
+            json={
+                "nombre": "Nuevo Operador RF01",
+                "correo": new_email,
+                "password": "NuevoUser123!",
+                "rol": "Operador",
+                "estado": "activo",
+            },
+            headers={"Authorization": f"Bearer {adm_token}"},
+        )
+        assert create_res.status_code == 201
+        created = create_res.json()
+        created_id = created["id_usuario"]
+        assert "password_hash" not in created
+
+        dup_res = client.post(
+            "/api/auth/users",
+            json={
+                "nombre": "Duplicado",
+                "correo": new_email,
+                "password": "NuevoUser123!",
+                "rol": "Operador",
+                "estado": "activo",
+            },
+            headers={"Authorization": f"Bearer {adm_token}"},
+        )
+        assert dup_res.status_code == 409
+
+        # 4. Inicio de sesión con usuario recién registrado
+        user_login = client.post(
+            "/api/auth/login",
+            json={"correo": new_email, "password": "NuevoUser123!"},
+        )
+        assert user_login.status_code == 200
+        new_user_token = user_login.json()["access_token"]
+
+        # 5. Actualización de información (PUT)
+        upd_res = client.put(
+            f"/api/auth/users/{created_id}",
+            json={
+                "nombre": "Operador Actualizado RF01",
+                "correo": new_email,
+                "rol": "Operador",
+                "estado": "activo",
+            },
+            headers={"Authorization": f"Bearer {adm_token}"},
+        )
+        assert upd_res.status_code == 200
+        assert upd_res.json()["nombre"] == "Operador Actualizado RF01"
+
+        # 6. Cambio de rol (PATCH /rol) con efecto inmediato sobre permisos
+        assert client.get("/api/reportes/ambientales", headers={"Authorization": f"Bearer {new_user_token}"}).status_code == 403
+        role_res = client.patch(
+            f"/api/auth/users/{created_id}/rol",
+            json={"rol": "Supervisor"},
+            headers={"Authorization": f"Bearer {adm_token}"},
+        )
+        assert role_res.status_code == 200
+        assert role_res.json()["rol"] == "Supervisor"
+        assert client.get("/api/reportes/ambientales", headers={"Authorization": f"Bearer {new_user_token}"}).status_code == 200
+
+        # 7. Desactivación de cuenta (PATCH /estado) bloquea inmediatamente el token activo y nuevos logins
+        deact_res = client.patch(
+            f"/api/auth/users/{created_id}/estado",
+            json={"estado": "inactivo"},
+            headers={"Authorization": f"Bearer {adm_token}"},
+        )
+        assert deact_res.status_code == 200
+        assert deact_res.json()["estado"] == "inactivo"
+        assert client.get("/api/auth/me", headers={"Authorization": f"Bearer {new_user_token}"}).status_code == 403
+        assert client.post("/api/auth/login", json={"correo": new_email, "password": "NuevoUser123!"}).status_code == 403
+
+        # Reactivación permite acceso nuevamente
+        react_res = client.patch(
+            f"/api/auth/users/{created_id}/estado",
+            json={"estado": "activo"},
+            headers={"Authorization": f"Bearer {adm_token}"},
+        )
+        assert react_res.status_code == 200
+        assert client.get("/api/auth/me", headers={"Authorization": f"Bearer {new_user_token}"}).status_code == 200
+
+        # 8. Protección del último administrador activo (simulado aislando otros admins si hubiera)
+        with db_cursor() as cursor:
+            cursor.execute(
+                "SELECT id_usuario FROM usuarios WHERE rol = 'Administrador' AND estado = 'activo' AND correo <> 'admin.test@simoa-ejemplo.org'"
+            )
+            other_admins = [r["id_usuario"] for r in cursor.fetchall()]
+            if other_admins:
+                placeholders = ",".join(["%s"] * len(other_admins))
+                cursor.execute(f"UPDATE usuarios SET estado = 'inactivo' WHERE id_usuario IN ({placeholders})", tuple(other_admins))
+
+        admin_row = next(u for u in users_list if u["correo"] == "admin.test@simoa-ejemplo.org")
+        last_admin_deact = client.patch(
+            f"/api/auth/users/{admin_row['id_usuario']}/estado",
+            json={"estado": "inactivo"},
+            headers={"Authorization": f"Bearer {adm_token}"},
+        )
+        assert last_admin_deact.status_code == 409
+
+        last_admin_role = client.patch(
+            f"/api/auth/users/{admin_row['id_usuario']}/rol",
+            json={"rol": "Supervisor"},
+            headers={"Authorization": f"Bearer {adm_token}"},
+        )
+        assert last_admin_role.status_code == 409
+
+        with db_cursor() as cursor:
+            if other_admins:
+                placeholders = ",".join(["%s"] * len(other_admins))
+                cursor.execute(f"UPDATE usuarios SET estado = 'activo' WHERE id_usuario IN ({placeholders})", tuple(other_admins))
+            cursor.execute("DELETE FROM usuarios WHERE correo = %s", (new_email,))

@@ -1,5 +1,3 @@
-USE `simoa`;
-
 -- Especialización exclusiva del catálogo base de ubicaciones a partes/zonas del Invernadero
 UPDATE `ubicaciones`
 SET

@@ -42,10 +42,10 @@ def get_dashboard_summary(
         "rol": current_user["rol"],
         "total_dispositivos_mysql": int(row["total_dispositivos"]) if row else 0,
         "modulos_autorizados": {
-            "Administrador": ["dashboard", "devices", "alerts", "analytics", "ai", "maintenance", "users"],
-            "Operador": ["dashboard", "devices", "alerts", "analytics"],
-            "Técnico": ["dashboard", "devices", "maintenance"],
-            "Supervisor": ["dashboard", "devices", "alerts", "analytics", "ai"],
+            "Administrador": ["dashboard", "devices", "locations", "sensors", "alerts", "analytics", "ai", "maintenance", "users"],
+            "Operador": ["dashboard", "devices", "locations", "sensors", "alerts", "analytics", "ai"],
+            "Técnico": ["dashboard", "devices", "locations", "sensors", "maintenance"],
+            "Supervisor": ["dashboard", "devices", "locations", "sensors", "alerts", "analytics", "ai"],
         }.get(current_user["rol"], ["dashboard"]),
     }
 

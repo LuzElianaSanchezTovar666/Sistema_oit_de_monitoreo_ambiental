@@ -145,7 +145,7 @@ export const EnvironmentalLandingPage: React.FC<EnvironmentalLandingPageProps> =
       metricValue: '3.0σ',
       metricTone: 'text-[#DC2626]',
       imageBase: 'module-climate-chamber',
-      imageAlt: 'Recinto clínico monitoreado con alertas preventivas ante excursiones térmicas',
+      imageAlt: 'Zona de invernadero monitoreada con alertas preventivas ante desviaciones térmicas',
     },
     {
       tag: 'Machine Learning',
@@ -167,7 +167,7 @@ export const EnvironmentalLandingPage: React.FC<EnvironmentalLandingPageProps> =
       metricValue: 'GxP',
       metricTone: 'text-[#0D3B1E]',
       imageBase: 'module-lab-bioterium',
-      imageAlt: 'Laboratorio e incubadora ambiental con certificación de cadena de frío GxP',
+      imageAlt: 'Invernadero de cultivo protegido con trazabilidad histórica de temperatura y humedad',
     },
   ];
 
@@ -344,7 +344,7 @@ export const EnvironmentalLandingPage: React.FC<EnvironmentalLandingPageProps> =
                     Conoce las condiciones de cada espacio.
                   </h2>
                   <p className="max-w-prose text-base leading-relaxed text-slate">
-                    SIMOA reúne en un solo lugar las lecturas de invernaderos, laboratorios y cámaras de frío. Así puedes consultar el historial y atender a tiempo los cambios de temperatura y humedad.
+                    SIMOA reúne en un solo lugar las lecturas de tus invernaderos y sus zonas internas de cultivo. Así puedes consultar el historial y atender a tiempo los cambios de temperatura y humedad.
                   </p>
                 </div>
 
@@ -371,16 +371,16 @@ export const EnvironmentalLandingPage: React.FC<EnvironmentalLandingPageProps> =
                   <div className="relative min-h-44 flex-1 sm:min-h-52">
                     <OptimizedImage
                       baseName="module-lab-bioterium"
-                      alt="Equipo de monitoreo ambiental en un laboratorio"
+                      alt="Monitoreo ambiental continuo en invernadero agrícola"
                       className="absolute inset-0 size-full object-cover"
                     />
                     <span className="absolute left-3 top-3 rounded-full bg-garden-mint px-3 py-1 text-xs font-bold text-garden-deep">
-                      Cadena de frío 24/7
+                      Monitoreo continuo 24/7
                     </span>
                   </div>
                   <figcaption className="space-y-1 px-5 py-4">
-                    <h3 className="text-base font-bold leading-snug text-garden-deep">Laboratorios, invernaderos y cámaras de frío</h3>
-                    <p className="text-sm leading-relaxed text-slate">Consulta las lecturas y su historial para cuidar cultivos e insumos sensibles.</p>
+                    <h3 className="text-base font-bold leading-snug text-garden-deep">Invernaderos y zonas de cultivo</h3>
+                    <p className="text-sm leading-relaxed text-slate">Consulta las lecturas y su historial para cuidar cada etapa y variedad de cultivo.</p>
                   </figcaption>
                 </figure>
 
@@ -611,7 +611,7 @@ export const EnvironmentalLandingPage: React.FC<EnvironmentalLandingPageProps> =
                     <MapPin className="mt-0.5 size-5 shrink-0 text-garden-leaf" aria-hidden="true" />
                     <div>
                       <dt className="font-semibold">Dónde se puede usar</dt>
-                      <dd className="mt-1 text-sm text-garden-mint">Invernaderos, laboratorios, cámaras de frío y bodegas.</dd>
+                      <dd className="mt-1 text-sm text-garden-mint">Invernaderos, zonas de germinación, naves de cultivo y áreas de fertirriego.</dd>
                     </div>
                   </div>
                   <div className="flex items-start gap-3 py-4">
@@ -638,13 +638,13 @@ export const EnvironmentalLandingPage: React.FC<EnvironmentalLandingPageProps> =
                   className="mt-6 grid gap-4 text-sm"
                 >
                   <label className="grid gap-1.5 font-semibold">
-                    Tipo de espacio
+                    Tipo de zona o invernadero
                     <select name="space" defaultValue="" required className={contactFieldClass}>
                       <option value="" disabled>Selecciona una opción</option>
-                      <option value="greenhouse">Invernadero o cultivo</option>
-                      <option value="laboratory">Laboratorio</option>
-                      <option value="cold-storage">Cámara de frío</option>
-                      <option value="warehouse">Bodega u otro espacio interior</option>
+                      <option value="greenhouse">Invernadero de cultivo protegido</option>
+                      <option value="germination">Zona de germinación y semilleros</option>
+                      <option value="climate">Nave de climatización y nebulización</option>
+                      <option value="fertigation">Área de fertirriego y sustratos</option>
                     </select>
                   </label>
 
@@ -739,8 +739,8 @@ export const EnvironmentalLandingPage: React.FC<EnvironmentalLandingPageProps> =
               </span>
               <ul className="space-y-1.5 text-garden-mint font-medium">
                 <li>Monitoreo de Invernaderos</li>
-                <li>Control de Cadena de Frío</li>
-                <li>Supervisión de Laboratorios</li>
+                <li>Control Microclimático de Cultivos</li>
+                <li>Supervisión de Zonas de Germinación</li>
                 <li>Alertas Preventivas 24/7</li>
                 <li>Diagnóstico con Inteligencia Artificial</li>
               </ul>

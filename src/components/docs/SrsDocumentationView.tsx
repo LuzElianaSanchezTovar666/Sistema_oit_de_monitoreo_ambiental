@@ -103,8 +103,8 @@ export const SrsDocumentationView: React.FC<SrsDocumentationViewProps> = React.m
 
   const funcionalidadesExcluidas = [
     'Monitoreo de gases tóxicos',
-    'Control automático de ventilación',
-    'Sistemas de refrigeración automatizados',
+    'Control automático de ventilación o riego',
+    'Sistemas de nebulización o climatización automatizados',
     'Integración con servicios meteorológicos externos',
     'Monitoreo de múltiples edificios',
     'Aplicación móvil nativa',
@@ -407,7 +407,7 @@ export const SrsDocumentationView: React.FC<SrsDocumentationViewProps> = React.m
                 Problema y Propuesta de Solución
               </h3>
               <p className="text-xs leading-relaxed text-slate">
-                En aulas, laboratorios, oficinas, bodegas y ambientes de almacenamiento, las condiciones ambientales varían constantemente. La verificación manual dificulta mantener un seguimiento continuo y detectar oportunamente cambios que afecten el confort, los equipos o los materiales.
+                En invernaderos de producción agrícola y sus zonas internas de cultivo, las condiciones microclimáticas varían constantemente. La verificación manual dificulta mantener un seguimiento continuo y detectar oportunamente cambios térmicos o higrométricos que afecten los cultivos.
               </p>
               <div className="bg-cream-paper p-4 rounded-[16px] space-y-1.5 border border-canopy/30">
                 <span className="text-[11px] font-mono text-canopy font-semibold">

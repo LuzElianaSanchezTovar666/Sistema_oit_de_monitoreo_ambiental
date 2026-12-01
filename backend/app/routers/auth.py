@@ -11,6 +11,9 @@ from ..schemas import (
     LoginRequest,
     LoginResponse,
     MessageResponse,
+    UpdateUserRequest,
+    UpdateUserRoleRequest,
+    UpdateUserStatusRequest,
     UserProfile,
 )
 from ..security import (
@@ -204,3 +207,143 @@ def create_user(
         )
 
     return _serialize_user(created)
+
+
+def _fetch_user_or_404(cursor: Any, id_usuario: int) -> Dict[str, Any]:
+    cursor.execute(
+        """
+        SELECT id_usuario, nombre, correo, rol, estado, fecha_creacion, fecha_actualizacion
+        FROM usuarios
+        WHERE id_usuario = %s
+        LIMIT 1
+        """,
+        (id_usuario,),
+    )
+    row = cursor.fetchone()
+    if row is None:
+        raise HTTPException(
+            status_code=status.HTTP_404_NOT_FOUND,
+            detail="Usuario no encontrado.",
+        )
+    return row
+
+
+def _ensure_not_last_active_admin(
+    cursor: Any,
+    existing_user: Dict[str, Any],
+    next_rol: str,
+    next_estado: str,
+) -> None:
+    if (
+        existing_user["rol"] == "Administrador"
+        and existing_user["estado"] == "activo"
+        and (next_rol != "Administrador" or next_estado != "activo")
+    ):
+        cursor.execute(
+            """
+            SELECT COUNT(*) AS total
+            FROM usuarios
+            WHERE rol = 'Administrador' AND estado = 'activo' AND id_usuario <> %s
+            """,
+            (int(existing_user["id_usuario"]),),
+        )
+        row = cursor.fetchone()
+        remaining = int(row["total"]) if row else 0
+        if remaining == 0:
+            raise HTTPException(
+                status_code=status.HTTP_409_CONFLICT,
+                detail="No es posible desactivar o cambiar el rol del último administrador activo del sistema.",
+            )
+
+
+@router.put("/users/{id_usuario}", response_model=UserProfile)
+def update_user(
+    id_usuario: int,
+    payload: UpdateUserRequest,
+    _admin: Dict[str, Any] = Depends(require_roles("Administrador")),
+) -> UserProfile:
+    pw_hash: str | None = None
+    if payload.password is not None:
+        try:
+            pw_hash = hash_password(payload.password)
+        except ValueError as exc:
+            raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail=str(exc))
+
+    try:
+        with db_cursor() as cursor:
+            existing = _fetch_user_or_404(cursor, id_usuario)
+            _ensure_not_last_active_admin(cursor, existing, payload.rol, payload.estado)
+
+            if pw_hash is not None:
+                cursor.execute(
+                    """
+                    UPDATE usuarios
+                    SET nombre = %s, correo = %s, password_hash = %s, rol = %s, estado = %s
+                    WHERE id_usuario = %s
+                    """,
+                    (
+                        payload.nombre.strip(),
+                        payload.correo.strip().lower(),
+                        pw_hash,
+                        payload.rol,
+                        payload.estado,
+                        id_usuario,
+                    ),
+                )
+            else:
+                cursor.execute(
+                    """
+                    UPDATE usuarios
+                    SET nombre = %s, correo = %s, rol = %s, estado = %s
+                    WHERE id_usuario = %s
+                    """,
+                    (
+                        payload.nombre.strip(),
+                        payload.correo.strip().lower(),
+                        payload.rol,
+                        payload.estado,
+                        id_usuario,
+                    ),
+                )
+            updated = _fetch_user_or_404(cursor, id_usuario)
+    except pymysql.err.IntegrityError:
+        raise HTTPException(
+            status_code=status.HTTP_409_CONFLICT,
+            detail="Ya existe un usuario registrado con ese correo electrónico.",
+        )
+
+    return _serialize_user(updated)
+
+
+@router.patch("/users/{id_usuario}/rol", response_model=UserProfile)
+def update_user_role(
+    id_usuario: int,
+    payload: UpdateUserRoleRequest,
+    _admin: Dict[str, Any] = Depends(require_roles("Administrador")),
+) -> UserProfile:
+    with db_cursor() as cursor:
+        existing = _fetch_user_or_404(cursor, id_usuario)
+        _ensure_not_last_active_admin(cursor, existing, payload.rol, existing["estado"])
+        cursor.execute(
+            "UPDATE usuarios SET rol = %s WHERE id_usuario = %s",
+            (payload.rol, id_usuario),
+        )
+        updated = _fetch_user_or_404(cursor, id_usuario)
+    return _serialize_user(updated)
+
+
+@router.patch("/users/{id_usuario}/estado", response_model=UserProfile)
+def update_user_status(
+    id_usuario: int,
+    payload: UpdateUserStatusRequest,
+    _admin: Dict[str, Any] = Depends(require_roles("Administrador")),
+) -> UserProfile:
+    with db_cursor() as cursor:
+        existing = _fetch_user_or_404(cursor, id_usuario)
+        _ensure_not_last_active_admin(cursor, existing, existing["rol"], payload.estado)
+        cursor.execute(
+            "UPDATE usuarios SET estado = %s WHERE id_usuario = %s",
+            (payload.estado, id_usuario),
+        )
+        updated = _fetch_user_or_404(cursor, id_usuario)
+    return _serialize_user(updated)

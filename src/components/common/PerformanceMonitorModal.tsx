@@ -161,7 +161,7 @@ export const PerformanceMonitorModal: React.FC<PerformanceMonitorModalProps> = (
               <div className="flex items-center gap-2">
                 <Smartphone className="w-4 h-4 text-canopy" />
                 <h4 className="text-[14px] font-semibold text-bark">
-                  Laboratorio de Pruebas en Celulares y Redes Lentas (Throttling)
+                  Banco de Pruebas en Celulares y Redes Lentas (Throttling)
                 </h4>
               </div>
               <span className="garden-badge font-mono">

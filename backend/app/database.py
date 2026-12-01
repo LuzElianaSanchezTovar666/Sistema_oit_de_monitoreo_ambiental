@@ -131,19 +131,29 @@ def run_migrations() -> None:
     if not sql_files:
         return
 
+    db_name = get_settings().db_name.strip()
+    if not re.fullmatch(r"[A-Za-z0-9_]+", db_name):
+        raise ValueError(f"Nombre de base de datos inválido para migraciones: {db_name!r}")
+
     with db_cursor(use_database=False) as cursor:
         cursor.execute("SELECT VERSION() AS version")
         is_mysql = "mariadb" not in cursor.fetchone()["version"].lower()
         if is_mysql:
-            lock_name = f"{get_settings().db_name[:53]}.migrations"
+            lock_name = f"{db_name[:53]}.migrations"
             cursor.execute("SELECT GET_LOCK(%s, 60) AS acquired", (lock_name,))
             if cursor.fetchone()["acquired"] != 1:
                 raise RuntimeError("No se pudo obtener el bloqueo de migraciones de MySQL.")
+        cursor.execute(
+            f"CREATE DATABASE IF NOT EXISTS `{db_name}` CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci"
+        )
+        cursor.execute(f"USE `{db_name}`")
         for sql_file in sql_files:
             raw_sql = sql_file.read_text(encoding="utf-8")
             raw_sql = "\n".join(line for line in raw_sql.splitlines() if not line.lstrip().startswith("--"))
             statements = [stmt.strip() for stmt in raw_sql.split(";") if stmt.strip()]
             for stmt in statements:
+                if re.match(r"^(?:CREATE\s+DATABASE|USE)\b", stmt, re.IGNORECASE):
+                    continue
                 if is_mysql:
                     _execute_mysql_alter(cursor, stmt)
                 else:

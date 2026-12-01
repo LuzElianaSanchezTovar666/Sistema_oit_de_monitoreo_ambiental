@@ -113,7 +113,7 @@ def test_rf13_debouncing_escalation_concurrency_recovery_mqtt_latency_and_rbac(t
                 json={
                     "nombre": f"Lab RF13 {suffix}",
                     "codigo_area": f"AREA-{suffix.upper()}",
-                    "tipo": "Laboratorio",
+                    "tipo": "Invernadero",
                     "estado": "ACTIVA",
                 },
             )

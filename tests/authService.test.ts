@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { getDefaultTabForRole, mapBackendUser } from '../src/services/authService';
+import { canAccessTab, getDefaultTabForRole, mapBackendUser, ROLE_ALLOWED_TABS } from '../src/services/authService';
 
 test('mapBackendUser mapea correctamente los 4 roles de RF-01', () => {
   const admin = mapBackendUser({
@@ -43,4 +43,23 @@ test('getDefaultTabForRole redirige al módulo inicial correspondiente', () => {
   assert.equal(getDefaultTabForRole('cliente'), 'dashboard');
   assert.equal(getDefaultTabForRole('supervisor'), 'dashboard');
   assert.equal(getDefaultTabForRole('tecnico'), 'devices');
+});
+
+test('canAccessTab y ROLE_ALLOWED_TABS mantienen matriz RBAC consistente para los 4 perfiles', () => {
+  assert.equal(canAccessTab('admin', 'maintenance'), true);
+  assert.equal(canAccessTab('admin', 'ai'), true);
+  assert.equal(canAccessTab('admin', 'users'), true);
+  assert.equal(canAccessTab('cliente', 'devices'), true);
+  assert.equal(canAccessTab('cliente', 'ai'), true);
+  assert.equal(canAccessTab('cliente', 'users'), false);
+  assert.equal(canAccessTab('cliente', 'maintenance'), false);
+  assert.equal(canAccessTab('tecnico', 'alerts'), false);
+  assert.equal(canAccessTab('tecnico', 'ai'), false);
+  assert.equal(canAccessTab('tecnico', 'users'), false);
+  assert.equal(canAccessTab('tecnico', 'maintenance'), true);
+  assert.equal(canAccessTab('supervisor', 'alerts'), true);
+  assert.equal(canAccessTab('supervisor', 'ai'), true);
+  assert.equal(canAccessTab('supervisor', 'users'), false);
+  assert.equal(canAccessTab('supervisor', 'maintenance'), false);
+  assert.ok(ROLE_ALLOWED_TABS.admin.length >= ROLE_ALLOWED_TABS.supervisor.length);
 });

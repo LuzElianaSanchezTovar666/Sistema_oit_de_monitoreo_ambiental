@@ -66,7 +66,7 @@ def test_rf12_thresholds_rbac_validations_concurrency_and_immediate_application(
                 json={
                     "nombre": f"Lab RF12 {suffix}",
                     "codigo_area": f"AREA-{suffix.upper()}",
-                    "tipo": "Laboratorio",
+                    "tipo": "Invernadero",
                     "estado": "ACTIVA",
                 },
             )

@@ -13,6 +13,32 @@ router = APIRouter(prefix="/api/ubicaciones", tags=["Ubicaciones Físicas (RF-03
 
 AREA_CODE_REGEX = re.compile(r"^[A-Z0-9]+-[A-Z0-9]+$")
 UbicacionEstado = Literal["ACTIVA", "INACTIVA"]
+ALLOWED_GREENHOUSE_TYPES: Dict[str, str] = {
+    "invernadero": "Invernadero",
+    "germinacion": "Germinación",
+    "germinación": "Germinación",
+    "cultivo": "Cultivo",
+    "climatizacion": "Climatización",
+    "climatización": "Climatización",
+    "fertirriego": "Fertirriego",
+    "propagacion": "Propagación",
+    "propagación": "Propagación",
+    "semillero": "Semillero",
+    "vivero": "Vivero",
+    "zona de monitoreo": "Zona de Monitoreo",
+}
+
+
+def _normalize_tipo_ubicacion(raw: str) -> str:
+    cleaned = " ".join(raw.strip().split())
+    canonical = ALLOWED_GREENHOUSE_TYPES.get(cleaned.lower())
+    if not canonical:
+        allowed_list = ", ".join(sorted(set(ALLOWED_GREENHOUSE_TYPES.values())))
+        raise HTTPException(
+            status_code=status.HTTP_400_BAD_REQUEST,
+            detail=f"Tipo de zona inválido para invernadero. Valores permitidos: {allowed_list}.",
+        )
+    return canonical
 
 
 class UbicacionCreateRequest(BaseModel):
@@ -233,6 +259,7 @@ def create_ubicacion(
     _admin: Dict[str, Any] = Depends(require_roles("Administrador")),
 ) -> Dict[str, Any]:
     codigo_area = _normalize_codigo_area(payload.codigo_area)
+    tipo_normalizado = _normalize_tipo_ubicacion(payload.tipo)
     ubicacion_id = f"ubi-{uuid.uuid4().hex[:8]}"
 
     try:
@@ -260,7 +287,7 @@ def create_ubicacion(
                     ubicacion_id,
                     payload.nombre,
                     codigo_area,
-                    payload.tipo,
+                    tipo_normalizado,
                     payload.descripcion.strip() if payload.descripcion else None,
                 ),
             )
@@ -294,6 +321,7 @@ def update_ubicacion(
     _admin: Dict[str, Any] = Depends(require_roles("Administrador")),
 ) -> Dict[str, Any]:
     codigo_area = _normalize_codigo_area(payload.codigo_area)
+    tipo_normalizado = _normalize_tipo_ubicacion(payload.tipo)
 
     try:
         with db_cursor() as cursor:
@@ -327,7 +355,7 @@ def update_ubicacion(
                 (
                     payload.nombre,
                     codigo_area,
-                    payload.tipo,
+                    tipo_normalizado,
                     payload.descripcion.strip() if payload.descripcion else None,
                     ubicacion_id,
                 ),

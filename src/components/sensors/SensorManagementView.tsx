@@ -482,7 +482,7 @@ export const SensorManagementView: React.FC<SensorManagementViewProps> = ({
       {/* Filtros */}
       <div className="bg-deep-abyss border border-graphite-fill/50 rounded-[20px] p-4 grid grid-cols-1 md:grid-cols-4 gap-3">
         <div className="md:col-span-2 relative">
-          <Search className="w-4 h-4 absolute left-3.5 top-3 text-slate-text" />
+          <Search className="w-4 h-4 absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-text pointer-events-none" />
           <input
             type="text"
             value={search}
@@ -770,7 +770,7 @@ export const SensorManagementView: React.FC<SensorManagementViewProps> = ({
                   type="text"
                   value={descripcion}
                   onChange={(e) => setDescripcion(e.target.value)}
-                  placeholder="Sonda ubicada en cámara principal"
+                  placeholder="Sonda ubicada en nave principal del invernadero"
                   className="apple-pill-input w-full py-2"
                 />
               </div>

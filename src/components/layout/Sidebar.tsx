@@ -8,12 +8,16 @@ import {
   LineChart,
   Sparkles,
   Wrench,
+  Users,
   Radio,
-  Server,
-  Database,
-  ArrowRightLeft,
+  Activity,
+  Sprout,
+  ChevronLeft,
+  ChevronRight,
+  X,
 } from 'lucide-react';
 import { UserRole } from '../../types/iot';
+import { canAccessTab } from '../../services/authService';
 
 interface SidebarProps {
   activeTab: string;
@@ -21,7 +25,13 @@ interface SidebarProps {
   userRole: UserRole;
   alertCount: number;
   devicesCount: number;
+  onlineCount?: number | null;
+  isStreaming?: boolean;
   simulatorEnabled: boolean;
+  collapsed?: boolean;
+  onToggleCollapse?: () => void;
+  mobileOpen?: boolean;
+  onCloseMobile?: () => void;
 }
 
 export const Sidebar: React.FC<SidebarProps> = ({
@@ -30,7 +40,13 @@ export const Sidebar: React.FC<SidebarProps> = ({
   userRole,
   alertCount,
   devicesCount,
+  onlineCount = null,
+  isStreaming = true,
   simulatorEnabled,
+  collapsed = false,
+  onToggleCollapse,
+  mobileOpen = false,
+  onCloseMobile,
 }) => {
   const navItems = [
     {
@@ -38,7 +54,6 @@ export const Sidebar: React.FC<SidebarProps> = ({
       label: 'Monitoreo en Vivo',
       icon: <LayoutDashboard className="w-4 h-4" />,
       badge: null,
-      allowedRoles: ['admin', 'cliente', 'tecnico', 'supervisor'],
     },
     {
       id: 'devices',
@@ -46,14 +61,12 @@ export const Sidebar: React.FC<SidebarProps> = ({
       icon: <Cpu className="w-4 h-4" />,
       badge: devicesCount.toString(),
       badgeStyle: 'bg-garden-mint text-garden-deep rounded-full',
-      allowedRoles: ['admin', 'tecnico', 'supervisor'],
     },
     {
       id: 'locations',
-      label: 'Ubicaciones',
+      label: 'Zonas e Invernaderos',
       icon: <MapPin className="w-4 h-4" />,
       badge: null,
-      allowedRoles: ['admin', 'cliente', 'tecnico', 'supervisor'],
     },
     {
       id: 'sensors',
@@ -61,7 +74,6 @@ export const Sidebar: React.FC<SidebarProps> = ({
       icon: <Thermometer className="w-4 h-4" />,
       badge: 'IoT',
       badgeStyle: 'bg-garden-leaf text-garden-deep rounded-full',
-      allowedRoles: ['admin', 'cliente', 'tecnico', 'supervisor'],
     },
     {
       id: 'alerts',
@@ -69,14 +81,12 @@ export const Sidebar: React.FC<SidebarProps> = ({
       icon: <AlertTriangle className="w-4 h-4" />,
       badge: alertCount > 0 ? alertCount.toString() : null,
       badgeStyle: 'bg-brand-yellow text-brand-gold rounded-full',
-      allowedRoles: ['admin', 'cliente', 'tecnico', 'supervisor'],
     },
     {
       id: 'analytics',
       label: 'Histórico y Analítica',
       icon: <LineChart className="w-4 h-4" />,
       badge: null,
-      allowedRoles: ['admin', 'cliente', 'supervisor'],
     },
     {
       id: 'ai',
@@ -84,57 +94,109 @@ export const Sidebar: React.FC<SidebarProps> = ({
       icon: <Sparkles className="w-4 h-4" />,
       badge: 'IA',
       badgeStyle: 'bg-garden-mint text-garden-deep rounded-full',
-      allowedRoles: ['admin', 'cliente', 'supervisor'],
     },
     {
       id: 'maintenance',
       label: 'Mantenimiento Técnico',
       icon: <Wrench className="w-4 h-4" />,
       badge: null,
-      allowedRoles: ['admin', 'tecnico', 'supervisor'],
+    },
+    {
+      id: 'users',
+      label: 'Usuarios',
+      icon: <Users className="w-4 h-4" />,
+      badge: null,
     },
     {
       id: 'simulator',
       label: 'Pruebas de Sensores',
       icon: <Radio className="w-4 h-4" />,
       badge: null,
-      allowedRoles: ['admin', 'tecnico', 'supervisor'],
     },
   ];
 
   const visibleItems = navItems.filter((item) =>
-    item.allowedRoles.includes(userRole) && (item.id !== 'simulator' || simulatorEnabled)
+    canAccessTab(userRole, item.id) && (item.id !== 'simulator' || simulatorEnabled)
   );
 
+  const handleSelect = (id: string) => {
+    onTabChange(id);
+    onCloseMobile?.();
+  };
+
   return (
-    <aside className="w-64 shrink-0 bg-console-sidebar text-console-sidebar-muted border-r border-console-sidebar-border flex flex-col justify-between p-5 hidden md:flex font-sans">
-      <div className="space-y-6">
-        <div>
-          <span className="garden-badge uppercase tracking-[0.08em] px-2.5 block mb-3 text-[11px] font-semibold">
-            Menú de Consola
-          </span>
+    <>
+      {mobileOpen && (
+        <div
+          className="fixed inset-0 z-40 bg-black/45 backdrop-blur-[1px] md:hidden"
+          onClick={onCloseMobile}
+          aria-hidden="true"
+        />
+      )}
+
+      <aside
+        className={`${
+          mobileOpen ? 'fixed inset-y-0 left-0 z-50 flex' : 'hidden md:flex'
+        } ${
+          collapsed ? 'md:w-[78px] px-3' : 'w-64 px-4 sm:px-5'
+        } shrink-0 bg-console-sidebar text-console-sidebar-muted border-r border-console-sidebar-border flex-col justify-between py-5 font-sans transition-all duration-200`}
+      >
+        <div className="space-y-5 overflow-y-auto">
+          {/* Header & Collapse Toggle */}
+          <div className={`flex items-center ${collapsed ? 'justify-center' : 'justify-between px-1'}`}>
+            {!collapsed && (
+              <span className="garden-badge uppercase tracking-[0.08em] px-2.5 text-[11px] font-semibold">
+                Menú Principal
+              </span>
+            )}
+            {onToggleCollapse && (
+              <button
+                type="button"
+                onClick={onToggleCollapse}
+                title={collapsed ? 'Expandir menú lateral' : 'Contraer menú lateral'}
+                aria-label={collapsed ? 'Expandir menú lateral' : 'Contraer menú lateral'}
+                className="hidden md:inline-flex p-1.5 rounded-full bg-console-sidebar-panel border border-console-sidebar-border text-white hover:border-garden-leaf transition-colors cursor-pointer"
+              >
+                {collapsed ? <ChevronRight className="w-4 h-4" /> : <ChevronLeft className="w-4 h-4" />}
+              </button>
+            )}
+            {mobileOpen && onCloseMobile && (
+              <button
+                type="button"
+                onClick={onCloseMobile}
+                aria-label="Cerrar menú lateral"
+                className="md:hidden p-1.5 rounded-full bg-console-sidebar-panel text-white cursor-pointer"
+              >
+                <X className="w-4 h-4" />
+              </button>
+            )}
+          </div>
+
+          {/* Primary Navigation */}
           <nav className="space-y-1">
             {visibleItems.map((item) => {
               const isActive = activeTab === item.id;
               return (
                 <button
                   key={item.id}
-                  onClick={() => onTabChange(item.id)}
-                  className={`w-full flex items-center justify-between px-3.5 py-2.5 rounded-full text-[13px] transition-colors cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-garden-leaf ${
+                  onClick={() => handleSelect(item.id)}
+                  title={collapsed ? item.label : undefined}
+                  aria-label={item.label}
+                  className={`w-full flex items-center ${
+                    collapsed ? 'justify-center px-2' : 'justify-between px-3.5'
+                  } py-2.5 rounded-full text-[13px] transition-colors cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-garden-leaf ${
                     isActive
                       ? 'bg-console-sidebar-active text-white font-semibold shadow-xs'
                       : 'text-console-sidebar-muted font-medium hover:bg-console-sidebar-panel hover:text-white'
                   }`}
                 >
-                  <div className="flex items-center gap-2.5">
-                    <span className="shrink-0">
-                      {item.icon}
-                    </span>
-                    <span>{item.label}</span>
+                  <div className="flex items-center gap-2.5 min-w-0">
+                    <span className="shrink-0">{item.icon}</span>
+                    {!collapsed && <span className="truncate">{item.label}</span>}
                   </div>
-                  {item.badge && (
+                  {!collapsed && item.badge && (
                     <span
-                      className={`px-2 py-0.5 text-[11px] font-mono tabular-nums font-semibold ${
+                      className={`px-2 py-0.5 text-[11px] font-mono tabular-nums font-semibold shrink-0 ${
                         isActive
                           ? 'bg-white text-console-sidebar rounded-full'
                           : item.badgeStyle || 'bg-[#E8F5E9] text-[#1B5E20] rounded-full'
@@ -147,54 +209,72 @@ export const Sidebar: React.FC<SidebarProps> = ({
               );
             })}
           </nav>
+
+          {/* Resumen Real del Estado del Sistema */}
+          {!collapsed && (
+            <div className="p-4 rounded-[20px] bg-console-sidebar-panel border border-console-sidebar-border text-xs space-y-3">
+              <div className="flex items-center justify-between text-[13px] font-semibold text-white">
+                <span>Estado del Sistema</span>
+                <span className="inline-flex items-center gap-1.5 text-console-sidebar-status text-[11px] font-semibold">
+                  <span
+                    className={`w-2 h-2 rounded-full ${
+                      isStreaming ? 'bg-console-sidebar-status animate-pulse' : 'bg-slate-400'
+                    }`}
+                  />
+                  {isStreaming ? 'Activo' : 'Pausado'}
+                </span>
+              </div>
+              <div className="space-y-2 text-[12px] text-console-sidebar-muted">
+                <div className="flex items-center justify-between">
+                  <span className="flex items-center gap-1.5">
+                    <Cpu className="w-3.5 h-3.5 text-console-sidebar-status" /> Nodos en línea
+                  </span>
+                  <span className="text-white font-mono font-medium tabular-nums">
+                    {onlineCount === null ? `— / ${devicesCount}` : `${onlineCount} / ${devicesCount}`}
+                  </span>
+                </div>
+                <div className="flex items-center justify-between">
+                  <span className="flex items-center gap-1.5">
+                    <AlertTriangle className="w-3.5 h-3.5 text-console-sidebar-status" /> Alertas activas
+                  </span>
+                  <span className="text-white font-mono font-medium tabular-nums">{alertCount}</span>
+                </div>
+                <div className="flex items-center justify-between">
+                  <span className="flex items-center gap-1.5">
+                    <Activity className="w-3.5 h-3.5 text-console-sidebar-status" /> Telemetría
+                  </span>
+                  <span className="text-console-sidebar-status font-medium">
+                    {isStreaming ? 'Tiempo real' : 'En pausa'}
+                  </span>
+                </div>
+              </div>
+            </div>
+          )}
         </div>
 
-        {/* Infrastructure Topology Card — SIMOA Environmental Style */}
-        <div className="p-4 rounded-[24px] bg-console-sidebar-panel border border-console-sidebar-border text-xs space-y-3">
-          <div className="flex items-center justify-between text-[13px] font-semibold text-white">
-            <span>Topología Activa</span>
-            <span className="inline-flex items-center gap-1.5 text-console-sidebar-status text-[11px] font-semibold">
-              <span className="w-2 h-2 rounded-full bg-console-sidebar-status animate-pulse" />
-              Nominal
-            </span>
-          </div>
-          <div className="space-y-2 text-[12px] text-console-sidebar-muted">
-            <div className="flex items-center justify-between">
-              <span className="flex items-center gap-1.5">
-                <Server className="w-3.5 h-3.5 text-console-sidebar-status" /> Mosquitto TLS
-              </span>
-              <span className="text-white font-mono font-medium">8883 MQTTS</span>
+        {/* Footer Info */}
+        <div className="pt-4 border-t border-console-sidebar-border text-[12px] text-console-sidebar-muted px-1">
+          {collapsed ? (
+            <div className="flex justify-center" title="SIMOA Invernaderos IoT">
+              <Sprout className="w-4 h-4 text-console-sidebar-status" />
             </div>
-            <div className="flex items-center justify-between">
-              <span className="flex items-center gap-1.5">
-                <Database className="w-3.5 h-3.5 text-console-sidebar-status" /> TimescaleDB
-              </span>
-              <span className="text-white font-medium">Hypertable</span>
+          ) : (
+            <div className="space-y-1">
+              <div className="flex items-center justify-between">
+                <span>Entorno</span>
+                <span className="font-semibold text-white">Invernaderos IoT</span>
+              </div>
+              <div className="flex items-center justify-between">
+                <span>API SIMOA</span>
+                <span className="inline-flex items-center gap-1.5 font-semibold text-console-sidebar-status">
+                  <span className="w-2 h-2 rounded-full bg-console-sidebar-status" />
+                  Conectada
+                </span>
+              </div>
             </div>
-            <div className="flex items-center justify-between">
-              <span className="flex items-center gap-1.5">
-                <ArrowRightLeft className="w-3.5 h-3.5 text-console-sidebar-status" /> IA Pipeline
-              </span>
-              <span className="text-console-sidebar-status font-medium">Isolation Forest</span>
-            </div>
-          </div>
+          )}
         </div>
-      </div>
-
-      {/* Footer Info */}
-      <div className="pt-4 border-t border-console-sidebar-border text-[12px] text-console-sidebar-muted px-1 space-y-1">
-        <div className="flex items-center justify-between">
-          <span>Plataforma</span>
-          <span className="font-semibold text-white">SIMOA Cloud v2.4</span>
-        </div>
-        <div className="flex items-center justify-between">
-          <span>Estado Red</span>
-          <span className="inline-flex items-center gap-1.5 font-semibold text-console-sidebar-status">
-            <span className="w-2 h-2 rounded-full bg-console-sidebar-status" />
-            Conectado
-          </span>
-        </div>
-      </div>
-    </aside>
+      </aside>
+    </>
   );
 };

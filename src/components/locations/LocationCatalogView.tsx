@@ -219,7 +219,7 @@ export const LocationCatalogView: React.FC<LocationCatalogViewProps> = ({
       {/* Filtros */}
       <div className="bg-deep-abyss border border-graphite-fill/50 rounded-[20px] p-4 grid grid-cols-1 sm:grid-cols-3 gap-3">
         <div className="sm:col-span-2 relative">
-          <Search className="w-4 h-4 absolute left-3.5 top-3 text-slate-text" />
+          <Search className="w-4 h-4 absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-text pointer-events-none" />
           <input
             type="text"
             value={search}
@@ -370,15 +370,23 @@ export const LocationCatalogView: React.FC<LocationCatalogViewProps> = ({
                   />
                 </div>
                 <div>
-                  <label className="block text-xs text-slate-text mb-1">Tipo *</label>
-                  <input
-                    type="text"
+                  <label className="block text-xs text-slate-text mb-1">Tipo de zona *</label>
+                  <select
                     required
                     value={tipo}
                     onChange={(e) => setTipo(e.target.value)}
-                    placeholder="Cultivo / Germinación"
-                    className="apple-pill-input w-full py-2"
-                  />
+                    className="apple-pill-select w-full py-2"
+                  >
+                    <option value="Cultivo">Cultivo</option>
+                    <option value="Invernadero">Invernadero</option>
+                    <option value="Germinación">Germinación</option>
+                    <option value="Climatización">Climatización</option>
+                    <option value="Fertirriego">Fertirriego</option>
+                    <option value="Propagación">Propagación</option>
+                    <option value="Semillero">Semillero</option>
+                    <option value="Vivero">Vivero</option>
+                    <option value="Zona de Monitoreo">Zona de Monitoreo</option>
+                  </select>
                 </div>
               </div>
 

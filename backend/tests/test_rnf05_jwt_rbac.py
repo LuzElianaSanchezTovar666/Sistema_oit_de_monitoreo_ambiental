@@ -57,7 +57,7 @@ def test_rnf05_100_percent_admin_endpoints_protected():
     admin_endpoints = [
         ("POST", "/api/auth/users", {"nombre": "Nuevo User", "correo": "nuevo@simoa.org", "password": "NewUserPass123!", "rol": "Operador"}),
         ("POST", "/api/dispositivos", {"nombre": "Nuevo Dev", "mac_address": "11:22:33:44:55:66", "tipo": "ESP32", "firmware_version": "v1.0"}),
-        ("POST", "/api/ubicaciones", {"nombre": "Nueva Sala RNF05", "codigo_area": "RNF05-01", "tipo": "Laboratorio"}),
+        ("POST", "/api/ubicaciones", {"nombre": "Nueva Zona RNF05", "codigo_area": "RNF05-01", "tipo": "Invernadero"}),
         ("POST", "/api/configuraciones", {"clave": "TEMP_MAX", "valor": "30.0"}),
         ("PATCH", "/api/dispositivos/dev-fake-id/desactivar", {}),
         ("DELETE", "/api/dispositivos/dev-fake-id", {}),

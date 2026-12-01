@@ -35,7 +35,7 @@ import { EnvironmentalLandingPage } from './components/landing/EnvironmentalLand
 import { LiveTelemetryView } from './components/dashboard/LiveTelemetryView';
 import { HeroSkeleton, CardGridSkeleton } from './components/common/SkeletonLoader';
 import { Check, AlertCircle, Smartphone, Loader2, AlertTriangle, AlertOctagon, Volume2, VolumeX, X } from 'lucide-react';
-import { fetchCurrentUser, logoutSession, getDefaultTabForRole } from './services/authService';
+import { fetchCurrentUser, logoutSession, getDefaultTabForRole, canAccessTab } from './services/authService';
 import { fetchUbicaciones } from './services/locationService';
 import { useSiteDataVersion, watchSiteData } from './services/siteData';
 import { DeviceConnectivity, watchDeviceConnectivity } from './services/deviceService';
@@ -143,6 +143,11 @@ const SensorManagementView = React.lazy(() =>
     default: m.SensorManagementView,
   }))
 );
+const UserManagementView = React.lazy(() =>
+  import('./components/users/UserManagementView').then((m) => ({
+    default: m.UserManagementView,
+  }))
+);
 
 export default function App() {
   useEffect(() => {
@@ -240,10 +245,12 @@ export default function App() {
   // Active navigation tab inside the IoT platform
   const [activeTab, setActiveTab] = useState<string>('dashboard');
 
-  // Modals
+  // Modals & Layout state
   const [showSimulator, setShowSimulator] = useState<boolean>(false);
   const [showPerformanceModal, setShowPerformanceModal] = useState<boolean>(false);
   const [selectedAlertForModal, setSelectedAlertForModal] = useState<Alerta | null>(null);
+  const [sidebarCollapsed, setSidebarCollapsed] = useState<boolean>(false);
+  const [mobileSidebarOpen, setMobileSidebarOpen] = useState<boolean>(false);
 
   // Verificar sesión activa contra FastAPI (/api/auth/me) al iniciar
   useEffect(() => {
@@ -289,14 +296,7 @@ export default function App() {
   const handleAuthorizedTabChange = useCallback(
     (tab: string) => {
       if (!currentUser) return;
-      const rolePermissions: Record<string, string[]> = {
-        admin: ['dashboard', 'devices', 'locations', 'sensors', 'alerts', 'analytics', 'ai', 'maintenance', 'simulator'],
-        cliente: ['dashboard', 'devices', 'locations', 'sensors', 'alerts', 'analytics'],
-        tecnico: ['dashboard', 'devices', 'locations', 'sensors', 'maintenance', 'simulator'],
-        supervisor: ['dashboard', 'devices', 'locations', 'sensors', 'alerts', 'analytics', 'ai'],
-      };
-      const allowed = rolePermissions[currentUser.rol] || ['dashboard'];
-      if (!allowed.includes(tab)) {
+      if (!canAccessTab(currentUser.rol, tab)) {
         showToast('No tiene permisos suficientes para acceder a este módulo.', 'alert');
         setActiveTab(getDefaultTabForRole(currentUser.rol));
         return;
@@ -643,6 +643,7 @@ export default function App() {
               isStreaming={isStreaming}
               onToggleStreaming={FIELD_SIMULATOR_ENABLED ? () => setIsStreaming(!isStreaming) : undefined}
               onBackToLanding={() => setViewMode('landing')}
+              onOpenMobileSidebar={() => setMobileSidebarOpen(true)}
             />
 
             {/* Main Layout Body */}
@@ -654,11 +655,17 @@ export default function App() {
                 userRole={currentUser.rol}
                 alertCount={activeAlertsCount}
                 devicesCount={connectivity?.length ?? 0}
+                onlineCount={connectivity ? connectivity.filter((d) => d.estado === 'ONLINE').length : null}
+                isStreaming={isStreaming}
                 simulatorEnabled={FIELD_SIMULATOR_ENABLED}
+                collapsed={sidebarCollapsed}
+                onToggleCollapse={() => setSidebarCollapsed((prev) => !prev)}
+                mobileOpen={mobileSidebarOpen}
+                onCloseMobile={() => setMobileSidebarOpen(false)}
               />
 
               {/* Content Viewport */}
-              <main className="console-content flex-1 overflow-y-auto p-4 sm:p-6 lg:p-8 max-w-7xl mx-auto w-full">
+              <main className="console-content flex-1 overflow-y-auto p-4 sm:p-6 max-w-[1600px] mx-auto w-full">
                 {skeletonMode ? (
                   <div className="space-y-6">
                     <div className="flex justify-between items-center pb-2">
@@ -746,6 +753,14 @@ export default function App() {
                       <MaintenanceLog
                         connectivity={connectivity}
                         currentUser={currentUser}
+                      />
+                    )}
+
+                    {activeTab === 'users' && currentUser.rol === 'admin' && (
+                      <UserManagementView
+                        currentUserRole={currentUser.rol}
+                        currentUserEmail={currentUser.correo}
+                        onNotify={showToast}
                       />
                     )}
 

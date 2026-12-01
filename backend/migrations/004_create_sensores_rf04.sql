@@ -1,5 +1,3 @@
-USE `simoa`;
-
 CREATE TABLE IF NOT EXISTS `sensores` (
   `id_sensor` VARCHAR(64) NOT NULL,
   `dispositivo_id` VARCHAR(64) NOT NULL,

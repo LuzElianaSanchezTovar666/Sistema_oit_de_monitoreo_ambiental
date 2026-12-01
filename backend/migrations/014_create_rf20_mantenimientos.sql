@@ -1,5 +1,3 @@
-USE `simoa`;
-
 ALTER TABLE dispositivos
   ADD COLUMN IF NOT EXISTS ip_address VARCHAR(45) NULL DEFAULT NULL AFTER mac_address;
 

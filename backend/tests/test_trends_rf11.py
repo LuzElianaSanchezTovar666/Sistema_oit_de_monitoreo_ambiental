@@ -55,7 +55,7 @@ def _create_loc_dev_sensor(client: TestClient, headers: dict, suffix: str):
         json={
             "nombre": f"Recinto RF11 {suffix}",
             "codigo_area": f"RF11-{suffix}",
-            "tipo": "Laboratorio",
+            "tipo": "Invernadero",
             "descripcion": "Recinto prueba RF-11",
         },
     )

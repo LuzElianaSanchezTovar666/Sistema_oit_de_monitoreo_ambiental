@@ -126,13 +126,20 @@ def test_rf03_catalogo_ubicaciones_registro_duplicado_y_campos_obligatorios():
         )
         assert dup_res.status_code == 409
 
-        # Validación de campos obligatorios
+        # Validación de campos obligatorios y rechazo de tipos ajenos al invernadero
         bad_res = client.post(
             "/api/ubicaciones",
             json={"nombre": "", "codigo_area": "", "tipo": ""},
             headers={"Authorization": f"Bearer {adm_token}"},
         )
         assert bad_res.status_code == 422
+
+        non_gh_res = client.post(
+            "/api/ubicaciones",
+            json={"nombre": "Laboratorio Externo", "codigo_area": "AREA-99", "tipo": "Laboratorio"},
+            headers={"Authorization": f"Bearer {adm_token}"},
+        )
+        assert non_gh_res.status_code == 400
 
 
 def test_rf03_asignacion_reasignacion_historial_mediciones_y_rn04():
@@ -142,7 +149,7 @@ def test_rf03_asignacion_reasignacion_historial_mediciones_y_rn04():
         # Crear ubicación secundaria inactiva para probar rechazo RN-04
         inact_ubi = client.post(
             "/api/ubicaciones",
-            json={"nombre": "Sala Mantenimiento Temporal", "codigo_area": "AREA-92", "tipo": "Sala"},
+            json={"nombre": "Zona Mantenimiento Temporal", "codigo_area": "AREA-92", "tipo": "Zona de Monitoreo"},
             headers={"Authorization": f"Bearer {adm_token}"},
         ).json()["ubicacion"]
         inact_id = inact_ubi["ubicacion_id"]

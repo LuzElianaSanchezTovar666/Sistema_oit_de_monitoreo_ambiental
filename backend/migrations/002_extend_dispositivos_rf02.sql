@@ -1,5 +1,3 @@
-USE `simoa`;
-
 ALTER TABLE `dispositivos`
   ADD COLUMN IF NOT EXISTS `id_usuario` INT UNSIGNED NULL AFTER `id_dispositivo`,
   ADD COLUMN IF NOT EXISTS `codigo` VARCHAR(32) NULL AFTER `id_usuario`,

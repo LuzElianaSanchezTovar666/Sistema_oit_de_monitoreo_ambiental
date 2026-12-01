@@ -1,9 +1,3 @@
-CREATE DATABASE IF NOT EXISTS `simoa`
-  CHARACTER SET utf8mb4
-  COLLATE utf8mb4_unicode_ci;
-
-USE `simoa`;
-
 CREATE TABLE IF NOT EXISTS `usuarios` (
   `id_usuario` INT UNSIGNED NOT NULL AUTO_INCREMENT,
   `nombre` VARCHAR(120) NOT NULL,

@@ -36,5 +36,21 @@ class CreateUserRequest(BaseModel):
     estado: UserStatusType = "activo"
 
 
+class UpdateUserRequest(BaseModel):
+    nombre: str = Field(..., min_length=2, max_length=120)
+    correo: EmailStr
+    rol: RoleType
+    estado: UserStatusType
+    password: Optional[str] = Field(default=None, min_length=8, max_length=128)
+
+
+class UpdateUserRoleRequest(BaseModel):
+    rol: RoleType
+
+
+class UpdateUserStatusRequest(BaseModel):
+    estado: UserStatusType
+
+
 class MessageResponse(BaseModel):
     message: str

@@ -308,7 +308,7 @@ export const AlertsManager: React.FC<AlertsManagerProps> = React.memo(
 
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-6 gap-2.5 text-xs">
             <div className="relative">
-              <Search className="w-3.5 h-3.5 absolute left-3 top-2.5 text-slate" />
+              <Search className="w-3.5 h-3.5 absolute left-3 top-1/2 -translate-y-1/2 text-slate pointer-events-none" />
               <input
                 type="text"
                 aria-label="Buscar alertas"
@@ -318,7 +318,7 @@ export const AlertsManager: React.FC<AlertsManagerProps> = React.memo(
                   setSearchQuery(e.target.value);
                   setPage(1);
                 }}
-                className="apple-pill-input w-full pl-8 pr-3 py-1.5 text-xs"
+                className="apple-pill-input w-full pl-9 pr-3 py-1.5 text-xs"
               />
             </div>
 
@@ -703,7 +703,7 @@ export const AlertsManager: React.FC<AlertsManagerProps> = React.memo(
                             type="text"
                             value={causaRaiz}
                             onChange={(e) => setCausaRaiz(e.target.value)}
-                            placeholder="Ej. Puerta abierta / Falla HVAC"
+                            placeholder="Ej. Cortina térmica abierta / Falla de extractor"
                             className="w-full px-3 py-1.5 rounded-[10px] border border-sage-mist bg-sheet-white text-xs text-bark"
                           />
                         </div>

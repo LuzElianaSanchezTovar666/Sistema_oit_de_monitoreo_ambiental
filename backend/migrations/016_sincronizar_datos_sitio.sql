@@ -1,5 +1,3 @@
-USE `simoa`;
-
 CREATE TABLE IF NOT EXISTS revisiones_datos (
   recurso VARCHAR(32) NOT NULL PRIMARY KEY,
   version BIGINT UNSIGNED NOT NULL DEFAULT 0

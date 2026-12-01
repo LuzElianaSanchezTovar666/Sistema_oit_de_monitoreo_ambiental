@@ -250,14 +250,14 @@ class AnomalyDetectionService:
                 "PICO_REPENTINO",
                 "Se detectó un incremento térmico abrupto respecto a las lecturas recientes del sensor.",
                 [
-                    "Patrón compatible con apertura prolongada de accesos o puertas del recinto.",
-                    "Sobrecarga térmica por maquinaria interna o exposición a radiación directa.",
-                    "Falla momentánea o desconexión del sistema de ventilación/refrigeración.",
+                    "Patrón compatible con apertura prolongada de accesos o ventilación lateral del invernadero.",
+                    "Incremento térmico por radiación solar intensa o acumulación de calor en la nave.",
+                    "Falla momentánea o desconexión de extractores, ventilación cenital o nebulización.",
                 ],
                 [
-                    "Se recomienda verificar inmediatamente el sellado de compuertas y accesos.",
-                    "Comprobar el encendido y flujo de aire de los ventiladores o chiller.",
-                    "Confirmar que la sonda no esté recibiendo fuentes directas de calor.",
+                    "Se recomienda verificar inmediatamente el estado de cortinas térmicas y accesos del invernadero.",
+                    "Comprobar el encendido y flujo de aire de los extractores o sistema de nebulización.",
+                    "Confirmar que la sonda no esté recibiendo radiación solar directa sin protección.",
                 ],
             )
 
@@ -298,13 +298,13 @@ class AnomalyDetectionService:
             "DERIVA_TERMICA",
             "Se observa un patrón atípico multivariable en la relación temperatura-humedad respecto al modelo base.",
             [
-                "Patrón compatible con variación sostenida de carga térmica ambiental.",
-                "Pérdida paulatina de aislamiento o desbalance en el lazo de climatización.",
+                "Patrón compatible con variación sostenida de carga térmica o radiación en el invernadero.",
+                "Pérdida paulatina de estanqueidad o desbalance en la ventilación y nebulización de la zona.",
             ],
             [
-                "Se recomienda monitorear la tendencia durante los próximos ciclos de lectura.",
-                "Comparar las lecturas con otros sensores del mismo recinto.",
-                "Verificar los registros de mantenimiento preventivo del sistema HVAC.",
+                "Se recomienda monitorear la tendencia de temperatura y humedad durante los próximos ciclos.",
+                "Comparar las lecturas con otros sensores de la misma zona del invernadero.",
+                "Verificar los registros de mantenimiento preventivo de ventiladores, cortinas y sondas.",
             ],
         )
 

@@ -29,7 +29,7 @@ class Settings:
 
         self.cookie_secure: bool = os.getenv("COOKIE_SECURE", "false").lower() == "true"
         self.cookie_samesite: str = os.getenv("COOKIE_SAMESITE", "lax")
-        self.frontend_origin: str = os.getenv("FRONTEND_ORIGIN", "http://localhost:3005")
+        self.frontend_origin: str = os.getenv("FRONTEND_ORIGIN", "http://localhost:3000")
         self.rate_limit_max_attempts: int = int(os.getenv("LOGIN_MAX_ATTEMPTS", "5"))
         self.rate_limit_window_seconds: int = int(os.getenv("LOGIN_WINDOW_SECONDS", "60"))
 

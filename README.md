@@ -1,6 +1,6 @@
 # SIMOA · Sistema Inteligente de Monitoreo Ambiental (IoT)
 
-Plataforma web de monitoreo ambiental para recintos críticos (laboratorios, bioterios, invernaderos y cadena de frío) que integra telemetría de nodos **ESP32** y sensores **DHT22 / BME280 / SHT31**, control estadístico de anomalías (**Z-Score 3σ** e **Isolation Forest**), gestión de alertas con *debouncing* de 5 minutos, diagnóstico asistido por IA y **autenticación real RF-01 con FastAPI, MySQL, bcrypt, JWT HS256 y RBAC**.
+Plataforma web de monitoreo ambiental exclusiva para invernaderos y sus zonas internas de cultivo que integra telemetría de nodos **ESP32** y sensores **DHT22 / BME280 / SHT31**, control estadístico de anomalías (**Z-Score 3σ** e **Isolation Forest**), gestión de alertas con *debouncing* de 5 minutos, diagnóstico asistido por IA y **autenticación real RF-01 con FastAPI, MySQL, bcrypt, JWT HS256 y RBAC**.
 
 ---
 

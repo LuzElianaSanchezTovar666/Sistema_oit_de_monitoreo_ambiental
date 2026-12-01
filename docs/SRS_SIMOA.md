@@ -70,23 +70,23 @@
 ## 1. INTRODUCCIÓN
 
 ### 1.1 Planteamiento del Problema
-En múltiples recintos cerrados —tales como aulas de formación, laboratorios de cómputo, centros de datos, oficinas, bodegas de almacenamiento y cuartos técnicos— las variables termohigrométricas (temperatura y humedad relativa) sufren fluctuaciones imprevistas debidas a cambios meteorológicos, ocupación humana o fallas en sistemas de climatización. 
+En invernaderos de producción agrícola y sus zonas internas —tales como áreas de germinación, naves de cultivo hidropónico o en sustrato, zonas de climatización/nebulización y áreas de fertirriego— las variables termohigrométricas (temperatura y humedad relativa) sufren fluctuaciones imprevistas debidas a cambios meteorológicos, radiación solar, apertura de cortinas o fallas en sistemas de ventilación y nebulización. 
 
-En la mayoría de instituciones y organizaciones, el control de estas variables se efectúa de manera manual e intermitente mediante termómetros analógicos o higrómetros aislados. Esta dinámica provoca:
+En muchos invernaderos, el control de estas variables se efectúa de manera manual e intermitente mediante termómetros analógicos o higrómetros aislados. Esta dinámica provoca:
 - Falta de supervisión continua y en tiempo real las 24 horas del día.
-- Retrasos severos en la identificación de sobrecalentamiento o condensación excesiva que dañan componentes electrónicos, equipos informáticos o materiales higroscópicos.
-- Pérdida de trazabilidad histórica, impidiendo auditorías de calidad o cálculos de eficiencia energética.
-- Ausencia de mecanismos predictivos o de alerta temprana automatizada que mitiguen daños antes de alcanzar puntos críticos.
+- Retrasos severos en la identificación de estrés térmico o exceso de humedad relativa que afectan el desarrollo vegetal y propician enfermedades fúngicas o pérdidas de plántulas.
+- Pérdida de trazabilidad histórica por zona y cultivo, impidiendo auditorías de calidad microclimática o análisis de eficiencia en la regulación ambiental.
+- Ausencia de mecanismos predictivos o de alerta temprana automatizada que mitiguen desviaciones antes de alcanzar puntos críticos para cada cultivo.
 
 ### 1.2 Justificación
-El desarrollo de **SIMOA (Sistema IoT de Monitoreo Ambiental)** resuelve esta problemática integrando tecnologías de hardware libre, computación en el borde (Edge/IoT), comunicación eficiente basada en eventos (MQTT), procesamiento backend robusto en Python y visualización analítica moderna en React. 
+El desarrollo de **SIMOA (Sistema IoT de Monitoreo Ambiental para Invernaderos)** resuelve esta problemática integrando tecnologías de hardware libre, computación en el borde (Edge/IoT), comunicación eficiente basada en eventos (MQTT), procesamiento backend robusto en Python y visualización analítica moderna en React. 
 
-La inclusión de un módulo de Inteligencia Artificial (algoritmo *Isolation Forest*) dota al sistema de capacidad innovadora, permitiendo identificar anomalías silenciosas (microdesviaciones o patrones erráticos que no siempre cruzan los umbrales fijos pero reflejan fallos incipientes en la ventilación o en los sensores). Este desarrollo optimiza la toma de decisiones, salvaguarda el bienestar humano y previene costosas pérdidas de activos críticos.
+La inclusión de un módulo de Inteligencia Artificial (algoritmo *Isolation Forest* y *Z-Score*) dota al sistema de capacidad innovadora, permitiendo identificar anomalías silenciosas (microdesviaciones o patrones erráticos en temperatura y humedad que no siempre cruzan los umbrales fijos pero reflejan fallos incipientes en la ventilación, extractores, nebulización o en los sensores). Este desarrollo optimiza la toma de decisiones en el invernadero y previene pérdidas productivas.
 
 ### 1.3 Objetivos
 
 #### Objetivo General
-Desarrollar un sistema IoT de monitoreo ambiental integral que permita registrar, transmitir, almacenar y visualizar mediciones de temperatura y humedad en tiempo real mediante sensores conectados a una plataforma web responsiva, incorporando gestión de alertas automatizadas y detección de anomalías mediante Inteligencia Artificial bajo metodología Scrum en un horizonte de 4 semanas (MVP).
+Desarrollar un sistema IoT de monitoreo ambiental integral para invernaderos que permita registrar, transmitir, almacenar y visualizar mediciones de temperatura y humedad en tiempo real mediante sensores conectados a una plataforma web responsiva, incorporando configuración flexible de umbrales por zona y cultivo, gestión de alertas automatizadas y detección de anomalías mediante Inteligencia Artificial bajo metodología Scrum en un horizonte de 4 semanas (MVP).
 
 #### Objetivos Específicos
 1. **Diseñar la arquitectura IoT** por capas garantizando la interoperabilidad entre nodos de adquisición física, brokers de mensajería, backends y clientes web.
@@ -452,7 +452,7 @@ A continuación se presenta un diagrama UML individual por cada una de las 13 hi
 | **¿Crítico?:** | No |
 | **Prioridad:** | Media |
 | **Requerimientos asociados:** | RF-02, RF-08, RF-09, RF-10 |
-| **Descripción:** | El sistema debe permitir asociar o reasignar cada dispositivo IoT a una ubicación física catalogada (laboratorio, bioterio, cámara fría o bodega) con código de área y nombre descriptivo. |
+| **Descripción:** | El sistema debe permitir asociar o reasignar cada dispositivo IoT a un invernadero o zona interna de monitoreo catalogada (Invernadero, Germinación, Cultivo, Climatización, Fertirriego, Propagación, Semillero, Vivero o Zona de Monitoreo) con código de área y nombre descriptivo. |
 | **Entradas:** | ID del dispositivo, `ubicacion_id`, nombre descriptivo y código de área (`AREA-01`). |
 | **Salidas:** | Dispositivo vinculado a la ubicación seleccionada y actualización de filtros en el Dashboard. |
 | **Flujo Principal:** | 1. El Administrador abre la ficha o edición del dispositivo.<br>2. Selecciona una ubicación física existente del catálogo.<br>3. Confirma la asignación.<br>4. El sistema actualiza la llave foránea `ubicacion_id` y refleja el cambio en el panel de monitoreo. |
@@ -605,7 +605,7 @@ A continuación se presenta un diagrama UML individual por cada una de las 13 hi
 | **¿Crítico?:** | Sí |
 | **Prioridad:** | Alta |
 | **Requerimientos asociados:** | RF-05, RF-13, RF-14 |
-| **Descripción:** | El sistema debe permitir al Administrador definir rangos permitidos (temperatura mínima/máxima/crítica y humedad mínima/máxima/crítica) para cada sensor o ambiente monitoreado. |
+| **Descripción:** | El sistema debe permitir al Administrador definir rangos permitidos (temperatura mínima/máxima/crítica y humedad mínima/máxima/crítica) para cada sensor o zona del invernadero, considerando que distintos cultivos requieren distintos rangos óptimos (sin imponer valores universales obligatorios). |
 | **Entradas:** | ID del sensor, `temp_min`, `temp_max`, `hum_min`, `hum_max`, límites críticos. |
 | **Salidas:** | Registro de configuración actualizado, mensaje de confirmación en la UI. |
 | **Flujo Principal:** | 1. El administrador ingresa al módulo de Dispositivos y Sensores.<br>2. Selecciona el sensor o dispositivo.<br>3. Ajusta los valores umbrales (ej. Min: 18°C, Max: 27°C; Humedad: 40% a 70%).<br>4. El sistema valida que el mínimo sea menor que el máximo.<br>5. Se actualiza la configuración y se recarga el motor de reglas en memoria. |
@@ -775,7 +775,7 @@ RNF-12: Precisión Temporal y Sincronización (NTP / Timestamps UTC)
 | **Categoría:** | Usabilidad |
 | **Nombre:** | Interfaz Intuitiva y Diseño Adaptable |
 | **Descripción:** | La aplicación web debe ofrecer una experiencia de usuario fluida, limpia y adaptada a dispositivos móviles, tabletas y computadores personales. |
-| **Métrica:** | El 90% de los operadores no técnicos deben poder consultar la temperatura de un salón en menos de 10 segundos desde su acceso. Puntuación Lighthouse de accesibilidad ≥ 85. |
+| **Métrica:** | El 90% de los operadores no técnicos deben poder consultar la temperatura de una zona del invernadero en menos de 10 segundos desde su acceso. Puntuación Lighthouse de accesibilidad ≥ 85. |
 | **Reglas de Negocio:** | Diseño responsive con Tailwind CSS, contraste adecuado y controles autoexplicativos. |
 | **Criterio de Verificación:** | Pruebas de visualización en resoluciones desktop (`1280px`) y móvil (`390px`) sin desbordamiento horizontal. |
 
@@ -932,8 +932,8 @@ classDiagram
   - *Criterios:* Acceso concedido ante email/password válidos; entrega de token JWT; denegación ante credenciales incorrectas.
 - **HU-02 (Alta):** *Como Administrador*, quiero registrar dispositivos IoT *para* tener identificados los nodos ESP32 en el sistema.  
   - *Criterios:* Código de dispositivo único; validación de campos obligatorios; estado inicial *"Activo"*.
-- **HU-03 (Media):** *Como Administrador*, quiero asignar una ubicación física a cada dispositivo *para* saber con exactitud en qué aula o laboratorio se efectúan las mediciones.  
-  - *Criterios:* Campo de texto descriptivo (ej. "Laboratorio 3 - CIES"); editable en cualquier momento.
+- **HU-03 (Media):** *Como Administrador*, quiero asignar una ubicación física (invernadero o zona interna) a cada dispositivo *para* saber con exactitud en qué zona del invernadero se efectúan las mediciones.  
+  - *Criterios:* Selección de invernadero/zona catalogada (ej. "Invernadero Norte - Zona de Germinación"); editable en cualquier momento.
 - **HU-04 (Alta):** *Como Administrador*, quiero asociar sensores DHT22 a cada nodo *para* especificar qué variables ambientales registra.  
   - *Criterios:* Definición de magnitud (temperatura/humedad), modelo del sensor, unidad de medida (°C, %HR).
 - **HU-05 (Alta):** *Como Operador*, quiero visualizar la temperatura actual en tiempo real *para* verificar el confort térmico inmediato del ambiente.  
@@ -1024,13 +1024,13 @@ flowchart TD
 2. **Empaquetado:** El ESP32 compone una cadena JSON con la estructura:
    ```json
    {
-     "codigo_dispositivo": "ESP32-AULA01",
+     "codigo_dispositivo": "ESP32-INV-01",
      "temperatura": 23.8,
      "humedad": 58.4,
      "timestamp": 1794576000
    }
    ```
-3. **Publicación:** El ESP32 publica el paquete hacia el broker MQTT Mosquitto bajo el tópico `simoa/dispositivos/ESP32-AULA01/telemetria`.
+3. **Publicación:** El ESP32 publica el paquete hacia el broker MQTT Mosquitto bajo el tópico `simoa/dispositivos/ESP32-INV-01/telemetria`.
 4. **Recepción:** El servicio en segundo plano de FastAPI captura el mensaje mediante cliente `paho-mqtt` o `asyncio-mqtt`.
 5. **Persistencia:** Se validan los datos y se insertan en la tabla `mediciones` de MySQL con clave foránea al sensor correspondiente.
 6. **Reglas de Alerta:** El motor compara la temperatura y humedad contra los rangos mínimos y máximos activos. Si hay desborde, inserta un registro en la tabla `alertas`.
@@ -1158,7 +1158,7 @@ El sistema comprende las siguientes pantallas principales:
 1. **Inicio de Sesión (Login):** Formulario minimalista con validación asíncrona, mensajes de error flotantes y gestión de sesión segura.
 2. **Dashboard Principal de Monitoreo:**
    - **Tarjetas de Resumen (KPIs):** Temperatura promedio actual, Humedad relativa promedio, Nodos en línea / fuera de línea, Alertas activas.
-   - **Selector de Dispositivo:** Menú desplegable para aislar la visualización por aula o laboratorio.
+   - **Selector de Dispositivo:** Menú desplegable para aislar la visualización por invernadero, zona o dispositivo.
    - **Gráfica de Tendencia Temporal:** Gráfica interactiva de dos ejes (Temperatura en rojo/naranja, Humedad en azul) construida con Chart.js.
    - **Línea de Tiempo de Alertas:** Panel lateral con las últimas 5 alertas generadas en tiempo real.
 3. **Módulo de Gestión de Dispositivos:** Tabla CRUD interactiva con búsqueda por texto y modal de creación/edición.
