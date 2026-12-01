@@ -220,7 +220,7 @@ export function DeviceConnectivityPanel({
           <div className="flex items-center gap-2">
             <Radio className="w-5 h-5 text-canopy animate-pulse" aria-hidden="true" />
             <h2 className="apple-card-heading text-bark text-[17px] font-semibold">
-              Conectividad de Nodos en Tiempo Real (RF-19)
+              Conectividad de Nodos en Tiempo Real
             </h2>
           </div>
           <p className="text-xs text-slate mt-0.5">
@@ -249,7 +249,9 @@ export function DeviceConnectivityPanel({
             <div className="h-8 w-[1px] bg-sage-mist" />
             <div className="text-right">
               <div className="text-[10px] uppercase font-mono tracking-wider text-slate">Disponibilidad</div>
-              <div className="text-xs font-mono font-bold text-canopy">{stats.pct}%</div>
+              <div className="text-xs font-mono font-bold text-canopy">
+                {stats.totalActivos === 0 ? 'No disponible' : `${stats.pct}%`}
+              </div>
             </div>
           </div>
         )}

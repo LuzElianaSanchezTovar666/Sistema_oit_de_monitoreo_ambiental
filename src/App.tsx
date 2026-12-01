@@ -742,7 +742,7 @@ export default function App() {
                     )}
 
                     {activeTab === 'analytics' && (
-                      <HistoricalAnalytics />
+                      <HistoricalAnalytics userRole={currentUser.rol} />
                     )}
 
                     {activeTab === 'ai' && (

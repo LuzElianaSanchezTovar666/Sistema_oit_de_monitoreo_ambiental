@@ -122,7 +122,7 @@ export const AiDiagnosticPanel: React.FC<AiDiagnosticPanelProps> = React.memo(({
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 bg-sheet-white p-6 rounded-[16px]">
         <div>
           <div className="flex items-center gap-2">
-            <span className="apple-badge-blue text-[10px]">RF-18 · RN-20</span>
+            <span className="apple-badge-blue text-[10px]">Motor de Anomalías</span>
             <span className="text-xs font-mono text-slate">Desacoplado de Umbrales</span>
           </div>
           <h2 className="apple-card-heading text-bark flex items-center gap-2.5 mt-1">
@@ -370,7 +370,7 @@ export const AiDiagnosticPanel: React.FC<AiDiagnosticPanelProps> = React.memo(({
               <strong className={report.tiempo_inferencia_ms <= 200 ? 'text-canopy' : 'text-green-600'}>
                 {report.tiempo_inferencia_ms.toFixed(2)} ms
               </strong>{' '}
-              (&lt;200 ms meta RF-18)
+              (meta &lt;200 ms)
             </span>
             <span className="flex items-center gap-1">
               <Clock className="w-3 h-3" />
@@ -383,7 +383,7 @@ export const AiDiagnosticPanel: React.FC<AiDiagnosticPanelProps> = React.memo(({
       {/* Tarjeta de Metadatos de Arquitectura del Motor */}
       <div className="bg-sheet-white rounded-[16px] p-6 space-y-4 border border-sage-mist/60">
         <h4 className="text-xs font-semibold text-bark uppercase tracking-wider font-mono">
-          Especificación de Arquitectura de IA (RF-18 · RN-20)
+          Especificación de Arquitectura de IA
         </h4>
         <div className="grid grid-cols-1 sm:grid-cols-4 gap-3 text-xs font-mono">
           <div className="p-4 rounded-[12px] bg-cream-paper space-y-1">
@@ -402,9 +402,9 @@ export const AiDiagnosticPanel: React.FC<AiDiagnosticPanelProps> = React.memo(({
             <span className="text-[11px] text-slate block font-sans">Control estadístico Z-Score</span>
           </div>
           <div className="p-4 rounded-[12px] bg-cream-paper space-y-1">
-            <span className="text-[11px] text-slate block font-sans">Regla RN-20</span>
+            <span className="text-[11px] text-slate block font-sans">Ejecución</span>
             <span className="text-base font-semibold text-canopy block">Desacoplado</span>
-            <span className="text-[11px] text-slate block font-sans">No bloquea umbrales RF-13</span>
+            <span className="text-[11px] text-slate block font-sans">No bloquea alertas de umbral</span>
           </div>
         </div>
       </div>

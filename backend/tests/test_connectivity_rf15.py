@@ -69,7 +69,7 @@ def rf15_nodes(monkeypatch):
     nodes = [f"rf15-{tag}-{i}" for i in range(3)]
     with db_cursor() as cursor:
         cursor.execute(
-            "INSERT INTO ubicaciones (ubicacion_id, nombre, codigo_area, tipo, estado) VALUES (%s, %s, %s, 'Laboratorio', 'ACTIVA')",
+            "INSERT INTO ubicaciones (ubicacion_id, nombre, codigo_area, tipo, estado) VALUES (%s, %s, %s, 'Invernadero', 'ACTIVA')",
             (location, location, tag),
         )
         for i, device_id in enumerate(nodes):

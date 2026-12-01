@@ -255,7 +255,7 @@ export const UserManagementView: React.FC<UserManagementViewProps> = ({
         <ShieldCheck className="w-8 h-8 text-console-danger mx-auto" />
         <h2 className="text-lg font-semibold text-bark">Acceso Restringido</h2>
         <p className="text-sm text-slate">
-          La administración de cuentas y roles (RF-01) está reservada exclusivamente al perfil Administrador.
+          La administración de cuentas y roles está reservada exclusivamente al perfil Administrador.
         </p>
       </div>
     );
@@ -268,11 +268,11 @@ export const UserManagementView: React.FC<UserManagementViewProps> = ({
         <div>
           <span className="garden-badge inline-flex items-center gap-1.5 mb-2">
             <ShieldCheck className="w-3.5 h-3.5" />
-            RF-01 · CONTROL DE ACCESO Y CUENTAS
+            CONTROL DE ACCESO Y CUENTAS
           </span>
           <h1 className="apple-card-heading text-bark">Gestión de Usuarios</h1>
           <p className="text-sm text-slate mt-1">
-            Administra las cuentas de acceso, perfiles RBAC del invernadero y estado operativo en MySQL.
+            Administra las cuentas de acceso, perfiles del invernadero y estado operativo.
           </p>
         </div>
 

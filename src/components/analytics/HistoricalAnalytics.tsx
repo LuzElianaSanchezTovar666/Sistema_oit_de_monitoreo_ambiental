@@ -39,7 +39,12 @@ interface HistoricalFilters {
   fecha_fin: string;
 }
 
-export const HistoricalAnalytics: React.FC = React.memo(() => {
+interface HistoricalAnalyticsProps {
+  userRole?: 'admin' | 'cliente' | 'tecnico' | 'supervisor';
+}
+
+export const HistoricalAnalytics: React.FC<HistoricalAnalyticsProps> = React.memo(({ userRole = 'admin' }) => {
+  const canGenerateFormattedReports = userRole === 'admin' || userRole === 'supervisor';
   const [ubicaciones, setUbicaciones] = useState<UbicacionDTO[]>([]);
   const [dispositivos, setDispositivos] = useState<DispositivoDTO[]>([]);
   const [sensores, setSensores] = useState<SensorDTO[]>([]);
@@ -352,7 +357,7 @@ export const HistoricalAnalytics: React.FC = React.memo(() => {
       {/* Encabezado */}
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 bg-sheet-white p-6 rounded-[16px]">
         <div>
-          <p className="sauce-eyebrow text-canopy">RF-10 · REGISTROS INMUTABLES EN MYSQL</p>
+          <p className="sauce-eyebrow text-canopy">REGISTROS INMUTABLES EN MYSQL</p>
           <h1 className="apple-card-heading text-bark mt-1">Analítica Histórica</h1>
           <p className="text-[14px] text-slate mt-1">
             Consulta paginada de mediciones ambientales almacenadas en UTC y estadísticas consolidadas sobre todo el conjunto filtrado.
@@ -360,7 +365,7 @@ export const HistoricalAnalytics: React.FC = React.memo(() => {
         </div>
         <div className="text-[11px] font-mono text-slate bg-cream-paper px-3 py-2 rounded-[8px] flex items-center gap-1.5 self-start sm:self-auto">
           <Database className="w-3.5 h-3.5 text-canopy" />
-          <span>Solo lectura (RN-09) · Paginación servidor (RN-12)</span>
+          <span>Solo lectura · Paginación servidor</span>
         </div>
       </div>
 
@@ -520,63 +525,71 @@ export const HistoricalAnalytics: React.FC = React.memo(() => {
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
           <div>
             <div className="flex items-center gap-2">
-              <span className="apple-badge-blue text-[10px]">RF-16 · RF-17 · RN-18 · RN-19</span>
+              <span className="apple-badge-blue text-[10px]">
+                {canGenerateFormattedReports ? 'PDF · Excel · CSV' : 'CSV'}
+              </span>
               <h2 className="text-sm font-semibold text-bark">
                 Reportes y Exportación de Mediciones
               </h2>
             </div>
             <p className="text-xs text-slate mt-0.5">
-              Descarga reportes estadísticos en PDF o Excel (RF-16) o exporta todas las mediciones filtradas a CSV estándar (RF-17).
+              {canGenerateFormattedReports
+                ? 'Descarga reportes estadísticos en PDF o Excel o exporta todas las mediciones filtradas a CSV estándar.'
+                : 'Exporta las mediciones filtradas a formato tabular CSV estándar.'}
             </p>
           </div>
 
           <div className="flex flex-wrap items-center gap-2.5">
-            <div className="inline-flex rounded-[8px] bg-cream-paper border border-sage-mist p-0.5 text-xs">
-              <button
-                type="button"
-                onClick={() => setReportFormat('pdf')}
-                className={`px-3 py-1.5 rounded-[6px] font-medium transition-all inline-flex items-center gap-1.5 ${
-                  reportFormat === 'pdf'
-                    ? 'bg-canopy text-console-on-solid shadow-sm'
-                    : 'text-slate hover:text-bark'
-                }`}
-              >
-                <FileText className="w-3.5 h-3.5" />
-                PDF
-              </button>
-              <button
-                type="button"
-                onClick={() => setReportFormat('excel')}
-                className={`px-3 py-1.5 rounded-[6px] font-medium transition-all inline-flex items-center gap-1.5 ${
-                  reportFormat === 'excel'
-                    ? 'bg-canopy text-console-on-solid shadow-sm'
-                    : 'text-slate hover:text-bark'
-                }`}
-              >
-                <FileSpreadsheet className="w-3.5 h-3.5" />
-                Excel (.xlsx)
-              </button>
-            </div>
+            {canGenerateFormattedReports && (
+              <>
+                <div className="inline-flex rounded-[8px] bg-cream-paper border border-sage-mist p-0.5 text-xs">
+                  <button
+                    type="button"
+                    onClick={() => setReportFormat('pdf')}
+                    className={`px-3 py-1.5 rounded-[6px] font-medium transition-all inline-flex items-center gap-1.5 ${
+                      reportFormat === 'pdf'
+                        ? 'bg-canopy text-console-on-solid shadow-sm'
+                        : 'text-slate hover:text-bark'
+                    }`}
+                  >
+                    <FileText className="w-3.5 h-3.5" />
+                    PDF
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => setReportFormat('excel')}
+                    className={`px-3 py-1.5 rounded-[6px] font-medium transition-all inline-flex items-center gap-1.5 ${
+                      reportFormat === 'excel'
+                        ? 'bg-canopy text-console-on-solid shadow-sm'
+                        : 'text-slate hover:text-bark'
+                    }`}
+                  >
+                    <FileSpreadsheet className="w-3.5 h-3.5" />
+                    Excel (.xlsx)
+                  </button>
+                </div>
 
-            <button
-              type="button"
-              onClick={handleGenerateReport}
-              disabled={reportLoading || csvLoading || loading}
-              className="apple-blue-pill px-4 py-2 text-xs font-semibold inline-flex items-center gap-2 cursor-pointer disabled:opacity-50"
-              title="Descargar reporte ambiental estadístico consolidado"
-            >
-              {reportLoading ? (
-                <>
-                  <Loader2 className="w-3.5 h-3.5 animate-spin" />
-                  <span>Generando reporte...</span>
-                </>
-              ) : (
-                <>
-                  <Download className="w-3.5 h-3.5" />
-                  <span>Descargar {reportFormat.toUpperCase()}</span>
-                </>
-              )}
-            </button>
+                <button
+                  type="button"
+                  onClick={handleGenerateReport}
+                  disabled={reportLoading || csvLoading || loading}
+                  className="apple-blue-pill px-4 py-2 text-xs font-semibold inline-flex items-center gap-2 cursor-pointer disabled:opacity-50"
+                  title="Descargar reporte ambiental estadístico consolidado"
+                >
+                  {reportLoading ? (
+                    <>
+                      <Loader2 className="w-3.5 h-3.5 animate-spin" />
+                      <span>Generando reporte...</span>
+                    </>
+                  ) : (
+                    <>
+                      <Download className="w-3.5 h-3.5" />
+                      <span>Descargar {reportFormat.toUpperCase()}</span>
+                    </>
+                  )}
+                </button>
+              </>
+            )}
 
             <button
               type="button"
@@ -689,7 +702,7 @@ export const HistoricalAnalytics: React.FC = React.memo(() => {
               <Award className="w-4 h-4 text-canopy" />
               Cumplimiento Ambiental
             </span>
-            <span className="text-[11px] font-mono text-slate">Evaluación RF-07</span>
+            <span className="text-[11px] font-mono text-slate">Evaluación de umbrales</span>
           </div>
           <div className="text-2xl font-semibold text-canopy font-mono tabular-nums">
             {compStats?.porcentaje !== null && compStats?.porcentaje !== undefined
@@ -742,7 +755,7 @@ export const HistoricalAnalytics: React.FC = React.memo(() => {
                   <th className="py-3 px-4 text-right">Temperatura (°C)</th>
                   <th className="py-3 px-4 text-right">Humedad (%RH)</th>
                   <th className="py-3 px-4 text-center">Estado Umbral</th>
-                  <th className="py-3 px-4 text-center">Anomalía IA (RF-18)</th>
+                  <th className="py-3 px-4 text-center">Anomalía IA</th>
                 </tr>
               </thead>
               <tbody>

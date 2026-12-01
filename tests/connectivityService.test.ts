@@ -11,9 +11,9 @@ test('RF-15 muestra estados, identificador y último contacto sin depender del c
   const device: DeviceConnectivity = {
     id_dispositivo: 'dev-15',
     codigo: 'SIMOA-15',
-    nombre: 'Nodo laboratorio',
-    ubicacion_id: 'lab',
-    ubicacion: 'Laboratorio',
+    nombre: 'Nodo invernadero',
+    ubicacion_id: 'inv-norte',
+    ubicacion: 'Invernadero Norte',
     estado: 'ADVERTENCIA',
     ultimo_ping: '2026-11-20T12:00:00Z',
   };
@@ -21,7 +21,7 @@ test('RF-15 muestra estados, identificador y último contacto sin depender del c
     renderToStaticMarkup(React.createElement(DeviceConnectivityPanel, { devices: items }));
 
   const warning = render([device]);
-  for (const text of ['SIMOA-15', 'Nodo laboratorio', 'Laboratorio', 'ADVERTENCIA', 'Retraso en la comunicación', 'Último contacto']) {
+  for (const text of ['SIMOA-15', 'Nodo invernadero', 'Invernadero Norte', 'ADVERTENCIA', 'Retraso en la comunicación', 'Último contacto']) {
     assert.ok(warning.includes(text), text);
   }
   assert.match(render([{ ...device, estado: 'OFFLINE' }]), /OFFLINE.*Comunicación interrumpida/);
@@ -31,7 +31,7 @@ test('RF-15 muestra estados, identificador y último contacto sin depender del c
 });
 
 test('RF-08 y RF-09 muestran el marcador de dato ausente durante una desconexión', () => {
-  const props = { snapshot: null, locationName: 'Laboratorio', streamConnected: true, isStale: true };
+  const props = { snapshot: null, locationName: 'Invernadero Norte', streamConnected: true, isStale: true };
   assert.match(renderToStaticMarkup(React.createElement(TemperatureKpiCard, props)), />--<span[^>]*>°C<\/span>/);
   assert.match(renderToStaticMarkup(React.createElement(HumidityKpiCard, props)), />--<span[^>]*>%RH<\/span>/);
 });

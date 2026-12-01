@@ -201,7 +201,7 @@ export const DeviceFichaTecnicaModal: React.FC<DeviceFichaTecnicaModalProps> = (
             <div>
               <div className="flex items-center gap-2">
                 <h2 id="ficha-tecnica-title" className="text-lg font-semibold text-white">
-                  Ficha Técnica e Historial por Dispositivo (RF-20)
+                  Ficha Técnica e Historial por Dispositivo
                 </h2>
                 {dev && (
                   <span className="px-2 py-0.5 rounded-full text-xs font-mono bg-garden-mint text-garden-deep border border-garden-border">
@@ -274,12 +274,12 @@ export const DeviceFichaTecnicaModal: React.FC<DeviceFichaTecnicaModalProps> = (
                 {isAdminOrTecnico ? (
                   <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[11px] font-medium bg-emerald-500/10 text-console-accent border border-emerald-500/20">
                     <ShieldCheck className="w-3.5 h-3.5" />
-                    RN-22: Modo Técnico Autorizado
+                    Modo Técnico Autorizado
                   </span>
                 ) : (
                   <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[11px] font-medium bg-green-500/10 text-green-300 border border-green-500/20">
                     <ShieldAlert className="w-3.5 h-3.5" />
-                    RN-22: Modo Solo Lectura (Supervisor / Operador)
+                    Modo Solo Lectura (Supervisor / Operador)
                   </span>
                 )}
               </div>
@@ -430,7 +430,7 @@ export const DeviceFichaTecnicaModal: React.FC<DeviceFichaTecnicaModalProps> = (
                       <div className="flex items-center justify-between border-b border-graphite-fill/60 pb-3">
                         <div className="flex items-center gap-2 text-pure-white font-medium text-sm">
                           <Edit3 className="w-4 h-4 text-neon-pulse" />
-                          <span>Editar Configuración Técnica (RN-22)</span>
+                          <span>Editar Configuración Técnica</span>
                         </div>
                         <button
                           type="button"
@@ -538,7 +538,7 @@ export const DeviceFichaTecnicaModal: React.FC<DeviceFichaTecnicaModalProps> = (
                   <div className="p-4 rounded-[18px] bg-obsidian-shell border border-graphite-fill space-y-3">
                     <h3 className="text-xs font-semibold text-slate-text uppercase tracking-wider flex items-center gap-2">
                       <Radio className="w-4 h-4 text-console-info" />
-                      Estado de Conectividad y Telemetría en Tiempo Real (RF-15 y RF-19)
+                      Estado de Conectividad y Telemetría en Tiempo Real
                     </h3>
                     <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 text-xs">
                       <div className="p-3 rounded-xl bg-graphite-fill/20 border border-graphite-fill/40">
@@ -658,7 +658,7 @@ export const DeviceFichaTecnicaModal: React.FC<DeviceFichaTecnicaModalProps> = (
                   <div className="p-3.5 rounded-[16px] bg-sky-500/10 border border-sky-500/30 text-console-info text-xs flex items-start gap-3">
                     <ShieldCheck className="w-4 h-4 text-console-info shrink-0 mt-0.5" />
                     <div>
-                      <p className="font-medium text-console-info">Protección Criptográfica de Credenciales (RN-02 y RN-22)</p>
+                      <p className="font-medium text-console-info">Protección Criptográfica de Credenciales</p>
                       <p className="text-[11px] text-console-info mt-0.5">
                         Por motivos de seguridad, las contraseñas planas y hashes criptográficos de autenticación MQTT
                         no se exponen en esta vista técnica ni pueden ser extraídos desde la API.
@@ -676,7 +676,7 @@ export const DeviceFichaTecnicaModal: React.FC<DeviceFichaTecnicaModalProps> = (
                       <Radio className="w-8 h-8 mx-auto mb-2 opacity-50" />
                       <p className="text-sm font-medium text-pure-white">Este dispositivo no tiene sensores vinculados</p>
                       <p className="text-xs text-slate-text mt-1">
-                        Utilice el módulo de Sensores (RF-04) para vincular sondas DHT22, BME280 o SHT31.
+                        Utilice el módulo de Sensores para vincular sondas DHT22, BME280 o SHT31.
                       </p>
                     </div>
                   ) : (
@@ -753,7 +753,7 @@ export const DeviceFichaTecnicaModal: React.FC<DeviceFichaTecnicaModalProps> = (
                     <div>
                       <h3 className="text-xs font-semibold text-slate-text uppercase tracking-wider flex items-center gap-2">
                         <Wrench className="w-4 h-4 text-signal-yellow" />
-                        Historial de Intervenciones Técnicas (RN-22)
+                        Historial de Intervenciones Técnicas
                       </h3>
                       <p className="text-[11px] text-slate-text mt-0.5">
                         Trazabilidad de calibraciones, cambio de baterías y mantenimiento metrológico
@@ -777,7 +777,7 @@ export const DeviceFichaTecnicaModal: React.FC<DeviceFichaTecnicaModalProps> = (
                       <div className="flex items-center justify-between border-b border-graphite-fill/60 pb-3">
                         <div className="flex items-center gap-2 text-pure-white font-medium text-sm">
                           <Wrench className="w-4 h-4 text-signal-yellow" />
-                          <span>Registrar Intervención Técnica (RN-22)</span>
+                          <span>Registrar Intervención Técnica</span>
                         </div>
                         <button
                           type="button"
@@ -994,7 +994,7 @@ export const DeviceFichaTecnicaModal: React.FC<DeviceFichaTecnicaModalProps> = (
             {/* Footer Modal */}
             <div className="px-6 py-3.5 border-t border-graphite-fill bg-obsidian-shell flex items-center justify-between text-xs shrink-0">
               <span className="text-slate-text">
-                SIMOA IoT · Ficha Técnica e Historial (RF-20 / RN-22)
+                SIMOA IoT · Ficha Técnica e Historial
               </span>
               <button
                 onClick={onClose}

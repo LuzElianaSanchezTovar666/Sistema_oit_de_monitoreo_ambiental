@@ -405,6 +405,12 @@ A continuación se presenta un diagrama UML individual por cada una de las 13 hi
 | **RF-19** | Monitoreo y Marcación Visual del Estado de Conexión | Alta | Dashboard |
 | **RF-20** | Ficha Técnica Detallada e Historial por Dispositivo | Media | Dispositivos |
 
+> **Balance de adaptación al alcance exclusivo de Invernaderos:**
+> - **17 requerimientos conservados sin modificaciones:** RF-01, RF-02, RF-04, RF-05, RF-06, RF-07, RF-08, RF-09, RF-10, RF-11, RF-13, RF-14, RF-15, RF-16, RF-17, RF-19 y RF-20.
+> - **3 requerimientos adaptados:** RF-03 (zonas exclusivas de invernadero), RF-12 (umbrales por zona y cultivo) y RF-18 (detección de anomalías agronómicas en invernadero).
+> - **0 requerimientos eliminados.**
+> - **20 requerimientos funcionales en total.**
+
 ---
 
 #### Fichas Técnicas Detalladas de Requerimientos Funcionales (RF-01 al RF-20)
@@ -949,7 +955,7 @@ classDiagram
 - **HU-10 (Media):** *Como Administrador*, quiero ver el estado de conexión de los ESP32 *para* identificar nodos apagados o con problemas de señal Wi-Fi.  
   - *Criterios:* Si un nodo no transmite en más de 60 segundos, se marca visualmente como *"Desconectado"*.
 - **HU-11 (Alta):** *Como Operador*, quiero ver gráficos de líneas dinámicos *para* analizar visualmente la tendencia de temperatura y humedad en el tiempo.  
-  - *Criterios:* Curvas claras mediante Chart.js, diferenciación por color, tooltip interactivo con valores puntuales.
+  - *Criterios:* Curvas claras mediante gráficos SVG interactivos, diferenciación por color, tooltip interactivo con valores puntuales.
 - **HU-12 (Media):** *Como Administrador*, quiero exportar las mediciones a un archivo CSV *para* analizarlas en herramientas externas como Excel o Python.  
   - *Criterios:* Descarga directa en navegador con encabezados limpios: `id, dispositivo, sensor, variable, valor, fecha_hora`.
 - **HU-13 (Media):** *Como Operador*, quiero visualizar las anomalías marcadas por el modelo de IA *para* investigar comportamientos atípicos no detectados por los umbrales comunes.  
@@ -1009,13 +1015,13 @@ flowchart TD
 
         MQTTBroker -->|Consumo Asíncrono| FastAPI
         NodeRED -.->|HTTP POST Opcional| FastAPI
-        FastAPI <-->|SQLAlchemy / SQL| MySQL
+        FastAPI <-->|PyMySQL / SQL| MySQL
         FastAPI <-->|Datasets & Scores| IAModule
     end
 
     subgraph "Capa de Presentación (Frontend)"
-        Dashboard["Dashboard Web SPA (React + Tailwind + Chart.js)\n- Panel en Tiempo Real\n- Históricos\n- Gestión Alertas"]
-        FastAPI -->|API REST (JSON) / HTTPs| Dashboard
+        Dashboard["Dashboard Web SPA (React + Tailwind + SVG + SSE)\n- Panel en Tiempo Real\n- Históricos\n- Gestión Alertas"]
+        FastAPI -->|API REST (JSON) / SSE| Dashboard
     end
 ```
 
@@ -1046,70 +1052,94 @@ flowchart TD
 ```mermaid
 erDiagram
     USUARIOS ||--o{ DISPOSITIVOS : "administra"
+    UBICACIONES ||--o{ DISPOSITIVOS : "aloja"
     DISPOSITIVOS ||--|{ SENSORES : "contiene"
+    DISPOSITIVOS ||--o{ MANTENIMIENTOS : "recibe"
     SENSORES ||--o{ MEDICIONES : "registra"
+    SENSORES ||--o{ UMBRALES_ALERTA : "posee"
+    SENSORES ||--o{ ALERTAS : "origina"
     DISPOSITIVOS ||--o{ ALERTAS : "genera"
-    SENSORES ||--o{ CONFIGURACIONES : "posee"
-    CONFIGURACIONES ||--o{ ALERTAS : "determina"
+    UBICACIONES ||--o{ ALERTAS : "registra"
 
     USUARIOS {
-        int id_usuario PK
+        int id PK
         varchar nombre
         varchar correo UK
         varchar password_hash
         varchar rol
+        boolean activo
         datetime fecha_creacion
     }
 
+    UBICACIONES {
+        varchar ubicacion_id PK
+        varchar nombre
+        varchar codigo_area UK
+        varchar tipo
+        varchar estado
+    }
+
     DISPOSITIVOS {
-        int id_dispositivo PK
+        varchar id_dispositivo PK
         int id_usuario FK
+        varchar ubicacion_id FK
         varchar codigo UK
         varchar nombre
-        varchar ubicacion
-        varchar direccion_mac
-        varchar estado
+        varchar mac_address UK
+        varchar estado_conectividad
         datetime fecha_registro
-        datetime ultima_conexion
     }
 
     SENSORES {
-        int id_sensor PK
-        int id_dispositivo FK
-        varchar tipo
+        varchar id_sensor PK
+        varchar dispositivo_id FK
+        varchar identificador
         varchar modelo
-        varchar unidad_medida
-        int pin_gpio
-        boolean estado
+        json variables_medidas
+        varchar estado
     }
 
-    CONFIGURACIONES {
-        int id_configuracion PK
-        int id_sensor FK
-        decimal valor_minimo
-        decimal valor_maximo
-        boolean alertas_activas
-        datetime fecha_modificacion
+    UMBRALES_ALERTA {
+        varchar id_umbral PK
+        varchar sensor_id FK
+        varchar variable
+        decimal valor_min
+        decimal valor_max
+        boolean activo
+        datetime fecha_actualizacion
     }
 
     MEDICIONES {
-        int id_medicion PK
-        int id_sensor FK
-        decimal valor
-        boolean es_anomalia_ia
-        decimal score_anomalia
+        bigint id_medicion PK
+        varchar dispositivo_id FK
+        varchar sensor_id FK
+        varchar ubicacion_id FK
+        decimal temperatura
+        decimal humedad
+        boolean valor_anomalo
+        decimal score_anomalia_ia
         datetime fecha_hora
     }
 
     ALERTAS {
-        int id_alerta PK
-        int id_dispositivo FK
-        int id_configuracion FK
-        varchar tipo
-        varchar mensaje
+        varchar id_alerta PK
+        varchar dispositivo_id FK
+        varchar sensor_id FK
+        varchar ubicacion_id FK
+        varchar variable
         decimal valor_detectado
+        varchar severidad
         varchar estado
         datetime fecha_hora
+    }
+
+    MANTENIMIENTOS {
+        varchar id_mantenimiento PK
+        varchar dispositivo_id FK
+        varchar sensor_id FK
+        varchar tipo_mantenimiento
+        text descripcion
+        datetime fecha_mantenimiento
     }
 ```
 
@@ -1159,11 +1189,24 @@ El sistema comprende las siguientes pantallas principales:
 2. **Dashboard Principal de Monitoreo:**
    - **Tarjetas de Resumen (KPIs):** Temperatura promedio actual, Humedad relativa promedio, Nodos en línea / fuera de línea, Alertas activas.
    - **Selector de Dispositivo:** Menú desplegable para aislar la visualización por invernadero, zona o dispositivo.
-   - **Gráfica de Tendencia Temporal:** Gráfica interactiva de dos ejes (Temperatura en rojo/naranja, Humedad en azul) construida con Chart.js.
-   - **Línea de Tiempo de Alertas:** Panel lateral con las últimas 5 alertas generadas en tiempo real.
-3. **Módulo de Gestión de Dispositivos:** Tabla CRUD interactiva con búsqueda por texto y modal de creación/edición.
-4. **Módulo de Configuración de Umbrales:** Control deslizante (Sliders) o inputs numéricos con vista previa del rango térmico admisible.
-5. **Módulo de Análisis Inteligente de Anomalías:** Visualización de puntos dispersos (Scatter plot) donde se marcan en color ámbar/púrpura las lecturas señaladas por la Inteligencia Artificial.
-6. **Módulo de Reportes:** Generador con calendario interactivo para exportar archivos `.csv`.
+   - **Gráfica de Tendencia Temporal:** Gráfica interactiva construida con SVG nativo y streaming SSE en tiempo real.
+   - **Línea de Tiempo de Alertas:** Panel lateral con las últimas alertas generadas en tiempo real.
+3. **Módulo de Gestión de Dispositivos:** Tabla CRUD interactiva con búsqueda por texto, ficha técnica consolidada y modal de creación/edición.
+4. **Módulo de Zonas del Invernadero:** Catálogo exclusivo de invernaderos y zonas productivas (`Invernadero`, `Germinación`, `Cultivo`, `Climatización`, `Fertirriego`, `Zona de Monitoreo`).
+5. **Módulo de Sensores y Umbrales:** Registro de sondas (`DHT22`, `BME280`, `SHT31`), variables monitoreadas y rangos mínimos/máximos por cultivo.
+6. **Módulo de Análisis Inteligente de Anomalías:** Visualización de puntajes Isolation Forest / Z-Score y diagnóstico por zona.
+7. **Módulo de Analítica Histórica y Reportes:** Consulta paginada en UTC con exportación en PDF, Excel y CSV.
+8. **Módulo de Gestión de Usuarios (Administrador):** Administración de cuentas, roles RBAC y activación/desactivación con protección del último administrador activo.
+
+---
+
+## 8. MATRIZ DE PERMISOS DEFINITIVA (RBAC)
+
+| Perfil | Módulos y Capacidades Autorizadas |
+| :--- | :--- |
+| **Administrador** | Acceso completo a todos los módulos: usuarios (RF-01), dispositivos, zonas de invernadero, sensores, umbrales, alertas, analítica, IA, mantenimientos (lectura/escritura) y reportes PDF/XLSX/CSV. |
+| **Operador (Usuario)** | Consulta ambiental en tiempo real e histórica (RF-08 a RF-11), alertas (RF-13/RF-14), IA (RF-18) y **exportación CSV (RF-17)**; **sin acceso a reportes PDF/XLSX (RF-16)** ni administración de usuarios/mantenimientos. |
+| **Técnico de Mantenimiento** | Consulta y **registro/edición de mantenimientos y parámetros técnicos (RF-20 / RN-22)**, monitoreo en vivo, dispositivos, zonas, sensores y simulador técnico. |
+| **Supervisor** | **Consulta de mantenimientos y fichas técnicas en modo solo lectura (RF-20)**, monitoreo en vivo, dispositivos, zonas, sensores, alertas, IA, analítica histórica y **generación de reportes CSV, PDF y XLSX (RF-16 y RF-17)**. Creación/modificación de mantenimientos reservada exclusivamente a Administrador y Técnico. |
 
 

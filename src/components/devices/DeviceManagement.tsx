@@ -366,7 +366,7 @@ export const DeviceManagement: React.FC<DeviceManagementProps> = React.memo(
         {/* Encabezado */}
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
           <div>
-            <p className="sauce-eyebrow text-neon-pulse">RF-02 · INVENTARIO MYSQL</p>
+            <p className="sauce-eyebrow text-neon-pulse">INVENTARIO DE DISPOSITIVOS</p>
             <h1 className="text-2xl font-medium text-pure-white mt-1">
               Registro y Administración de Dispositivos IoT
             </h1>
@@ -428,7 +428,9 @@ export const DeviceManagement: React.FC<DeviceManagementProps> = React.memo(
               <span className="text-neon-pulse">{stats.online}</span>
               <span className="text-xs text-slate-text font-normal">/ {stats.totalActivos} activos</span>
             </div>
-            <span className="text-[11px] text-slate-text font-mono mt-0.5 block">{stats.pct}% disponibilidad</span>
+            <span className="text-[11px] text-slate-text font-mono mt-0.5 block">
+              {stats.totalActivos === 0 ? 'Disponibilidad: No disponible' : `${stats.pct}% disponibilidad`}
+            </span>
           </div>
 
           <div className="p-3.5 rounded-[16px] bg-deep-abyss border border-graphite-fill">
@@ -593,7 +595,7 @@ export const DeviceManagement: React.FC<DeviceManagementProps> = React.memo(
                           <div className="inline-flex items-center gap-2">
                             <button
                               onClick={() => handleOpenFicha(dev.id_dispositivo)}
-                              title="Ver ficha técnica detallada e historial por dispositivo (RF-20)"
+                              title="Ver ficha técnica detallada e historial por dispositivo"
                               className="px-3 py-1.5 rounded-[56px] bg-obsidian-shell border border-emerald-500/30 text-console-accent hover:border-emerald-400 hover:bg-emerald-500/10 text-xs inline-flex items-center gap-1.5 cursor-pointer"
                             >
                               <FileText className="w-3.5 h-3.5" />
@@ -632,7 +634,7 @@ export const DeviceManagement: React.FC<DeviceManagementProps> = React.memo(
             <div className="bg-deep-abyss border border-graphite-fill rounded-[20px] w-full max-w-lg p-6 space-y-5 text-pure-white">
               <div className="flex items-center justify-between">
                 <div>
-                  <p className="sauce-eyebrow text-neon-pulse">REGISTRO RF-02</p>
+                  <p className="sauce-eyebrow text-neon-pulse">REGISTRO DE HARDWARE</p>
                   <h2 className="text-lg font-medium mt-0.5">Nuevo dispositivo IoT</h2>
                 </div>
                 <button
@@ -826,7 +828,7 @@ export const DeviceManagement: React.FC<DeviceManagementProps> = React.memo(
                       setDetailDevice(null);
                       handleOpenFicha(id);
                     }}
-                    title="Abrir Ficha Técnica Detallada (RF-20)"
+                    title="Abrir Ficha Técnica Detallada"
                     className="px-3 py-1.5 rounded-[56px] bg-emerald-500/15 border border-emerald-500/40 text-console-accent hover:bg-emerald-500/25 text-xs inline-flex items-center gap-1.5 cursor-pointer"
                   >
                     <FileText className="w-3.5 h-3.5" />
@@ -878,7 +880,7 @@ export const DeviceManagement: React.FC<DeviceManagementProps> = React.memo(
                     </div>
 
                     <div>
-                      <span className="text-slate-text block">Historial de mediciones (RN-03)</span>
+                      <span className="text-slate-text block">Historial de mediciones</span>
                       <span className="font-mono font-medium text-neon-pulse">
                         {detailDevice.historial_mediciones_count} registros
                       </span>
@@ -990,7 +992,7 @@ export const DeviceManagement: React.FC<DeviceManagementProps> = React.memo(
                   {isAdmin && detailDevice.estado !== 'INACTIVO' && (
                     <div className="p-3.5 rounded-[12px] bg-obsidian-shell border border-graphite-fill space-y-2.5 text-xs">
                       <div className="font-medium text-pure-white">
-                        Reasignar ubicación física (RF-03)
+                        Reasignar ubicación física
                       </div>
                       <div className="text-slate-text">
                         Ubicación actual:{' '}
@@ -1098,7 +1100,7 @@ export const DeviceManagement: React.FC<DeviceManagementProps> = React.memo(
                   {/* RF-04: Sensores Asociados en MySQL */}
                   <div className="p-3.5 rounded-[12px] bg-obsidian-shell border border-graphite-fill space-y-2 text-xs">
                     <div className="font-medium text-pure-white">
-                      Sensores asociados (RF-04) ({deviceSensores.length})
+                      Sensores asociados ({deviceSensores.length})
                     </div>
                     {deviceSensores.length === 0 ? (
                       <p className="text-slate-text">
@@ -1182,7 +1184,7 @@ export const DeviceManagement: React.FC<DeviceManagementProps> = React.memo(
             <div className="bg-deep-abyss border border-[#15803d]/50 rounded-[20px] w-full max-w-md p-6 space-y-4 text-pure-white">
               <div className="flex items-center gap-2.5 text-[#bbf7d0]">
                 <ShieldAlert className="w-5 h-5" />
-                <h3 className="text-lg font-medium">Desactivar dispositivo (RN-03)</h3>
+                <h3 className="text-lg font-medium">Desactivar dispositivo</h3>
               </div>
               <p className="text-xs text-slate-text leading-relaxed">
                 El dispositivo <strong className="text-pure-white">{deactivateTarget.nombre}</strong> ({deactivateTarget.mac_address}) pasará a estado <strong className="text-pure-white">INACTIVO</strong>. No se eliminará físicamente y conservará sus{' '}

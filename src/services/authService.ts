@@ -73,7 +73,7 @@ export const ROLE_ALLOWED_TABS: Record<UserRole, readonly string[]> = {
   admin: ['dashboard', 'devices', 'locations', 'sensors', 'alerts', 'analytics', 'ai', 'maintenance', 'users', 'simulator'],
   cliente: ['dashboard', 'devices', 'locations', 'sensors', 'alerts', 'analytics', 'ai'],
   tecnico: ['dashboard', 'devices', 'locations', 'sensors', 'maintenance', 'simulator'],
-  supervisor: ['dashboard', 'devices', 'locations', 'sensors', 'alerts', 'analytics', 'ai'],
+  supervisor: ['dashboard', 'devices', 'locations', 'sensors', 'alerts', 'analytics', 'ai', 'maintenance'],
 };
 
 export function canAccessTab(role: UserRole, tab: string): boolean {

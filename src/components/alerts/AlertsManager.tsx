@@ -555,7 +555,7 @@ export const AlertsManager: React.FC<AlertsManagerProps> = React.memo(
                     <span>Detalle y Bitácora de Alerta ({selectedAlertForModal.id_alerta})</span>
                   </h3>
                   <p className="text-[11px] text-slate font-mono mt-0.5">
-                    Usuario en sesión (RN-16): {currentUser.nombre} ({currentUser.correo})
+                    Usuario en sesión: {currentUser.nombre} ({currentUser.correo})
                   </p>
                 </div>
                 <button
@@ -744,7 +744,7 @@ export const AlertsManager: React.FC<AlertsManagerProps> = React.memo(
                   <div className="space-y-2">
                     <h4 className="text-xs font-semibold uppercase tracking-wider text-bark flex items-center gap-1.5">
                       <History className="w-3.5 h-3.5 text-canopy" />
-                      <span>Historial auditable (RN-16 · {historial.length} eventos)</span>
+                      <span>Historial auditable ({historial.length} eventos)</span>
                     </h4>
                     {historial.length === 0 ? (
                       <p className="text-xs text-slate bg-cream-paper p-3 rounded-[10px]">

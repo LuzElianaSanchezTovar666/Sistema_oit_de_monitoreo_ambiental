@@ -69,7 +69,7 @@ export const PerformanceMonitorModal: React.FC<PerformanceMonitorModalProps> = (
   };
 
   const handleTriggerSampleJob = () => {
-    backgroundJobQueue.enqueueJob('Compresión y Reindexación Hypertable TimescaleDB', async (progress) => {
+    backgroundJobQueue.enqueueJob('Optimización e Indexación de Series en MySQL', async (progress) => {
       await new Promise((r) => setTimeout(r, 350));
       progress(55);
       await new Promise((r) => setTimeout(r, 350));

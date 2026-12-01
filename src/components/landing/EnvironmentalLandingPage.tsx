@@ -129,12 +129,12 @@ export const EnvironmentalLandingPage: React.FC<EnvironmentalLandingPageProps> =
       tag: 'Telemetría Viva',
       icon: <Activity className="w-5 h-5 text-[#0D3B1E]" />,
       title: 'Mediciones e Historial',
-      desc: 'Streaming de series temporales en tiempo real sin latencia. Visualización simultánea de temperatura (°C) y humedad relativa (%RH) con almacenamiento TimescaleDB.',
+      desc: 'Streaming de series temporales en tiempo real sin latencia. Visualización simultánea de temperatura (°C) y humedad relativa (%RH) con almacenamiento en MySQL.',
       highlight: 'Streaming continuo 1Hz',
       metricValue: '68%RH',
       metricTone: 'text-[#0D3B1E]',
       imageBase: 'module-mqtt-broker',
-      imageAlt: 'Onda de transmisión de paquetes telemétricos MQTTS en tiempo real',
+      imageAlt: 'Onda de transmisión de paquetes telemétricos MQTT en tiempo real',
     },
     {
       tag: 'Seguridad Operativa',
@@ -182,8 +182,8 @@ export const EnvironmentalLandingPage: React.FC<EnvironmentalLandingPageProps> =
     {
       name: 'MQTT Protocol',
       category: 'Broker de Mensajería IoT',
-      desc: 'Eclipse Mosquitto v2.0+ implementando comunicación publish/subscribe ultraliviana sobre canal cifrado MQTTS con TLS 1.3 en puerto 8883.',
-      badge: 'Mosquitto · MQTTS TLS 8883',
+      desc: 'Eclipse Mosquitto v2.0+ implementando comunicación publish/subscribe ultraliviana sobre protocolo MQTT en puerto 1883.',
+      badge: 'Mosquitto · MQTT 1883',
     },
     {
       name: 'Node-RED',
@@ -216,7 +216,7 @@ export const EnvironmentalLandingPage: React.FC<EnvironmentalLandingPageProps> =
     {
       step: '03',
       title: 'Broker Mosquitto',
-      desc: 'Transmisión cifrada MQTTS TLS 1.3 sobre puerto 8883 con garantía QoS 1.',
+      desc: 'Transmisión MQTT sobre puerto 1883 con garantía QoS 1.',
       icon: <Server className="w-4 h-4" />,
     },
     {
@@ -228,7 +228,7 @@ export const EnvironmentalLandingPage: React.FC<EnvironmentalLandingPageProps> =
     {
       step: '05',
       title: 'Motor Python e IA',
-      desc: 'FastAPI almacena en TimescaleDB y ejecuta Isolation Forest en <200ms.',
+      desc: 'FastAPI almacena en MySQL y ejecuta Isolation Forest en <200ms.',
       icon: <BrainCircuit className="w-4 h-4" />,
     },
     {

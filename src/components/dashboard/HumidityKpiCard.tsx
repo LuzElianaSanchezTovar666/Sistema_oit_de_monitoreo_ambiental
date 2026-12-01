@@ -109,7 +109,7 @@ export const HumidityKpiCard: React.FC<HumidityKpiCardProps> = React.memo(
                 ? `Banda: ${humMin.toFixed(0)}% - ${humMax.toFixed(0)}%`
                 : 'Rango: Sin configurar'}
             </span>
-            <span title={snapshot?.z_score_motivo || 'Z-Score estadístico RF-09'}>
+            <span title={snapshot?.z_score_motivo || 'Análisis estadístico de humedad'}>
               Z: {zScoreDisplay}
             </span>
           </div>

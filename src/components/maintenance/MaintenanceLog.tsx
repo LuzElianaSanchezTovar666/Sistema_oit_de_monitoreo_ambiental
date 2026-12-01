@@ -123,7 +123,7 @@ export const MaintenanceLog: React.FC<MaintenanceLogProps> = ({
         ) : (
           <span className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-medium bg-green-500/10 text-green-700 border border-green-500/30">
             <ShieldAlert className="w-4 h-4 text-green-600" />
-            <span>Solo lectura (RN-22: Requiere Administrador o Técnico)</span>
+            <span>Solo lectura (requiere Administrador o Técnico)</span>
           </span>
         )}
       </div>

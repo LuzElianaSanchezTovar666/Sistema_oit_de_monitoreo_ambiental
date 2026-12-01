@@ -44,7 +44,7 @@ const MODULE_TITLES: Record<string, { title: string; subtitle: string }> = {
   analytics: { title: 'Histórico y Analítica', subtitle: 'Consultas históricas, tendencias y exportación de reportes' },
   ai: { title: 'Diagnóstico IA', subtitle: 'Detección estadística de anomalías (Isolation Forest / Z-Score)' },
   maintenance: { title: 'Mantenimiento Técnico', subtitle: 'Bitácora de intervenciones y calibración de equipos' },
-  users: { title: 'Gestión de Usuarios', subtitle: 'Administración de cuentas y roles RF-01' },
+  users: { title: 'Gestión de Usuarios', subtitle: 'Administración de cuentas y roles del sistema' },
   simulator: { title: 'Pruebas de Sensores', subtitle: 'Simulador de campo en entorno de desarrollo' },
 };
 

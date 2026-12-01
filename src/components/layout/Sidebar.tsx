@@ -244,7 +244,13 @@ export const Sidebar: React.FC<SidebarProps> = ({
                     <Activity className="w-3.5 h-3.5 text-console-sidebar-status" /> Telemetría
                   </span>
                   <span className="text-console-sidebar-status font-medium">
-                    {isStreaming ? 'Tiempo real' : 'En pausa'}
+                    {!isStreaming
+                      ? 'En pausa'
+                      : devicesCount === 0
+                        ? 'Sin dispositivos'
+                        : onlineCount !== null && onlineCount > 0
+                          ? 'Recibiendo datos'
+                          : 'En espera de datos'}
                   </span>
                 </div>
               </div>
