@@ -206,7 +206,7 @@ SIMOA es un sistema híbrido ciberfísico autónomo compuesto por tres subsistem
 - **IH-02 (Computadores/Terminales):** Acceso mediante navegadores modernos con aceleración gráfica Canvas para el renderizado fluido de gráficas con Chart.js.
 
 #### 3.1.3 Interfaces de Software (IS)
-- **IS-01 (Base de Datos):** Conexión segura JDBC/PyMySQL entre FastAPI y el motor de base de datos MySQL 8.0.
+- **IS-01 (Base de Datos):** Conexión segura PyMySQL entre FastAPI y el motor relacional local **MariaDB 10.4.32** (compatible con MySQL / MySQL 8.4 en Docker Compose).
 - **IS-02 (Broker MQTT):** Interoperabilidad con Eclipse Mosquitto bajo la especificación MQTT 3.1.1 con autenticación por usuario y contraseña.
 - **IS-03 (Node-RED):** Integración por flujo mediante nodos MQTT In y peticiones HTTP Request hacia los endpoints de ingestión de FastAPI.
 
@@ -1010,7 +1010,7 @@ flowchart TD
 
     subgraph "Capa de Negocio y Persistencia (Backend)"
         FastAPI["API Backend Python (FastAPI)\n- Controladores REST\n- Consumidor MQTT\n- Seguridad JWT"]
-        MySQL[("Base de Datos Relacional\nMySQL 8.0")]
+        MySQL[("Base de Datos Relacional\nMariaDB 10.4.32 (Compatible MySQL)")]
         IAModule["Módulo IA (Scikit-Learn)\nIsolation Forest Anomaly Engine"]
 
         MQTTBroker -->|Consumo Asíncrono| FastAPI

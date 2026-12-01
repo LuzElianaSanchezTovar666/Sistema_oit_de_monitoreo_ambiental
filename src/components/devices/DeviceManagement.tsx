@@ -21,6 +21,7 @@ import {
 import { Dispositivo, Sensor, Ubicacion, Usuario, UserRole } from '../../types/iot';
 import { useDebounce } from '../../hooks/useDebounce';
 import { DeviceFichaTecnicaModal } from './DeviceFichaTecnicaModal';
+import { MqttMonitorPanel } from './MqttMonitorPanel';
 import {
   createDispositivo,
   deactivateDispositivo,
@@ -88,7 +89,7 @@ export const DeviceManagement: React.FC<DeviceManagementProps> = React.memo(
     const [newMac, setNewMac] = useState('');
     const [newTipo, setNewTipo] = useState<DispositivoTipo>('ESP32');
     const [newFirmware, setNewFirmware] = useState('v2.4.0');
-    const [newUbicacion, setNewUbicacion] = useState('ubi-lab-01');
+    const [newUbicacion, setNewUbicacion] = useState('ubi-germ-01');
     const [activeUbicaciones, setActiveUbicaciones] = useState<UbicacionDTO[]>([]);
     const [deviceHistorial, setDeviceHistorial] = useState<HistorialUbicacionDTO[]>([]);
     const [deviceSensores, setDeviceSensores] = useState<SensorDTO[]>([]);
@@ -627,6 +628,9 @@ export const DeviceManagement: React.FC<DeviceManagementProps> = React.memo(
             </div>
           )}
         </div>
+
+        {/* Monitor MQTT y Cola DLQ Real (MariaDB + Mosquitto) */}
+        <MqttMonitorPanel userRole={currentUserRole} />
 
         {/* Modal: Nuevo Dispositivo */}
         {showAddModal && (

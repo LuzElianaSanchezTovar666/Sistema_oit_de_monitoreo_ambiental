@@ -1,0 +1,306 @@
+import React, { useCallback, useEffect, useState } from 'react';
+import {
+  Activity,
+  AlertTriangle,
+  CheckCircle2,
+  Database,
+  Radio,
+  RefreshCw,
+  ShieldAlert,
+  WifiOff,
+} from 'lucide-react';
+import { UserRole } from '../../types/iot';
+import {
+  fetchMqttRejected,
+  fetchMqttRouted,
+  fetchMqttStatus,
+  invalidateMqttCache,
+  MqttRejectedMessageDTO,
+  MqttRoutedEventDTO,
+  MqttStatusDTO,
+} from '../../services/mqttService';
+import { formatToBogotaDateTime } from '../../utils/dateFormatter';
+
+interface MqttMonitorPanelProps {
+  userRole: UserRole;
+}
+
+const REJECTION_MOTIVES = [
+  '',
+  'JSON_MALFORMADO',
+  'DISPOSITIVO_NO_REGISTRADO',
+  'VALOR_NUMERICO_INVALIDO',
+  'LECTURA_FISICA_INVALIDA',
+  'VARIABLE_NO_HABILITADA',
+  'SENSOR_NO_VINCULADO',
+  'SENSOR_NO_OPERATIVO',
+  'CLIENTE_INCONSISTENTE',
+];
+
+export const MqttMonitorPanel: React.FC<MqttMonitorPanelProps> = ({ userRole }) => {
+  const canViewDetails = userRole === 'admin' || userRole === 'tecnico' || userRole === 'supervisor';
+  const canInvalidate = userRole === 'admin' || userRole === 'tecnico';
+
+  const [status, setStatus] = useState<MqttStatusDTO | null>(null);
+  const [routed, setRouted] = useState<MqttRoutedEventDTO[]>([]);
+  const [rejected, setRejected] = useState<MqttRejectedMessageDTO[]>([]);
+  const [motivoFilter, setMotivoFilter] = useState<string>('');
+  const [loading, setLoading] = useState<boolean>(true);
+  const [error, setError] = useState<string>('');
+  const [notice, setNotice] = useState<string>('');
+  const [invalidating, setInvalidating] = useState<boolean>(false);
+
+  const loadData = useCallback(async () => {
+    setLoading(true);
+    setError('');
+    try {
+      const statusRes = await fetchMqttStatus();
+      setStatus(statusRes);
+
+      if (canViewDetails) {
+        const [routedRes, rejectedRes] = await Promise.all([
+          fetchMqttRouted(),
+          fetchMqttRejected({ motivo: motivoFilter || undefined, limit: 50 }),
+        ]);
+        setRouted(routedRes.items);
+        setRejected(rejectedRes.items);
+      }
+    } catch (err: any) {
+      setError(err?.message || 'Error al consultar el monitor MQTT del backend.');
+    } finally {
+      setLoading(false);
+    }
+  }, [canViewDetails, motivoFilter]);
+
+  useEffect(() => {
+    void loadData();
+  }, [loadData]);
+
+  const handleInvalidateCache = async () => {
+    if (!canInvalidate || invalidating) return;
+    setInvalidating(true);
+    setNotice('');
+    setError('');
+    try {
+      const res = await invalidateMqttCache();
+      setNotice(res.message);
+      await loadData();
+    } catch (err: any) {
+      setError(err?.message || 'No se pudo actualizar la caché MQTT.');
+    } finally {
+      setInvalidating(false);
+    }
+  };
+
+  return (
+    <div className="bg-sheet-white rounded-[16px] p-5 border border-sage-mist/60 space-y-5">
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-sage-mist/60 pb-3">
+        <div>
+          <div className="flex items-center gap-2">
+            <Radio className="w-5 h-5 text-canopy" />
+            <h2 className="text-[17px] font-semibold text-bark">
+              Monitor MQTT y Cola de Mensajes Rechazados
+            </h2>
+          </div>
+          <p className="text-xs text-slate mt-0.5">
+            Estado real del broker Mosquitto, mensajes enrutados a MariaDB y auditoría de tramas inválidas.
+          </p>
+        </div>
+
+        <div className="flex flex-wrap items-center gap-2">
+          {canInvalidate && (
+            <button
+              type="button"
+              onClick={handleInvalidateCache}
+              disabled={invalidating}
+              className="px-3.5 py-1.5 rounded-full bg-cream-paper border border-sage-mist hover:border-canopy text-xs font-medium text-bark cursor-pointer disabled:opacity-50"
+            >
+              {invalidating ? 'Actualizando caché...' : 'Refrescar caché MQTT'}
+            </button>
+          )}
+          <button
+            type="button"
+            onClick={() => void loadData()}
+            disabled={loading}
+            className="px-3.5 py-1.5 rounded-full bg-cream-paper border border-sage-mist hover:border-canopy text-xs font-medium text-bark inline-flex items-center gap-1.5 cursor-pointer disabled:opacity-50"
+          >
+            <RefreshCw className={`w-3.5 h-3.5 ${loading ? 'animate-spin' : ''}`} />
+            Actualizar
+          </button>
+        </div>
+      </div>
+
+      {error && (
+        <div role="alert" className="p-3 rounded-[10px] bg-red-500/10 border border-red-500/30 text-xs text-red-700 flex items-center gap-2">
+          <AlertTriangle className="w-4 h-4 shrink-0" />
+          <span>{error}</span>
+        </div>
+      )}
+
+      {notice && (
+        <div role="status" className="p-3 rounded-[10px] bg-emerald-500/10 border border-emerald-500/30 text-xs text-canopy flex items-center gap-2">
+          <CheckCircle2 className="w-4 h-4 shrink-0" />
+          <span>{notice}</span>
+        </div>
+      )}
+
+      {/* Estado del Broker y Métricas */}
+      {status && (
+        <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-3 text-xs">
+          <div className="p-3 rounded-[12px] bg-cream-paper border border-sage-mist/60">
+            <span className="text-[11px] text-slate block">Broker Mosquitto</span>
+            <div className="mt-1 flex items-center gap-1.5 font-semibold">
+              {status.connected ? (
+                <>
+                  <CheckCircle2 className="w-3.5 h-3.5 text-canopy" />
+                  <span className="text-canopy">Conectado</span>
+                </>
+              ) : (
+                <>
+                  <WifiOff className="w-3.5 h-3.5 text-amber-600" />
+                  <span className="text-amber-700">Desconectado</span>
+                </>
+              )}
+            </div>
+            <span className="text-[10px] font-mono text-slate block mt-0.5 truncate">{status.broker}</span>
+          </div>
+
+          <div className="p-3 rounded-[12px] bg-cream-paper border border-sage-mist/60">
+            <span className="text-[11px] text-slate block">Suscripción</span>
+            <span className="mt-1 font-semibold text-bark block">
+              {status.subscribed ? 'Activa (QoS 1)' : 'Pendiente'}
+            </span>
+            <span className="text-[10px] font-mono text-slate block mt-0.5">
+              {status.topics.length} tópicos
+            </span>
+          </div>
+
+          <div className="p-3 rounded-[12px] bg-cream-paper border border-sage-mist/60">
+            <span className="text-[11px] text-slate block">Recibidos</span>
+            <span className="mt-1 text-base font-bold font-mono text-bark block tabular-nums">
+              {status.received_count}
+            </span>
+          </div>
+
+          <div className="p-3 rounded-[12px] bg-cream-paper border border-sage-mist/60">
+            <span className="text-[11px] text-slate block">Persistidos</span>
+            <span className="mt-1 text-base font-bold font-mono text-canopy block tabular-nums">
+              {status.routed_count}
+            </span>
+          </div>
+
+          <div className="p-3 rounded-[12px] bg-cream-paper border border-sage-mist/60">
+            <span className="text-[11px] text-slate block">Rechazados (DLQ)</span>
+            <span className="mt-1 text-base font-bold font-mono text-amber-700 block tabular-nums">
+              {status.rejected_count}
+            </span>
+          </div>
+
+          <div className="p-3 rounded-[12px] bg-cream-paper border border-sage-mist/60">
+            <span className="text-[11px] text-slate block">Latencia p95</span>
+            <span className="mt-1 text-base font-bold font-mono text-bark block tabular-nums">
+              {status.latencia_p95_ms.toFixed(2)} ms
+            </span>
+          </div>
+        </div>
+      )}
+
+      {!canViewDetails ? (
+        <div className="p-4 rounded-[12px] bg-cream-paper border border-sage-mist/60 text-xs text-slate flex items-center gap-2">
+          <ShieldAlert className="w-4 h-4 text-canopy shrink-0" />
+          <span>
+            El detalle de tramas enrutadas y mensajes rechazados (DLQ) está reservado para Administrador, Técnico y Supervisor.
+          </span>
+        </div>
+      ) : (
+        <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
+          {/* Mensajes enrutados recientes */}
+          <div className="rounded-[12px] border border-sage-mist/60 overflow-hidden">
+            <div className="px-4 py-3 bg-cream-paper border-b border-sage-mist/60 flex items-center justify-between">
+              <div className="flex items-center gap-2 text-xs font-semibold text-bark">
+                <Activity className="w-4 h-4 text-canopy" />
+                <span>Mensajes Válidos Recientes ({routed.length})</span>
+              </div>
+              <span className="text-[11px] font-mono text-slate">En memoria del backend</span>
+            </div>
+            {routed.length === 0 ? (
+              <div className="p-6 text-center text-xs text-slate">
+                Aún no se han recibido mediciones MQTT válidas en esta sesión del servidor.
+              </div>
+            ) : (
+              <div className="divide-y divide-sage-mist/40 max-h-64 overflow-y-auto text-xs">
+                {routed.slice(0, 20).map((ev) => (
+                  <div key={ev.event_id} className="p-3 space-y-1">
+                    <div className="flex items-center justify-between gap-2">
+                      <span className="font-mono font-semibold text-bark">{ev.codigo}</span>
+                      <div className="flex items-center gap-1.5">
+                        {ev.simulado && (
+                          <span className="px-2 py-0.5 rounded-full text-[10px] font-medium bg-amber-500/15 text-amber-800 border border-amber-500/30">
+                            Simulado{ev.origen ? ` · ${ev.origen}` : ''}
+                          </span>
+                        )}
+                        <span className="text-[11px] font-mono text-slate">
+                          {formatToBogotaDateTime(ev.captured_at)}
+                        </span>
+                      </div>
+                    </div>
+                    <div className="text-[11px] text-slate font-mono truncate">
+                      {ev.topic} · {ev.sensor_modelo}
+                    </div>
+                  </div>
+                ))}
+              </div>
+            )}
+          </div>
+
+          {/* Cola DLQ persistida en MariaDB */}
+          <div className="rounded-[12px] border border-sage-mist/60 overflow-hidden">
+            <div className="px-4 py-2.5 bg-cream-paper border-b border-sage-mist/60 flex flex-wrap items-center justify-between gap-2">
+              <div className="flex items-center gap-2 text-xs font-semibold text-bark">
+                <Database className="w-4 h-4 text-amber-700" />
+                <span>Mensajes Rechazados · DLQ ({rejected.length})</span>
+              </div>
+              <select
+                aria-label="Filtrar rechazos MQTT por motivo"
+                value={motivoFilter}
+                onChange={(e) => setMotivoFilter(e.target.value)}
+                className="px-2.5 py-1 rounded-[8px] bg-sheet-white border border-sage-mist text-[11px] text-bark"
+              >
+                <option value="">Todos los motivos</option>
+                {REJECTION_MOTIVES.filter(Boolean).map((m) => (
+                  <option key={m} value={m}>
+                    {m}
+                  </option>
+                ))}
+              </select>
+            </div>
+            {rejected.length === 0 ? (
+              <div className="p-6 text-center text-xs text-slate">
+                No hay mensajes rechazados registrados en MariaDB para el filtro seleccionado.
+              </div>
+            ) : (
+              <div className="divide-y divide-sage-mist/40 max-h-64 overflow-y-auto text-xs">
+                {rejected.map((rej) => (
+                  <div key={rej.id_rechazo} className="p-3 space-y-1">
+                    <div className="flex items-center justify-between gap-2">
+                      <span className="px-2 py-0.5 rounded-full text-[10px] font-mono font-semibold bg-amber-500/15 text-amber-800">
+                        {rej.motivo}
+                      </span>
+                      <span className="text-[11px] font-mono text-slate">
+                        {formatToBogotaDateTime(rej.fecha_hora)}
+                      </span>
+                    </div>
+                    <div className="text-[11px] text-bark">{rej.detalle}</div>
+                    <div className="text-[10px] font-mono text-slate truncate">
+                      {rej.topico} · {rej.payload_resumido}
+                    </div>
+                  </div>
+                ))}
+              </div>
+            )}
+          </div>
+        </div>
+      )}
+    </div>
+  );
+};

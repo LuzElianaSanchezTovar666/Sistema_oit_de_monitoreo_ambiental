@@ -25,7 +25,7 @@ logger = logging.getLogger("simoa.mqtt")
 
 TOPIC_WILDCARD = "simoa/dispositivos/+/telemetria"
 HEARTBEAT_WILDCARD = "simoa/dispositivos/+/heartbeat"
-RESERVED_PAYLOAD_KEYS = {"codigo", "timestamp", "sensor_id", "identificador", "unidades", "mqtt_client_id", "rssi", "rssi_dbm", "wifi_rssi"}
+RESERVED_PAYLOAD_KEYS = {"codigo", "timestamp", "sensor_id", "identificador", "unidades", "mqtt_client_id", "rssi", "rssi_dbm", "wifi_rssi", "simulado", "origen"}
 SENSITIVE_KEYS = ("password", "pass", "token", "secret", "authorization", "clave")
 MAX_DLQ_ROWS = 5000
 
@@ -72,6 +72,8 @@ class NormalizedTelemetryEvent:
     route_targets: Tuple[str, ...] = ("RF-07", "RF-13")
     connectivity_evidence: bool = False
     rssi: Optional[int] = None
+    simulado: bool = False
+    origen: Optional[str] = None
 
 
 @dataclass
@@ -308,6 +310,8 @@ class MqttIngestionService:
                     "sensor_modelo": e.sensor_modelo,
                     "configuracion_id": e.configuracion_id,
                     "captured_at": e.captured_at,
+                    "simulado": e.simulado,
+                    "origen": e.origen,
                     "received_at": e.received_at,
                     "processing_ms": round(e.processing_ms, 3),
                     "magnitudes": e.magnitudes,
@@ -751,6 +755,8 @@ class MqttIngestionService:
             unidades={k: enabled_vars[k] for k in magnitudes},
             connectivity_evidence=trusted and not retained,
             rssi=ev_rssi,
+            simulado=bool(payload.get("simulado", False)),
+            origen=str(payload["origen"]).strip()[:64] if payload.get("origen") is not None else None,
         )
 
         try:

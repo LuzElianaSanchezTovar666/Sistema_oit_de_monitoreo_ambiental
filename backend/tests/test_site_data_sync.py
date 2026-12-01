@@ -81,7 +81,7 @@ def test_site_data_revisions_follow_committed_api_and_sql_changes():
 
 def test_reapplying_migrations_preserves_edited_default_location():
     run_migrations()
-    location_id = "ubi-lab-01"
+    location_id = "ubi-germ-01"
     with db_cursor() as cursor:
         cursor.execute("SELECT nombre FROM ubicaciones WHERE ubicacion_id = %s", (location_id,))
         original = cursor.fetchone()["nombre"]
