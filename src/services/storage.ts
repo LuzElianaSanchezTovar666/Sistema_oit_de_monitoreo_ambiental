@@ -49,7 +49,7 @@ export const USUARIOS_INICIALES: Usuario[] = [
 
 export const UBICACIONES_INICIALES: Ubicacion[] = [
   {
-    id_ubicacion: 'ubi-lab-01',
+    id_ubicacion: 'ubi-germ-01',
     nombre: 'Zona de Germinación y Semilleros',
     descripcion: 'Área de propagación y plántulas del invernadero con control estricto de humedad y temperatura basal.',
     codigo_area: 'AREA-01',
@@ -59,7 +59,7 @@ export const UBICACIONES_INICIALES: Ubicacion[] = [
     hum_optima_max: 80.0,
   },
   {
-    id_ubicacion: 'ubi-bio-02',
+    id_ubicacion: 'ubi-cult-02',
     nombre: 'Zona de Cultivo Hidropónico',
     descripcion: 'Nave central de producción vegetal y camas de cultivo hidropónico del invernadero.',
     codigo_area: 'AREA-02',
@@ -69,7 +69,7 @@ export const UBICACIONES_INICIALES: Ubicacion[] = [
     hum_optima_max: 75.0,
   },
   {
-    id_ubicacion: 'ubi-cam-03',
+    id_ubicacion: 'ubi-clim-03',
     nombre: 'Zona de Ventilación y Nebulización',
     descripcion: 'Módulo de extractores, cortinas térmicas y aspersión para regulación microclimática del invernadero.',
     codigo_area: 'AREA-03',
@@ -79,7 +79,7 @@ export const UBICACIONES_INICIALES: Ubicacion[] = [
     hum_optima_max: 85.0,
   },
   {
-    id_ubicacion: 'ubi-bod-04',
+    id_ubicacion: 'ubi-fert-04',
     nombre: 'Área de Fertirriego y Nutrientes',
     descripcion: 'Estación de preparación de soluciones nutritivas, tanques y bombeo de riego del invernadero.',
     codigo_area: 'AREA-04',
@@ -96,7 +96,7 @@ export const DISPOSITIVOS_INICIALES: Dispositivo[] = [
     mac_address: '24:6F:28:B1:C0:04',
     nombre: 'Nodo Térmico Germinación 01',
     tipo: 'ESP32-WROOM',
-    ubicacion_id: 'ubi-lab-01',
+    ubicacion_id: 'ubi-germ-01',
     usuario_id: 'usr-cliente-1',
     estado: 'ONLINE',
     ip_address: '192.168.10.45',
@@ -112,7 +112,7 @@ export const DISPOSITIVOS_INICIALES: Dispositivo[] = [
     mac_address: '30:AE:A4:79:3F:8A',
     nombre: 'Nodo Ambiental Cultivo Hidropónico 02',
     tipo: 'ESP32-WROOM',
-    ubicacion_id: 'ubi-bio-02',
+    ubicacion_id: 'ubi-cult-02',
     usuario_id: 'usr-cliente-1',
     estado: 'ONLINE',
     ip_address: '192.168.10.48',
@@ -128,7 +128,7 @@ export const DISPOSITIVOS_INICIALES: Dispositivo[] = [
     mac_address: '5C:CF:7F:1A:B9:90',
     nombre: 'Sonda Ventilación y Nebulización 03',
     tipo: 'ESP8266-NodeMCU',
-    ubicacion_id: 'ubi-cam-03',
+    ubicacion_id: 'ubi-clim-03',
     usuario_id: 'usr-cliente-1',
     estado: 'ONLINE',
     ip_address: '192.168.10.52',
@@ -144,7 +144,7 @@ export const DISPOSITIVOS_INICIALES: Dispositivo[] = [
     mac_address: 'DC:A6:32:88:E1:1F',
     nombre: 'Gateway Fertirriego y Nutrientes 04',
     tipo: 'Raspberry Pi Gateway 4B',
-    ubicacion_id: 'ubi-bod-04',
+    ubicacion_id: 'ubi-fert-04',
     usuario_id: 'usr-cliente-1',
     estado: 'ONLINE',
     ip_address: '192.168.10.2',

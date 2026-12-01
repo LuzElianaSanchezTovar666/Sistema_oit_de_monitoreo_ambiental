@@ -95,7 +95,7 @@ def test_rf04_registro_modelos_unidades_y_limites_predeterminados():
                 "mac_address": TEST_MACS[0],
                 "tipo": "ESP32",
                 "firmware_version": "v2.4.0",
-                "ubicacion_id": "ubi-lab-01",
+                "ubicacion_id": "ubi-germ-01",
             },
             headers={"Authorization": f"Bearer {adm_token}"},
         )
@@ -180,7 +180,7 @@ def test_rf04_validaciones_rechazo_dispositivo_modelo_duplicado_y_fechas():
                 "mac_address": TEST_MACS[1],
                 "tipo": "ESP8266",
                 "firmware_version": "v1.0.0",
-                "ubicacion_id": "ubi-bod-04",
+                "ubicacion_id": "ubi-fert-04",
             },
             headers={"Authorization": f"Bearer {adm_token}"},
         ).json()["dispositivo"]
@@ -308,7 +308,7 @@ def test_rf04_rn05_estados_sin_alertas_en_falla_calibracion_y_validacion_mqtt():
                 "mac_address": TEST_MACS[2],
                 "tipo": "Gateway",
                 "firmware_version": "v1.0.0",
-                "ubicacion_id": "ubi-cam-03",
+                "ubicacion_id": "ubi-clim-03",
             },
             headers={"Authorization": f"Bearer {adm_token}"},
         ).json()["dispositivo"]

@@ -154,7 +154,7 @@ def test_rf09_realtime_humedad_sincronizada_rf08_validaciones_y_seguridad():
         )
 
         # Seguridad: sin token debe rechazar con 401
-        assert client.get("/api/mediciones/ubicacion/ubi-lab-01/humedad-actual").status_code == 401
+        assert client.get("/api/mediciones/ubicacion/ubi-germ-01/humedad-actual").status_code == 401
 
         headers = _ensure_admin_and_login(client)
         assert client.get("/api/mediciones/ubicacion/ubi-no-existe/humedad-actual", headers=headers).status_code == 404

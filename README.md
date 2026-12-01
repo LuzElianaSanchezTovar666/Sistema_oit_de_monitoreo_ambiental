@@ -8,7 +8,7 @@ Plataforma web de monitoreo ambiental exclusiva para invernaderos y sus zonas in
 
 - **Node.js** 20+ y **npm** 10+
 - **Python** 3.11+
-- **MySQL 8.4** para la base de datos. El archivo `compose.yml` permite ejecutarlo localmente con Docker Compose. El backend también conserva compatibilidad con instancias existentes de MariaDB.
+- **MariaDB 10.4.32 (compatible con MySQL)** para la instancia local administrada por CMD/XAMPP en el puerto `3306`. De forma opcional, `compose.yml` permite levantar una instancia aislada de **MySQL 8.4** con Docker Compose (compatible con todas las migraciones del backend).
 
 ---
 
@@ -121,7 +121,7 @@ Los cuatro roles pueden consultar el inventario. Las altas, actualizaciones y ba
 
 ## Pruebas automatizadas
 
-- **Backend (`pytest` contra MySQL 8.4):** configura `DB_HOST`, `DB_PORT`, `DB_USER` y `DB_PASSWORD` para apuntar a una instancia de pruebas separada. Usa `DB_NAME=simoa` y una `JWT_SECRET_KEY` de pruebas. Las pruebas siembran y eliminan sus propios registros.
+- **Backend (`pytest` sobre `simoa_test`):** las pruebas están protegidas por `backend/tests/conftest.py`, que fuerza el uso de `DB_NAME=simoa_test` y bloquea cualquier ejecución destructiva sobre la base principal `simoa`. Siembra y limpia sus propios registros de prueba.
   ```bash
   .\backend\.venv\Scripts\python.exe -m pytest backend/tests/test_auth.py backend/tests/test_dispositivos_rf02.py backend/tests/test_ubicaciones_rf03.py backend/tests/test_sensores_rf04.py -q
   ```

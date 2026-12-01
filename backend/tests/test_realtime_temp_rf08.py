@@ -133,8 +133,8 @@ def test_rf08_realtime_mqtt_sse_evaluacion_ubicaciones_y_seguridad():
         )
 
         # Seguridad: sin token debe rechazar con 401
-        assert client.get("/api/mediciones/ubicacion/ubi-lab-01/temperatura-actual").status_code == 401
-        assert client.get("/api/mediciones/stream/temperatura?ubicacion_id=ubi-lab-01").status_code == 401
+        assert client.get("/api/mediciones/ubicacion/ubi-germ-01/temperatura-actual").status_code == 401
+        assert client.get("/api/mediciones/stream/temperatura?ubicacion_id=ubi-germ-01").status_code == 401
 
         headers = _ensure_admin_and_login(client)
         assert client.get("/api/mediciones/ubicacion/ubi-no-existe/temperatura-actual", headers=headers).status_code == 404

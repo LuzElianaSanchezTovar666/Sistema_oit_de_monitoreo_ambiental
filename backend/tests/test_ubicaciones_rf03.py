@@ -161,7 +161,7 @@ def test_rf03_asignacion_reasignacion_historial_mediciones_y_rn04():
         )
         assert deact_ubi.status_code == 200
 
-        # Registrar dispositivo asignado a Zona de Germinación y Semilleros (ubi-lab-01)
+        # Registrar dispositivo asignado a Zona de Germinación y Semilleros (ubi-germ-01)
         dev_res = client.post(
             "/api/dispositivos",
             json={
@@ -169,20 +169,20 @@ def test_rf03_asignacion_reasignacion_historial_mediciones_y_rn04():
                 "mac_address": TEST_MAC,
                 "tipo": "ESP32",
                 "firmware_version": "v2.4.0",
-                "ubicacion_id": "ubi-lab-01",
+                "ubicacion_id": "ubi-germ-01",
             },
             headers={"Authorization": f"Bearer {adm_token}"},
         )
         assert dev_res.status_code == 201
         disp_id = dev_res.json()["dispositivo"]["id_dispositivo"]
-        assert dev_res.json()["dispositivo"]["ubicacion_id"] == "ubi-lab-01"
+        assert dev_res.json()["dispositivo"]["ubicacion_id"] == "ubi-germ-01"
         assert dev_res.json()["dispositivo"]["ubicacion"] == "Zona de Germinación y Semilleros"
 
-        # Insertar medición histórica mientras el dispositivo estaba en Zona de Germinación (ubi-lab-01)
+        # Insertar medición histórica mientras el dispositivo estaba en Zona de Germinación (ubi-germ-01)
         with db_cursor() as cursor:
             cursor.execute(
                 "INSERT INTO mediciones (dispositivo_id, ubicacion_id, temperatura, humedad) VALUES (%s, %s, 21.4, 52.0)",
-                (disp_id, "ubi-lab-01"),
+                (disp_id, "ubi-germ-01"),
             )
 
         # Rechazo de ubicación inexistente (404) e inactiva (400)
@@ -205,20 +205,20 @@ def test_rf03_asignacion_reasignacion_historial_mediciones_y_rn04():
 
         # RN-04: Impedir desactivar Zona de Germinación porque tiene dispositivo activo asociado
         block_deact = client.patch(
-            "/api/ubicaciones/ubi-lab-01/estado",
+            "/api/ubicaciones/ubi-germ-01/estado",
             json={"estado": "INACTIVA"},
             headers={"Authorization": f"Bearer {adm_token}"},
         )
         assert block_deact.status_code == 409
 
-        # Reasignar dispositivo a Zona de Cultivo Hidropónico (ubi-bio-02)
+        # Reasignar dispositivo a Zona de Cultivo Hidropónico (ubi-cult-02)
         reas_res = client.put(
             f"/api/dispositivos/{disp_id}/ubicacion",
-            json={"ubicacion_id": "ubi-bio-02", "motivo": "Traslado operativo"},
+            json={"ubicacion_id": "ubi-cult-02", "motivo": "Traslado operativo"},
             headers={"Authorization": f"Bearer {adm_token}"},
         )
         assert reas_res.status_code == 200
-        assert reas_res.json()["dispositivo"]["ubicacion_id"] == "ubi-bio-02"
+        assert reas_res.json()["dispositivo"]["ubicacion_id"] == "ubi-cult-02"
         assert reas_res.json()["dispositivo"]["ubicacion"] == "Zona de Cultivo Hidropónico"
 
         # Verificar historial de cambios de ubicación + usuario responsable
@@ -229,28 +229,28 @@ def test_rf03_asignacion_reasignacion_historial_mediciones_y_rn04():
         assert hist_res.status_code == 200
         hist_items = hist_res.json()["items"]
         assert len(hist_items) == 2
-        assert hist_items[0]["ubicacion_anterior_id"] == "ubi-lab-01"
-        assert hist_items[0]["ubicacion_nueva_id"] == "ubi-bio-02"
+        assert hist_items[0]["ubicacion_anterior_id"] == "ubi-germ-01"
+        assert hist_items[0]["ubicacion_nueva_id"] == "ubi-cult-02"
         assert hist_items[0]["usuario_responsable_correo"] == "admin.rf03@simoa-ejemplo.org"
 
-        # Insertar nueva medición ya estando en Zona de Cultivo Hidropónico (ubi-bio-02)
+        # Insertar nueva medición ya estando en Zona de Cultivo Hidropónico (ubi-cult-02)
         with db_cursor() as cursor:
             cursor.execute(
                 "INSERT INTO mediciones (dispositivo_id, ubicacion_id, temperatura, humedad) VALUES (%s, %s, 24.8, 60.5)",
-                (disp_id, "ubi-bio-02"),
+                (disp_id, "ubi-cult-02"),
             )
 
         # Consultar dispositivos de Zona de Cultivo Hidropónico (debe incluir el dispositivo reasignado)
         by_ubi = client.get(
-            "/api/ubicaciones/ubi-bio-02/dispositivos",
+            "/api/ubicaciones/ubi-cult-02/dispositivos",
             headers={"Authorization": f"Bearer {adm_token}"},
         )
         assert by_ubi.status_code == 200
         assert any(d["id_dispositivo"] == disp_id for d in by_ubi.json()["items"])
 
-        # Filtrar Dashboard por Zona de Germinación y Semilleros: la medición histórica debe conservar ubi-lab-01
+        # Filtrar Dashboard por Zona de Germinación y Semilleros: la medición histórica debe conservar ubi-germ-01
         dash_lab = client.get(
-            "/api/ubicaciones/dashboard/mediciones?ubicacion_id=ubi-lab-01",
+            "/api/ubicaciones/dashboard/mediciones?ubicacion_id=ubi-germ-01",
             headers={"Authorization": f"Bearer {adm_token}"},
         )
         assert dash_lab.status_code == 200
@@ -259,9 +259,9 @@ def test_rf03_asignacion_reasignacion_historial_mediciones_y_rn04():
         assert lab_meds[0]["ubicacion_nombre"] == "Zona de Germinación y Semilleros"
         assert lab_meds[0]["temperatura"] == 21.4
 
-        # Filtrar Dashboard por Zona de Cultivo Hidropónico: la nueva medición pertenece a ubi-bio-02
+        # Filtrar Dashboard por Zona de Cultivo Hidropónico: la nueva medición pertenece a ubi-cult-02
         dash_bio = client.get(
-            "/api/ubicaciones/dashboard/mediciones?ubicacion_id=ubi-bio-02",
+            "/api/ubicaciones/dashboard/mediciones?ubicacion_id=ubi-cult-02",
             headers={"Authorization": f"Bearer {adm_token}"},
         )
         assert dash_bio.status_code == 200
@@ -289,7 +289,7 @@ def test_rf03_rbac_restriccion_por_rol():
             )
             assert (
                 client.patch(
-                    "/api/ubicaciones/ubi-lab-01/estado",
+                    "/api/ubicaciones/ubi-germ-01/estado",
                     json={"estado": "INACTIVA"},
                     headers={"Authorization": f"Bearer {tok}"},
                 ).status_code
@@ -298,7 +298,7 @@ def test_rf03_rbac_restriccion_por_rol():
             assert (
                 client.put(
                     "/api/dispositivos/dev-x/ubicacion",
-                    json={"ubicacion_id": "ubi-bio-02"},
+                    json={"ubicacion_id": "ubi-cult-02"},
                     headers={"Authorization": f"Bearer {tok}"},
                 ).status_code
                 == 403

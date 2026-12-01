@@ -31,7 +31,7 @@ def test_rnf07_atomic_rollback_on_compound_failure():
     el bloque transaccional debe hacer ROLLBACK total, dejando 0 registros huérfanos.
     """
     dev_id = f"dev-test-acid-{uuid.uuid4().hex[:6]}"
-    ubi_id = "ubi-lab-01"
+    ubi_id = "ubi-germ-01"
 
     # Verificamos que no exista previamente
     with db_cursor() as cursor:
@@ -79,7 +79,7 @@ def test_rnf07_foreign_key_on_delete_restrict_prevents_orphan_sensors():
                 id_dispositivo, id_usuario, codigo, nombre, mac_address, tipo,
                 ubicacion_id, ubicacion, estado, firmware_version, creado_por
             )
-            VALUES (%s, 1, %s, 'Device Parent FK', %s, 'ESP32', 'ubi-lab-01', 'Zona de Germinación y Semilleros', 'ACTIVO', 'v1.0', 'admin@simoa.org')
+            VALUES (%s, 1, %s, 'Device Parent FK', %s, 'ESP32', 'ubi-germ-01', 'Zona de Germinación y Semilleros', 'ACTIVO', 'v1.0', 'admin@simoa.org')
             """,
             (dev_id, f"FK-{dev_id[-6:]}", mac),
         )
