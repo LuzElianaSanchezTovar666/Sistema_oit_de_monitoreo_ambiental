@@ -9,6 +9,7 @@ import {
   SlidersHorizontal,
   ClipboardCheck,
   Menu,
+  Info,
 } from 'lucide-react';
 import { Usuario, UserRole } from '../../types/iot';
 
@@ -33,6 +34,7 @@ interface NavbarProps {
   subOptions?: ModuleSubOption[];
   activeSubOption?: string;
   onSelectSubOption?: (id: string) => void;
+  hasSimulatedData?: boolean;
 }
 
 const MODULE_TITLES: Record<string, { title: string; subtitle: string }> = {
@@ -62,6 +64,7 @@ export const Navbar: React.FC<NavbarProps> = ({
   subOptions,
   activeSubOption,
   onSelectSubOption,
+  hasSimulatedData = false,
 }) => {
   const roleIcons: Record<UserRole, React.ReactNode> = {
     admin: <Shield className="w-3.5 h-3.5 text-brand-forest" />,
@@ -149,6 +152,16 @@ export const Navbar: React.FC<NavbarProps> = ({
 
         {/* Right: Actions & Authenticated Profile */}
         <div className="flex items-center gap-2 sm:gap-2.5 shrink-0">
+          {hasSimulatedData && (
+            <span
+              role="status"
+              title="Entorno con dispositivos y lecturas simuladas para demostración académica"
+              className="hidden md:inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-amber-50 border border-amber-200 text-amber-800 text-[11px] font-semibold"
+            >
+              <Info className="w-3.5 h-3.5 text-amber-600 shrink-0" />
+              <span>Datos simulados</span>
+            </span>
+          )}
           {onToggleStreaming && (
             <button
               onClick={onToggleStreaming}
