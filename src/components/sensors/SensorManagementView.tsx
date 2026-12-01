@@ -13,7 +13,9 @@ import {
   ShieldAlert,
   ToggleRight,
   History,
+  CheckCircle2,
 } from 'lucide-react';
+import { ModuleHeader, StatKpiCard, EmptyStateCard } from '../common/ConsolePrimitives';
 import { UserRole } from '../../types/iot';
 import { useDebounce } from '../../hooks/useDebounce';
 import { DispositivoDTO, fetchDispositivos } from '../../services/deviceService';
@@ -435,67 +437,94 @@ export const SensorManagementView: React.FC<SensorManagementViewProps> = ({
     }
   };
 
+  const activeSensorsCount = items.filter((s) => s.estado === 'ACTIVO').length;
+  const issueSensorsCount = items.filter((s) => s.estado === 'FALLA' || s.estado === 'CALIBRACION').length;
+
   return (
-    <div className="space-y-6 animate-fadeIn">
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-        <div>
-          <p className="sauce-eyebrow text-neon-pulse">SENSORES DEL INVERNADERO</p>
-          <h1 className="text-2xl font-medium text-pure-white mt-1">
-            Registro y Vinculación de Sensores Ambientales
-          </h1>
-          <p className="text-sm text-slate-text mt-0.5">
-            Gestiona sondas DHT22, BME280 y SHT31 vinculadas a dispositivos activos y sus límites iniciales.
-          </p>
-        </div>
-
-        <div className="flex items-center gap-3 flex-wrap">
-          <button
-            onClick={loadData}
-            className="px-4 py-2.5 rounded-[56px] bg-deep-abyss border border-graphite-fill text-pure-white hover:border-neon-pulse text-xs font-medium inline-flex items-center gap-2 cursor-pointer"
-          >
-            <RefreshCw className={`w-3.5 h-3.5 ${loading ? 'animate-spin' : ''}`} />
-            Actualizar
-          </button>
-
-          {items.length > 0 && (
+    <div className="space-y-6">
+      <ModuleHeader
+        eyebrow="Sondas y mediciones"
+        title="Sensores del Invernadero"
+        description="Administra los sensores vinculados a cada dispositivo, las variables que miden y sus límites permitidos."
+        icon={<Thermometer className="w-5 h-5" />}
+        actions={
+          <>
             <button
-              onClick={() => openConfigModal(items[0])}
-              className="px-4 py-2.5 rounded-[56px] bg-deep-abyss border border-neon-pulse/60 text-neon-pulse hover:bg-neon-pulse/10 text-xs font-medium inline-flex items-center gap-2 cursor-pointer"
+              type="button"
+              onClick={loadData}
+              className="simoa-btn-secondary px-4 py-2 text-xs cursor-pointer"
             >
-              <Sliders className="w-3.5 h-3.5" />
-              Configurar Umbrales
+              <RefreshCw className={`w-3.5 h-3.5 ${loading ? 'animate-spin' : ''}`} />
+              Actualizar
             </button>
-          )}
 
-          {isAdmin && (
-            <button
-              onClick={openCreate}
-              className="sauce-btn-primary px-5 py-2.5 text-sm inline-flex items-center gap-2 cursor-pointer"
-            >
-              <Plus className="w-4 h-4" />
-              Nuevo sensor
-            </button>
-          )}
-        </div>
+            {items.length > 0 && (
+              <button
+                type="button"
+                onClick={() => openConfigModal(items[0])}
+                className="simoa-btn-secondary px-4 py-2 text-xs cursor-pointer"
+              >
+                <Sliders className="w-3.5 h-3.5" />
+                Configurar límites
+              </button>
+            )}
+
+            {isAdmin && (
+              <button
+                type="button"
+                onClick={openCreate}
+                className="simoa-btn-primary px-5 py-2 text-xs cursor-pointer"
+              >
+                <Plus className="w-4 h-4" />
+                Nuevo sensor
+              </button>
+            )}
+          </>
+        }
+      />
+
+      <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
+        <StatKpiCard
+          label="Sensores registrados"
+          value={items.length}
+          subtitle="Sondas visibles según tu filtro"
+          icon={<Thermometer className="w-5 h-5" />}
+          tone="forest"
+        />
+        <StatKpiCard
+          label="Sensores activos"
+          value={activeSensorsCount}
+          subtitle="Enviando mediciones válidas"
+          badgeText={activeSensorsCount > 0 ? 'Operativos' : 'Sin activos'}
+          icon={<CheckCircle2 className="w-5 h-5" />}
+          tone="connectivity"
+        />
+        <StatKpiCard
+          label="En calibración o falla"
+          value={issueSensorsCount}
+          subtitle="Requieren revisión técnica"
+          icon={<ShieldAlert className="w-5 h-5" />}
+          tone={issueSensorsCount > 0 ? 'warning' : 'neutral'}
+        />
       </div>
 
       {/* Filtros */}
-      <div className="bg-deep-abyss border border-graphite-fill/50 rounded-[20px] p-4 grid grid-cols-1 md:grid-cols-4 gap-3">
+      <div className="bg-white border border-slate-200/85 rounded-[22px] shadow-[0_8px_28px_rgba(15,23,42,0.05)] p-4 sm:p-5 grid grid-cols-1 md:grid-cols-4 gap-3">
         <div className="md:col-span-2 relative">
-          <Search className="w-4 h-4 absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-text pointer-events-none" />
+          <Search className="w-4 h-4 absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400 pointer-events-none" />
           <input
             type="text"
             value={search}
             onChange={(e) => setSearch(e.target.value)}
             placeholder="Buscar por identificador, modelo o dispositivo..."
-            className="apple-pill-input w-full pl-10 pr-4 py-2 text-sm"
+            className="apple-pill-input w-full pl-10 pr-4 py-2 text-sm bg-white"
           />
         </div>
 
         <select
           value={modeloFilter}
           onChange={(e) => setModeloFilter(e.target.value)}
-          className="apple-pill-select py-2 text-sm"
+          className="apple-pill-select py-2 text-sm bg-white"
           aria-label="Filtrar por modelo"
         >
           <option value="ALL">Todos los modelos</option>
@@ -507,53 +536,63 @@ export const SensorManagementView: React.FC<SensorManagementViewProps> = ({
         <select
           value={estadoFilter}
           onChange={(e) => setEstadoFilter(e.target.value)}
-          className="apple-pill-select py-2 text-sm"
+          className="apple-pill-select py-2 text-sm bg-white"
           aria-label="Filtrar por estado"
         >
           <option value="ALL">Todos los estados</option>
-          <option value="ACTIVO">ACTIVO</option>
-          <option value="FALLA">FALLA</option>
-          <option value="CALIBRACION">CALIBRACION</option>
-          <option value="INACTIVO">INACTIVO</option>
+          <option value="ACTIVO">Activos</option>
+          <option value="FALLA">Con falla</option>
+          <option value="CALIBRACION">En calibración</option>
+          <option value="INACTIVO">Inactivos</option>
         </select>
       </div>
 
       {error && (
-        <div className="p-4 rounded-[20px] bg-[#15803d]/15 border border-[#15803d]/50 text-[#bbf7d0] text-sm flex items-center gap-2">
+        <div className="p-4 rounded-[18px] bg-[#fdecec] border border-[#e2a6ac] text-[#7f1621] text-sm flex items-center gap-2.5">
           <AlertCircle className="w-4 h-4 shrink-0" />
           <span>{error}</span>
         </div>
       )}
 
       {/* Tabla de Sensores */}
-      <div className="bg-deep-abyss border border-graphite-fill/50 rounded-[20px] overflow-hidden">
-        {loading ? (
-          <div className="p-10 flex items-center justify-center gap-3 text-slate-text text-sm">
-            <Loader2 className="w-5 h-5 animate-spin text-neon-pulse" />
-            <span>Consultando sensores en MySQL...</span>
-          </div>
-        ) : items.length === 0 ? (
-          <div className="p-10 text-center space-y-2">
-            <Thermometer className="w-8 h-8 text-slate-text mx-auto" />
-            <p className="text-sm text-pure-white font-medium">
-              No hay sensores ambientales registrados.
-            </p>
-          </div>
-        ) : (
-          <div className="overflow-x-auto">
-            <table className="w-full text-left border-collapse text-sm">
-              <thead>
-                <tr className="border-b border-graphite-fill/60 text-[11px] uppercase tracking-wider text-slate-text">
-                  <th className="py-3.5 px-4">Identificador</th>
-                  <th className="py-3.5 px-4">Modelo</th>
-                  <th className="py-3.5 px-4">Dispositivo asociado</th>
-                  <th className="py-3.5 px-4">Variables</th>
-                  <th className="py-3.5 px-4">Instalación / Calibración</th>
-                  <th className="py-3.5 px-4">Estado</th>
-                  <th className="py-3.5 px-4 text-right">Acciones</th>
-                </tr>
-              </thead>
-              <tbody className="divide-y divide-graphite-fill/40">
+      {loading ? (
+        <div className="p-10 flex items-center justify-center gap-3 text-[#405b4b] text-sm bg-[#fafbf6] rounded-[20px] border border-[#b3c9b8]/80">
+          <Loader2 className="w-5 h-5 animate-spin text-[#194c34]" />
+          <span>Consultando sensores registrados...</span>
+        </div>
+      ) : items.length === 0 ? (
+        <EmptyStateCard
+          icon={<Thermometer className="w-6 h-6" />}
+          title="No hay sensores ambientales registrados"
+          description="Vincula un sensor a un dispositivo activo para comenzar a medir temperatura y humedad."
+          action={
+            isAdmin ? (
+              <button
+                type="button"
+                onClick={openCreate}
+                className="simoa-btn-primary px-5 py-2 text-xs cursor-pointer"
+              >
+                <Plus className="w-4 h-4" />
+                Registrar primer sensor
+              </button>
+            ) : undefined
+          }
+        />
+      ) : (
+        <div className="simoa-table-wrap">
+          <table className="w-full text-left border-collapse text-sm">
+            <thead>
+              <tr>
+                <th className="py-3.5 px-4">Identificador</th>
+                <th className="py-3.5 px-4">Modelo</th>
+                <th className="py-3.5 px-4">Dispositivo y zona</th>
+                <th className="py-3.5 px-4">Variables medidas</th>
+                <th className="py-3.5 px-4">Instalación / Calibración</th>
+                <th className="py-3.5 px-4">Estado</th>
+                <th className="py-3.5 px-4 text-right">Acciones</th>
+              </tr>
+            </thead>
+            <tbody className="divide-y divide-[#eaf4e7]">
                 {items.map((s) => (
                   <tr key={s.id_sensor} className="hover:bg-obsidian-shell/60 transition-colors">
                     <td className="py-3.5 px-4">
@@ -591,38 +630,42 @@ export const SensorManagementView: React.FC<SensorManagementViewProps> = ({
                       </span>
                     </td>
                     <td className="py-3.5 px-4 text-right">
-                      <div className="inline-flex items-center gap-2">
+                      <div className="inline-flex items-center justify-end gap-2">
                         <button
+                          type="button"
                           onClick={() => openVariablesModal(s)}
-                          className="px-3 py-1.5 rounded-[56px] bg-neon-pulse/15 border border-neon-pulse/40 text-neon-pulse hover:bg-neon-pulse/25 text-xs inline-flex items-center gap-1 cursor-pointer"
+                          className="simoa-action-btn min-w-[96px] bg-emerald-50 border border-emerald-200 text-[#194c34] hover:bg-emerald-100 cursor-pointer"
                         >
-                          <ToggleRight className="w-3 h-3" />
-                          Variables
+                          <ToggleRight className="w-3.5 h-3.5 shrink-0" />
+                          <span>Variables</span>
                         </button>
                         <button
+                          type="button"
                           onClick={() => openConfigModal(s)}
-                          className="px-3 py-1.5 rounded-[56px] bg-obsidian-shell border border-graphite-fill text-pure-white hover:border-neon-pulse text-xs inline-flex items-center gap-1 cursor-pointer"
+                          className="simoa-action-btn min-w-[88px] bg-white border border-slate-200 text-slate-700 hover:bg-slate-50 hover:border-slate-300 cursor-pointer"
                         >
-                          <Sliders className="w-3 h-3" />
-                          Límites
+                          <Sliders className="w-3.5 h-3.5 shrink-0" />
+                          <span>Límites</span>
                         </button>
                         {isAdmin && (
                           <>
                             <button
+                              type="button"
                               onClick={() => openEdit(s)}
-                              className="px-3 py-1.5 rounded-[56px] bg-obsidian-shell border border-graphite-fill text-pure-white hover:border-neon-pulse text-xs inline-flex items-center gap-1 cursor-pointer"
+                              className="simoa-action-btn min-w-[88px] bg-white border border-slate-200 text-slate-700 hover:bg-slate-50 hover:border-slate-300 cursor-pointer"
                             >
-                              <Edit3 className="w-3 h-3" />
-                              Editar
+                              <Edit3 className="w-3.5 h-3.5 shrink-0" />
+                              <span>Editar</span>
                             </button>
                             <button
+                              type="button"
                               onClick={() => {
                                 setEstadoTarget(s);
                                 setNuevoEstado(s.estado);
                               }}
-                              className="px-3 py-1.5 rounded-[56px] bg-signal-yellow/15 border border-signal-yellow/40 text-signal-yellow text-xs cursor-pointer"
+                              className="simoa-action-btn min-w-[84px] bg-amber-50 border border-amber-200 text-amber-800 hover:bg-amber-100 cursor-pointer"
                             >
-                              Estado
+                              <span>Estado</span>
                             </button>
                           </>
                         )}
@@ -634,7 +677,6 @@ export const SensorManagementView: React.FC<SensorManagementViewProps> = ({
             </table>
           </div>
         )}
-      </div>
 
       {/* Modal Crear / Editar Sensor */}
       {formOpen && (

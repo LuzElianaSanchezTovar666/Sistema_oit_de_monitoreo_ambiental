@@ -14,7 +14,9 @@ import {
   Download,
   CheckCircle2,
   Loader2,
+  LineChart,
 } from 'lucide-react';
+import { ModuleHeader } from '../common/ConsolePrimitives';
 import { useSiteDataVersion } from '../../services/siteData';
 import { SkeletonBox } from '../common/SkeletonLoader';
 import { TrendChartPanel } from './TrendChartPanel';
@@ -353,24 +355,22 @@ export const HistoricalAnalytics: React.FC<HistoricalAnalyticsProps> = React.mem
   const compStats = stats?.cumplimiento;
 
   return (
-    <div className="space-y-6 animate-fadeIn">
-      {/* Encabezado */}
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 bg-sheet-white p-6 rounded-[16px]">
-        <div>
-          <p className="sauce-eyebrow text-canopy">REGISTROS INMUTABLES EN MYSQL</p>
-          <h1 className="apple-card-heading text-bark mt-1">Analítica Histórica</h1>
-          <p className="text-[14px] text-slate mt-1">
-            Consulta paginada de mediciones ambientales almacenadas en UTC y estadísticas consolidadas sobre todo el conjunto filtrado.
-          </p>
-        </div>
-        <div className="text-[11px] font-mono text-slate bg-cream-paper px-3 py-2 rounded-[8px] flex items-center gap-1.5 self-start sm:self-auto">
-          <Database className="w-3.5 h-3.5 text-canopy" />
-          <span>Solo lectura · Paginación servidor</span>
-        </div>
-      </div>
+    <div className="space-y-6">
+      <ModuleHeader
+        eyebrow="Historial y reportes"
+        title="Historial y Análisis"
+        description="Consulta las lecturas anteriores, revisa promedios por período y exporta reportes en PDF, Excel o CSV."
+        icon={<LineChart className="w-5 h-5" />}
+        actions={
+          <span className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-white/90 border border-[#b3c9b8] text-[11px] font-semibold text-[#194c34]">
+            <Database className="w-3.5 h-3.5" />
+            <span>Datos verificados del servidor</span>
+          </span>
+        }
+      />
 
       {/* Panel de Filtros */}
-      <form onSubmit={handleConsultar} className="bg-sheet-white p-6 rounded-[16px] space-y-4">
+      <form onSubmit={handleConsultar} className="bg-white border border-slate-200/85 shadow-[0_8px_28px_rgba(15,23,42,0.05)] p-5 sm:p-6 rounded-[24px] space-y-4">
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3">
           <div>
             <label htmlFor="rf10-ubi" className="block text-xs text-slate font-medium mb-1">
@@ -634,58 +634,64 @@ export const HistoricalAnalytics: React.FC<HistoricalAnalyticsProps> = React.mem
 
       {/* Tarjetas KPI Consolidadas (sobre todos los registros filtrados) */}
       <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-        <div className="bg-sheet-white rounded-[16px] p-5 space-y-2">
+        <div className="bg-white rounded-[22px] border border-orange-200/80 shadow-[0_8px_28px_rgba(15,23,42,0.05)] p-5 space-y-2.5">
           <div className="flex items-center justify-between">
-            <span className="text-xs font-semibold text-slate flex items-center gap-1.5">
-              <Thermometer className="w-4 h-4 text-canopy" />
+            <span className="text-xs font-bold text-slate-700 flex items-center gap-2">
+              <span className="w-7 h-7 rounded-xl bg-orange-50 text-orange-600 border border-orange-200 flex items-center justify-center">
+                <Thermometer className="w-4 h-4" />
+              </span>
               Temperatura (°C)
             </span>
-            <span className="text-[11px] font-mono text-slate">
-              {tempStats?.muestras ?? 0} muestras
+            <span className="text-[11px] font-semibold text-slate-500">
+              {tempStats?.muestras ?? 0} lecturas
             </span>
           </div>
-          <div className="text-2xl font-semibold text-canopy font-mono tabular-nums">
+          <div className="text-2xl font-bold text-orange-600 tabular-nums">
             {tempStats?.promedio !== null && tempStats?.promedio !== undefined
               ? `${tempStats.promedio.toFixed(2)} °C`
-              : 'No disponible'}
+              : 'Sin datos'}
           </div>
-          <div className="text-[11px] font-mono text-slate flex flex-wrap gap-x-3 gap-y-1">
+          <div className="text-[11px] text-slate-500 flex flex-wrap gap-x-3 gap-y-1 pt-1 border-t border-slate-100">
             <span>
-              Mín: {tempStats?.minimo !== null && tempStats?.minimo !== undefined ? `${tempStats.minimo} °C` : 'No disponible'}
+              Mín: <strong className="text-slate-800">{tempStats?.minimo !== null && tempStats?.minimo !== undefined ? `${tempStats.minimo} °C` : '—'}</strong>
             </span>
             <span>
-              Máx: {tempStats?.maximo !== null && tempStats?.maximo !== undefined ? `${tempStats.maximo} °C` : 'No disponible'}
+              Máx: <strong className="text-slate-800">{tempStats?.maximo !== null && tempStats?.maximo !== undefined ? `${tempStats.maximo} °C` : '—'}</strong>
             </span>
             <span>
-              σ (muestral):{' '}
-              {tempStats?.desviacion_estandar !== null && tempStats?.desviacion_estandar !== undefined
-                ? `${tempStats.desviacion_estandar} °C`
-                : 'No disponible'}
+              Variación:{' '}
+              <strong className="text-slate-800">
+                {tempStats?.desviacion_estandar !== null && tempStats?.desviacion_estandar !== undefined
+                  ? `${tempStats.desviacion_estandar} °C`
+                  : '—'}
+              </strong>
             </span>
           </div>
         </div>
 
-        <div className="bg-sheet-white rounded-[16px] p-5 space-y-2">
+        <div className="bg-white rounded-[22px] border border-sky-200/80 shadow-[0_8px_28px_rgba(15,23,42,0.05)] p-5 space-y-2.5">
           <div className="flex items-center justify-between">
-            <span className="text-xs font-semibold text-slate flex items-center gap-1.5">
-              <Droplets className="w-4 h-4 text-canopy" />
-              Humedad Relativa (%RH)
+            <span className="text-xs font-bold text-slate-700 flex items-center gap-2">
+              <span className="w-7 h-7 rounded-xl bg-sky-50 text-sky-600 border border-sky-200 flex items-center justify-center">
+                <Droplets className="w-4 h-4" />
+              </span>
+              Humedad del aire (%)
             </span>
-            <span className="text-[11px] font-mono text-slate">
-              {humStats?.muestras ?? 0} muestras
+            <span className="text-[11px] font-semibold text-slate-500">
+              {humStats?.muestras ?? 0} lecturas
             </span>
           </div>
-          <div className="text-2xl font-semibold text-bark font-mono tabular-nums">
+          <div className="text-2xl font-bold text-sky-600 tabular-nums">
             {humStats?.promedio !== null && humStats?.promedio !== undefined
-              ? `${humStats.promedio.toFixed(2)} %RH`
-              : 'No disponible'}
+              ? `${humStats.promedio.toFixed(2)} %`
+              : 'Sin datos'}
           </div>
-          <div className="text-[11px] font-mono text-slate flex flex-wrap gap-x-3 gap-y-1">
+          <div className="text-[11px] text-slate-500 flex flex-wrap gap-x-3 gap-y-1 pt-1 border-t border-slate-100">
             <span>
-              Mín: {humStats?.minimo !== null && humStats?.minimo !== undefined ? `${humStats.minimo} %RH` : 'No disponible'}
+              Mín: <strong className="text-slate-800">{humStats?.minimo !== null && humStats?.minimo !== undefined ? `${humStats.minimo} %` : '—'}</strong>
             </span>
             <span>
-              Máx: {humStats?.maximo !== null && humStats?.maximo !== undefined ? `${humStats.maximo} %RH` : 'No disponible'}
+              Máx: <strong className="text-slate-800">{humStats?.maximo !== null && humStats?.maximo !== undefined ? `${humStats.maximo} %` : '—'}</strong>
             </span>
             <span>
               σ (muestral):{' '}
@@ -739,7 +745,7 @@ export const HistoricalAnalytics: React.FC<HistoricalAnalyticsProps> = React.mem
             <SkeletonBox className="h-10 w-full" />
             <SkeletonBox className="h-10 w-full" />
           </div>
-        ) : !result || result.items.length === 0 ? (
+        ) : !result || !Array.isArray(result.items) || result.items.length === 0 ? (
           <div className="p-10 text-center text-sm text-slate">
             No se encontraron mediciones para los filtros seleccionados
           </div>
@@ -754,8 +760,8 @@ export const HistoricalAnalytics: React.FC<HistoricalAnalyticsProps> = React.mem
                   <th className="py-3 px-4">Sensor</th>
                   <th className="py-3 px-4 text-right">Temperatura (°C)</th>
                   <th className="py-3 px-4 text-right">Humedad (%RH)</th>
-                  <th className="py-3 px-4 text-center">Estado Umbral</th>
-                  <th className="py-3 px-4 text-center">Anomalía IA</th>
+                  <th className="py-3 px-4 text-center">Estado Límite</th>
+                  <th className="py-3 px-4 text-center">Cambio fuera de lo normal</th>
                 </tr>
               </thead>
               <tbody>

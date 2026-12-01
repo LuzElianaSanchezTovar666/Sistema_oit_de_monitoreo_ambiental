@@ -36,23 +36,23 @@ export const HumidityKpiCard: React.FC<HumidityKpiCardProps> = React.memo(
       { label: string; className: string; Icon: React.FC<{ className?: string }> }
     > = {
       NOMINAL: {
-        label: 'NOMINAL',
-        className: 'bg-garden-mint text-garden-deep',
+        label: 'Normal',
+        className: 'bg-emerald-50 text-emerald-700 border border-emerald-200',
         Icon: CheckCircle2,
       },
       'FUERA DE RANGO': {
-        label: 'FUERA DE RANGO',
-        className: 'bg-[#fbe1d1] text-[#5d2a1a]',
+        label: 'Fuera de rango',
+        className: 'bg-red-50 text-red-700 border border-red-200',
         Icon: AlertTriangle,
       },
       SIN_CONFIGURACION: {
-        label: 'Sin configuración',
-        className: 'bg-garden-mint text-slate',
+        label: 'Sin límites',
+        className: 'bg-slate-100 text-slate-600 border border-slate-200',
         Icon: Clock,
       },
       ESPERANDO_DATOS: {
-        label: 'ESPERANDO DATOS',
-        className: 'bg-garden-mint text-slate',
+        label: 'En espera',
+        className: 'bg-slate-100 text-slate-600 border border-slate-200',
         Icon: Clock,
       },
     };
@@ -60,91 +60,126 @@ export const HumidityKpiCard: React.FC<HumidityKpiCardProps> = React.memo(
     const badge = badgeConfig[humState];
     const BadgeIcon = badge.Icon;
 
+    const radius = 68;
+    const arcLength = Math.PI * radius;
+    const fillPct = effectiveHum !== null ? Math.min(100, Math.max(0, effectiveHum)) : 0;
+    const strokeDashoffset = arcLength - (arcLength * fillPct) / 100;
+
+    const arcColor =
+      effectiveHum === null
+        ? '#CBD5E1'
+        : humState === 'FUERA DE RANGO'
+        ? '#DC2626'
+        : '#0284C7';
+
     const valueColor =
       humState === 'FUERA DE RANGO'
-        ? 'text-[#DC2626]'
-        : 'text-[#0D3B1E]';
+        ? 'text-red-600'
+        : effectiveHum !== null
+        ? 'text-slate-900'
+        : 'text-slate-400';
 
-    const zScoreDisplay =
+    const stabilityLabel =
       effectiveHum !== null && snapshot?.z_score_disponible && snapshot.z_score !== null
-        ? `${snapshot.z_score >= 0 ? '+' : ''}${snapshot.z_score.toFixed(2)}σ`
-        : 'No disponible';
-
-    const barPct = effectiveHum !== null ? Math.min(100, Math.max(0, effectiveHum)) : 0;
+        ? Math.abs(snapshot.z_score) >= 2
+          ? 'Variación inusual'
+          : 'Humedad del aire estable'
+        : 'Humedad del aire (%)';
 
     return (
       <div
-        className="bg-sheet-white rounded-[28px] p-5 border border-[#C8E6C9] shadow-[0_4px_20px_rgba(13,59,30,0.06)] space-y-4 flex flex-col justify-between font-sans"
+        className="h-full bg-white rounded-[24px] p-5 border border-slate-200/85 shadow-[0_8px_28px_rgba(15,23,42,0.05)] flex flex-col justify-between gap-4 font-sans"
         aria-label={`Humedad relativa actual en ${locationName}`}
       >
-        <div className="flex flex-wrap items-start justify-between gap-2">
-          <div className="min-w-0 basis-full">
-            <span className="text-[13px] font-semibold text-[#1B5E20] flex items-center gap-1.5">
-              <Droplets className="w-4 h-4 text-[#1B5E20] shrink-0" />
-              <span>Humedad Relativa</span>
-            </span>
-            <p className="text-[12px] text-[#3B694C] truncate mt-0.5" title={locationName}>
-              {snapshot?.ubicacion_nombre || locationName}
-              {snapshot?.sensor_identificador ? ` · ${snapshot.sensor_identificador}` : ''}
-            </p>
+        {/* Header */}
+        <div className="flex items-start justify-between gap-2">
+          <div className="flex items-center gap-2.5 min-w-0">
+            <div className="w-10 h-10 rounded-2xl bg-sky-50 border border-sky-200/80 text-sky-600 flex items-center justify-center shrink-0">
+              <Droplets className="w-5 h-5" />
+            </div>
+            <div className="min-w-0">
+              <h3 className="text-sm font-bold text-slate-900 leading-tight">Humedad del Aire</h3>
+              <p className="text-xs text-slate-500 truncate mt-0.5" title={locationName}>
+                {snapshot?.ubicacion_nombre || locationName}
+                {snapshot?.sensor_identificador ? ` · ${snapshot.sensor_identificador}` : ''}
+              </p>
+            </div>
           </div>
 
           <span
-            className={`text-[11px] font-mono px-2.5 py-0.5 rounded-full font-semibold inline-flex items-center gap-1 shrink-0 ${badge.className}`}
+            className={`text-[11px] px-2.5 py-1 rounded-full font-semibold inline-flex items-center gap-1 shrink-0 ${badge.className}`}
           >
             <BadgeIcon className="w-3 h-3" aria-hidden="true" />
             <span>{badge.label}</span>
           </span>
         </div>
 
-        <div>
-          <div className={`text-[36px] font-semibold tabular-nums leading-none ${valueColor}`}>
-            {effectiveHum !== null ? effectiveHum.toFixed(1) : '--'}
-            <span className="text-[18px] font-normal text-[#3B694C] ml-1">%RH</span>
-          </div>
-
-          <div className="flex flex-wrap items-center justify-between gap-1 text-[12px] text-[#3B694C] mt-2 font-mono">
-            <span>
-              {humMin !== null && humMax !== null
-                ? `Banda: ${humMin.toFixed(0)}% - ${humMax.toFixed(0)}%`
-                : 'Rango: Sin configurar'}
-            </span>
-            <span title={snapshot?.z_score_motivo || 'Análisis estadístico de humedad'}>
-              Z: {zScoreDisplay}
-            </span>
-          </div>
-        </div>
-
-        {/* Indicador de barra para humedad relativa SIMOA */}
-        <div className="space-y-1.5">
-          <div
-            className="relative w-full bg-[#E8F5E9] rounded-full h-2 overflow-hidden"
+        {/* Semicircular Gauge */}
+        <div className="relative flex flex-col items-center justify-center pt-1">
+          <svg
+            viewBox="0 0 170 98"
+            className="w-full max-w-[210px] h-auto overflow-visible"
             role="progressbar"
             aria-valuemin={0}
             aria-valuemax={100}
             aria-valuenow={effectiveHum !== null ? effectiveHum : undefined}
-            aria-label="Indicador de humedad relativa"
+            aria-label="Indicador semicircular de humedad del aire"
           >
-            <div
-              className={`h-full rounded-full transition-all duration-300 ${
-                humState === 'FUERA DE RANGO' ? 'bg-[#DC2626]' : 'bg-[#16A34A]'
-              }`}
-              style={{ width: `${barPct}%` }}
+            <path
+              d="M 17 82 A 68 68 0 0 1 153 82"
+              fill="none"
+              stroke="#F1F5F9"
+              strokeWidth="12"
+              strokeLinecap="round"
             />
+            {effectiveHum !== null && (
+              <path
+                d="M 17 82 A 68 68 0 0 1 153 82"
+                fill="none"
+                stroke={arcColor}
+                strokeWidth="12"
+                strokeLinecap="round"
+                strokeDasharray={arcLength}
+                strokeDashoffset={strokeDashoffset}
+                className="transition-all duration-500"
+              />
+            )}
+          </svg>
+
+          <div className="-mt-11 text-center">
+            <div className={`text-[36px] font-bold tracking-tight tabular-nums leading-none ${valueColor}`}>
+              {effectiveHum !== null ? effectiveHum.toFixed(1) : '--'}
+              <span className="text-[18px] font-semibold text-sky-600 ml-1">%</span>
+            </div>
+            <p className="text-[11px] font-medium text-slate-500 mt-1">
+              {effectiveHum !== null ? stabilityLabel : 'Esperando lectura del sensor'}
+            </p>
+          </div>
+        </div>
+
+        {/* Footer details */}
+        <div className="pt-3 border-t border-slate-100 space-y-2 text-xs">
+          <div className="flex items-center justify-between text-slate-600">
+            <span className="font-medium">Rango ideal</span>
+            <span className="font-semibold text-slate-900 tabular-nums">
+              {humMin !== null && humMax !== null
+                ? `${humMin.toFixed(0)}% – ${humMax.toFixed(0)}%`
+                : 'Sin configurar'}
+            </span>
           </div>
 
-          <div className="flex items-center justify-between text-[11px] font-mono text-[#777b86]">
-            <span className="inline-flex items-center gap-1.5">
+          <div className="flex items-center justify-between text-[11px] text-slate-500">
+            <span className="inline-flex items-center gap-1.5 font-medium">
               <Radio
-                className={`w-2.5 h-2.5 ${streamConnected ? 'text-[#17191c]' : 'text-[#a3a6af]'}`}
+                className={`w-3 h-3 ${streamConnected ? 'text-emerald-600' : 'text-slate-400'}`}
                 aria-hidden="true"
               />
-              {streamConnected ? 'EN VIVO' : 'RECONECTANDO'}
+              {streamConnected ? 'En vivo' : 'Reconectando'}
             </span>
-            <span>
+            <span className="tabular-nums">
               {snapshot?.fecha_hora_utc && effectiveHum !== null
                 ? new Date(snapshot.fecha_hora_utc).toLocaleTimeString()
-                : 'Sin lectura'}
+                : 'Sin lecturas recientes'}
             </span>
           </div>
         </div>

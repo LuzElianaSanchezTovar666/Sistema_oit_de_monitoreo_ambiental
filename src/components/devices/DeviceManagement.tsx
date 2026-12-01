@@ -17,7 +17,9 @@ import {
   Clock,
   ShieldAlert,
   FileText,
+  Radio,
 } from 'lucide-react';
+import { ModuleHeader, StatKpiCard, EmptyStateCard } from '../common/ConsolePrimitives';
 import { Dispositivo, Sensor, Ubicacion, Usuario, UserRole } from '../../types/iot';
 import { useDebounce } from '../../hooks/useDebounce';
 import { DeviceFichaTecnicaModal } from './DeviceFichaTecnicaModal';
@@ -75,7 +77,8 @@ export const DeviceManagement: React.FC<DeviceManagementProps> = React.memo(
     const [brokerDisponible, setBrokerDisponible] = useState<boolean | null>(null);
     const [brokerMensaje, setBrokerMensaje] = useState('');
 
-    // Filtros
+    // Filtros y sub-sección
+    const [activeSection, setActiveSection] = useState<'inventory' | 'mqtt'>('inventory');
     const [searchTerm, setSearchTerm] = useState('');
     const debouncedSearch = useDebounce(searchTerm, 280);
     const [estadoFilter, setEstadoFilter] = useState<string>('ALL');
@@ -363,193 +366,209 @@ export const DeviceManagement: React.FC<DeviceManagementProps> = React.memo(
     };
 
     return (
-      <div className="space-y-6 animate-fadeIn">
-        {/* Encabezado */}
-        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-          <div>
-            <p className="sauce-eyebrow text-neon-pulse">INVENTARIO DE DISPOSITIVOS</p>
-            <h1 className="text-2xl font-medium text-pure-white mt-1">
-              Registro y Administración de Dispositivos IoT
-            </h1>
-            <p className="text-sm text-slate-text mt-0.5">
-              Gestión persistente de nodos ESP32, ESP8266 y Gateway con credenciales MQTT seguras.
-            </p>
-          </div>
-
-          <div className="flex items-center gap-3">
-            <button
-              onClick={loadInventory}
-              className="px-4 py-2.5 rounded-[56px] bg-deep-abyss border border-graphite-fill text-pure-white hover:border-neon-pulse text-xs font-medium inline-flex items-center gap-2 cursor-pointer"
-            >
-              <RefreshCw className={`w-3.5 h-3.5 ${loading ? 'animate-spin' : ''}`} />
-              Actualizar
-            </button>
-
-            {isAdmin && (
+      <div className="space-y-6">
+        <ModuleHeader
+          eyebrow="Equipos de campo"
+          title="Dispositivos IoT"
+          description="Administra el inventario de nodos en el invernadero, su estado de conexión, fichas técnicas y servicio de comunicación."
+          icon={<Cpu className="w-5 h-5" />}
+          actions={
+            <>
               <button
-                onClick={() => {
-                  setCreateError('');
-                  setShowAddModal(true);
-                }}
-                className="sauce-btn-primary px-5 py-2.5 text-sm inline-flex items-center gap-2 cursor-pointer"
+                type="button"
+                onClick={loadInventory}
+                className="simoa-btn-secondary px-4 py-2 text-xs cursor-pointer"
               >
-                <Plus className="w-4 h-4" />
-                Nuevo dispositivo
+                <RefreshCw className={`w-3.5 h-3.5 ${loading ? 'animate-spin' : ''}`} />
+                Actualizar
               </button>
-            )}
-          </div>
-        </div>
+              {isAdmin && (
+                <button
+                  type="button"
+                  onClick={() => {
+                    setCreateError('');
+                    setShowAddModal(true);
+                  }}
+                  className="simoa-btn-primary px-5 py-2 text-xs cursor-pointer"
+                >
+                  <Plus className="w-4 h-4" />
+                  Nuevo dispositivo
+                </button>
+              )}
+            </>
+          }
+          subTabs={[
+            {
+              id: 'inventory',
+              label: 'Inventario y conectividad',
+              badge: items.length,
+              icon: <Cpu className="w-3.5 h-3.5" />,
+            },
+            {
+              id: 'mqtt',
+              label: 'Servicio de comunicación',
+              icon: <Radio className="w-3.5 h-3.5" />,
+            },
+          ]}
+          activeSubTab={activeSection}
+          onSelectSubTab={(id) => setActiveSection(id as 'inventory' | 'mqtt')}
+        />
 
         {/* Estado real del Broker MQTT (sin simulación) */}
         {brokerMensaje && (
           <div
-            className={`p-4 rounded-[20px] border flex items-start gap-3 text-xs ${
+            className={`p-4 rounded-[18px] border flex items-start gap-3 text-xs shadow-2xs ${
               brokerDisponible
-                ? 'bg-deep-abyss border-neon-pulse/40 text-pure-white'
-                : 'bg-deep-abyss border-signal-yellow/50 text-signal-yellow'
+                ? 'bg-[#fafbf6] border-[#86efac] text-[#123729]'
+                : 'bg-[#fffdf7] border-[#d3b76b] text-[#634606]'
             }`}
           >
             {brokerDisponible ? (
-              <Wifi className="w-4 h-4 text-neon-pulse shrink-0 mt-0.5" />
+              <Wifi className="w-4 h-4 text-[#194c34] shrink-0 mt-0.5" />
             ) : (
-              <WifiOff className="w-4 h-4 text-signal-yellow shrink-0 mt-0.5" />
+              <WifiOff className="w-4 h-4 text-[#9a5b04] shrink-0 mt-0.5" />
             )}
             <div>
-              <span className="font-medium">Estado real del Broker MQTT: </span>
+              <span className="font-semibold">Estado del servicio de mensajería: </span>
               <span>{brokerMensaje}</span>
             </div>
           </div>
         )}
 
-        {/* KPI: Contador Global de Conectividad (RF-19) */}
-        <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
-          <div className="p-3.5 rounded-[16px] bg-deep-abyss border border-graphite-fill">
-            <span className="text-[11px] font-mono text-slate-text uppercase block">Nodos Conectados</span>
-            <div className="text-xl font-bold text-pure-white mt-0.5 flex items-baseline gap-1">
-              <span className="text-neon-pulse">{stats.online}</span>
-              <span className="text-xs text-slate-text font-normal">/ {stats.totalActivos} activos</span>
+        {activeSection === 'mqtt' ? (
+          <MqttMonitorPanel userRole={currentUserRole} />
+        ) : (
+          <>
+            {/* KPI: Contador Global de Conectividad (RF-19) */}
+            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+              <StatKpiCard
+                label="Equipos conectados"
+                value={stats.online}
+                unit={`/ ${stats.totalActivos} activos`}
+                subtitle={stats.totalActivos === 0 ? 'Sin equipos activos registrados' : `${stats.pct}% de disponibilidad`}
+                badgeText={stats.online > 0 ? 'En línea' : 'En espera'}
+                icon={<Wifi className="w-5 h-5" />}
+                tone="connectivity"
+              />
+              <StatKpiCard
+                label="Desconectados"
+                value={stats.offline}
+                unit="equipos"
+                subtitle="Sin respuesta reciente"
+                icon={<WifiOff className="w-5 h-5" />}
+                tone={stats.offline > 0 ? 'danger' : 'neutral'}
+              />
+              <StatKpiCard
+                label="Advertencia o fallo"
+                value={stats.warning + stats.errorCnt}
+                unit="equipos"
+                subtitle="Retraso de envío o error"
+                icon={<ShieldAlert className="w-5 h-5" />}
+                tone={stats.warning + stats.errorCnt > 0 ? 'warning' : 'neutral'}
+              />
+              <StatKpiCard
+                label="Señal débil"
+                value={stats.weakSignal}
+                unit="equipos"
+                subtitle="Intensidad inferior a -80 dBm"
+                badgeText="Preventivo"
+                icon={<Clock className="w-5 h-5" />}
+                tone={stats.weakSignal > 0 ? 'warning' : 'neutral'}
+              />
             </div>
-            <span className="text-[11px] text-slate-text font-mono mt-0.5 block">
-              {stats.totalActivos === 0 ? 'Disponibilidad: No disponible' : `${stats.pct}% disponibilidad`}
-            </span>
-          </div>
 
-          <div className="p-3.5 rounded-[16px] bg-deep-abyss border border-graphite-fill">
-            <span className="text-[11px] font-mono text-slate-text uppercase block">Desconectados (OFFLINE)</span>
-            <div className="text-xl font-bold text-pure-white mt-0.5 flex items-baseline gap-1">
-              <span className={stats.offline > 0 ? "text-emerald-400" : "text-pure-white"}>{stats.offline}</span>
-              <span className="text-xs text-slate-text font-normal">nodos</span>
+            {/* Barra de Búsqueda y Filtros */}
+            <div className="bg-white border border-slate-200/85 rounded-[22px] shadow-[0_8px_28px_rgba(15,23,42,0.05)] p-4 sm:p-5 grid grid-cols-1 md:grid-cols-4 gap-3">
+              <div className="md:col-span-2 relative">
+                <Search className="w-4 h-4 absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400 pointer-events-none" />
+                <input
+                  type="text"
+                  placeholder="Buscar por nombre, código, MAC o zona..."
+                  value={searchTerm}
+                  onChange={(e) => setSearchTerm(e.target.value)}
+                  className="apple-pill-input w-full pl-10 pr-4 py-2 text-sm bg-white"
+                />
+              </div>
+
+              <select
+                value={estadoFilter}
+                onChange={(e) => setEstadoFilter(e.target.value)}
+                className="apple-pill-select py-2 text-sm bg-white"
+                aria-label="Filtrar por estado"
+              >
+                <option value="ALL">Todos los estados</option>
+                <option value="ONLINE">Conectados (ONLINE)</option>
+                <option value="ADVERTENCIA">Con retraso (ADVERTENCIA)</option>
+                <option value="OFFLINE">Desconectados (OFFLINE)</option>
+                <option value="ERROR">Con error (ERROR)</option>
+                <option value="PENDIENTE">Pendiente de activación</option>
+                <option value="INACTIVO">Inactivos</option>
+                <option value="WEAK_SIGNAL">Señal débil (&lt; -80 dBm)</option>
+              </select>
+
+              <select
+                value={tipoFilter}
+                onChange={(e) => setTipoFilter(e.target.value)}
+                className="apple-pill-select py-2 text-sm bg-white"
+                aria-label="Filtrar por tipo"
+              >
+                <option value="ALL">Todos los tipos</option>
+                <option value="ESP32">ESP32</option>
+                <option value="ESP8266">ESP8266</option>
+                <option value="Gateway">Gateway</option>
+              </select>
             </div>
-            <span className="text-[11px] text-slate-text font-mono mt-0.5 block">Silencio superado</span>
-          </div>
 
-          <div className="p-3.5 rounded-[16px] bg-brand-yellow/55 border border-brand-yellow-border">
-            <span className="text-[11px] font-mono text-brand-gold uppercase block">Advertencia / Error</span>
-            <div className="text-xl font-bold text-pure-white mt-0.5 flex items-baseline gap-1">
-              <span className={stats.warning + stats.errorCnt > 0 ? "text-signal-yellow" : "text-pure-white"}>
-                {stats.warning + stats.errorCnt}
-              </span>
-              <span className="text-xs text-slate-text font-normal">nodos</span>
-            </div>
-            <span className="text-[11px] text-slate-text font-mono mt-0.5 block">Retraso o fallo</span>
-          </div>
+            {/* Error de carga */}
+            {loadError && (
+              <div className="p-4 rounded-[18px] bg-[#fdecec] border border-[#e2a6ac] text-[#7f1621] text-sm flex items-center gap-2.5">
+                <AlertCircle className="w-4 h-4 shrink-0" />
+                <span>{loadError}</span>
+              </div>
+            )}
 
-          <div className="p-3.5 rounded-[16px] bg-brand-yellow/55 border border-brand-yellow-border">
-            <span className="text-[11px] font-mono text-brand-gold uppercase block">Señal Débil (&lt; -80 dBm)</span>
-            <div className="text-xl font-bold text-pure-white mt-0.5 flex items-baseline gap-1">
-              <span className={stats.weakSignal > 0 ? "text-signal-yellow" : "text-pure-white"}>
-                {stats.weakSignal}
-              </span>
-              <span className="text-xs text-slate-text font-normal">nodos</span>
-            </div>
-            <span className="text-[11px] text-slate-text font-mono mt-0.5 block">Riesgo preventivo</span>
-          </div>
-        </div>
-
-        {/* Barra de Búsqueda y Filtros */}
-        <div className="bg-deep-abyss border border-graphite-fill/50 rounded-[20px] p-4 grid grid-cols-1 md:grid-cols-4 gap-3">
-          <div className="md:col-span-2 relative">
-            <Search className="w-4 h-4 absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-text pointer-events-none" />
-            <input
-              type="text"
-              placeholder="Buscar por nombre, código, MAC o ubicación..."
-              value={searchTerm}
-              onChange={(e) => setSearchTerm(e.target.value)}
-              className="apple-pill-input w-full pl-10 pr-4 py-2 text-sm"
-            />
-          </div>
-
-          <select
-            value={estadoFilter}
-            onChange={(e) => setEstadoFilter(e.target.value)}
-            className="apple-pill-select py-2 text-sm"
-            aria-label="Filtrar por estado"
-          >
-            <option value="ALL">Todos los estados</option>
-            <option value="ONLINE">ONLINE (Conectados)</option>
-            <option value="ADVERTENCIA">ADVERTENCIA (Retraso)</option>
-            <option value="OFFLINE">OFFLINE (Desconectados)</option>
-            <option value="ERROR">ERROR</option>
-            <option value="PENDIENTE">PENDIENTE</option>
-            <option value="INACTIVO">INACTIVO</option>
-            <option value="WEAK_SIGNAL">SEÑAL DÉBIL (&lt; -80 dBm)</option>
-          </select>
-
-          <select
-            value={tipoFilter}
-            onChange={(e) => setTipoFilter(e.target.value)}
-            className="apple-pill-select py-2 text-sm"
-            aria-label="Filtrar por tipo"
-          >
-            <option value="ALL">Todos los tipos</option>
-            <option value="ESP32">ESP32</option>
-            <option value="ESP8266">ESP8266</option>
-            <option value="Gateway">Gateway</option>
-          </select>
-        </div>
-
-        {/* Error de carga */}
-        {loadError && (
-          <div className="p-4 rounded-[20px] bg-[#15803d]/15 border border-[#15803d]/50 text-[#bbf7d0] text-sm flex items-center gap-2">
-            <AlertCircle className="w-4 h-4 shrink-0" />
-            <span>{loadError}</span>
-          </div>
-        )}
-
-        {/* Inventario Responsive */}
-        <div className="bg-deep-abyss border border-graphite-fill/50 rounded-[20px] overflow-hidden">
-          {loading ? (
-            <div className="p-10 flex items-center justify-center gap-3 text-slate-text text-sm">
-              <Loader2 className="w-5 h-5 animate-spin text-neon-pulse" />
-              <span>Consultando dispositivos en MySQL...</span>
-            </div>
-          ) : visibleItems.length === 0 ? (
-            <div className="p-10 text-center space-y-2">
-              <Cpu className="w-8 h-8 text-slate-text mx-auto" />
-              <p className="text-sm text-pure-white font-medium">
-                No hay dispositivos registrados con los filtros actuales.
-              </p>
-              {isAdmin && (
-                <p className="text-xs text-slate-text">
-                  Usa el botón &ldquo;Nuevo dispositivo&rdquo; para registrar el primer nodo en MySQL.
-                </p>
-              )}
-            </div>
-          ) : (
-            <div className="overflow-x-auto">
-              <table className="w-full text-left border-collapse text-sm">
-                <thead>
-                  <tr className="border-b border-graphite-fill/60 text-[11px] uppercase tracking-wider text-slate-text">
-                    <th className="py-3.5 px-4">Dispositivo</th>
-                    <th className="py-3.5 px-4">Código</th>
-                    <th className="py-3.5 px-4">MAC / Tipo</th>
-                    <th className="py-3.5 px-4">Ubicación</th>
-                    <th className="py-3.5 px-4">Señal WiFi (RSSI)</th>
-                    <th className="py-3.5 px-4">Estado / Último Ping</th>
-                    <th className="py-3.5 px-4 text-right">Acciones</th>
-                  </tr>
-                </thead>
-                <tbody className="divide-y divide-graphite-fill/40">
+            {/* Inventario Responsive */}
+            {loading ? (
+              <div className="p-10 flex items-center justify-center gap-3 text-[#405b4b] text-sm bg-[#fafbf6] rounded-[20px] border border-[#b3c9b8]/80">
+                <Loader2 className="w-5 h-5 animate-spin text-[#194c34]" />
+                <span>Consultando dispositivos registrados...</span>
+              </div>
+            ) : visibleItems.length === 0 ? (
+              <EmptyStateCard
+                icon={<Cpu className="w-6 h-6" />}
+                title="No hay dispositivos para mostrar"
+                description="No se encontraron equipos registrados con los filtros actuales."
+                action={
+                  isAdmin ? (
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setCreateError('');
+                        setShowAddModal(true);
+                      }}
+                      className="simoa-btn-primary px-5 py-2 text-xs cursor-pointer"
+                    >
+                      <Plus className="w-4 h-4" />
+                      Registrar primer dispositivo
+                    </button>
+                  ) : undefined
+                }
+              />
+            ) : (
+              <div className="simoa-table-wrap">
+                <table className="w-full text-left border-collapse text-sm">
+                  <thead>
+                    <tr>
+                      <th className="py-3.5 px-4">Dispositivo</th>
+                      <th className="py-3.5 px-4">Código</th>
+                      <th className="py-3.5 px-4">MAC / Tipo</th>
+                      <th className="py-3.5 px-4">Zona</th>
+                      <th className="py-3.5 px-4">Señal WiFi (RSSI)</th>
+                      <th className="py-3.5 px-4">Estado / Último contacto</th>
+                      <th className="py-3.5 px-4 text-right">Acciones</th>
+                    </tr>
+                  </thead>
+                  <tbody className="divide-y divide-[#eaf4e7]">
                   {visibleItems.map((dev) => {
                     const live = statusById.get(dev.id_dispositivo);
                     const effectiveState = live?.estado ?? dev.estado;
@@ -593,44 +612,54 @@ export const DeviceManagement: React.FC<DeviceManagementProps> = React.memo(
                           )}
                         </td>
                         <td className="py-3.5 px-4 text-right">
-                          <div className="inline-flex items-center gap-2">
+                          <div className="inline-flex items-center justify-end gap-2">
                             <button
+                              type="button"
                               onClick={() => handleOpenFicha(dev.id_dispositivo)}
                               title="Ver ficha técnica detallada e historial por dispositivo"
-                              className="px-3 py-1.5 rounded-[56px] bg-obsidian-shell border border-emerald-500/30 text-console-accent hover:border-emerald-400 hover:bg-emerald-500/10 text-xs inline-flex items-center gap-1.5 cursor-pointer"
+                              className="simoa-action-btn min-w-[116px] bg-emerald-50 border border-emerald-200 text-[#194c34] hover:bg-emerald-100 cursor-pointer"
                             >
-                              <FileText className="w-3.5 h-3.5" />
+                              <FileText className="w-3.5 h-3.5 shrink-0" />
                               <span>Ficha técnica</span>
                             </button>
                             <button
+                              type="button"
                               onClick={() => openDetailModal(dev)}
-                              className="px-3 py-1.5 rounded-[56px] bg-obsidian-shell border border-graphite-fill text-pure-white hover:border-neon-pulse text-xs inline-flex items-center gap-1.5 cursor-pointer"
+                              className="simoa-action-btn min-w-[122px] bg-white border border-slate-200 text-slate-700 hover:bg-slate-50 hover:border-slate-300 cursor-pointer"
                             >
-                              <Eye className="w-3.5 h-3.5" />
-                              {isAdmin ? 'Detalle / Editar' : 'Ver detalle'}
+                              <Eye className="w-3.5 h-3.5 shrink-0" />
+                              <span>{isAdmin ? 'Detalle / Editar' : 'Ver detalle'}</span>
                             </button>
-                            {isAdmin && (live?.estado ?? dev.estado) !== 'INACTIVO' && (
-                              <button
-                                onClick={() => setDeactivateTarget(dev)}
-                                className="px-3 py-1.5 rounded-[56px] bg-[#15803d]/15 border border-[#15803d]/40 text-[#bbf7d0] hover:bg-[#15803d]/25 text-xs inline-flex items-center gap-1.5 cursor-pointer"
-                              >
-                                <PowerOff className="w-3.5 h-3.5" />
-                                Desactivar
-                              </button>
+                            {isAdmin && (
+                              (live?.estado ?? dev.estado) !== 'INACTIVO' ? (
+                                <button
+                                  type="button"
+                                  onClick={() => setDeactivateTarget(dev)}
+                                  className="simoa-action-btn min-w-[104px] bg-red-50 border border-red-200 text-red-700 hover:bg-red-100 cursor-pointer"
+                                >
+                                  <PowerOff className="w-3.5 h-3.5 shrink-0" />
+                                  <span>Desactivar</span>
+                                </button>
+                              ) : (
+                                <span
+                                  aria-hidden="true"
+                                  className="simoa-action-btn min-w-[104px] border border-slate-100 bg-slate-50 text-slate-400 cursor-default"
+                                >
+                                  Inactivo
+                                </span>
+                              )
                             )}
                           </div>
                         </td>
                       </tr>
                     );
                   })}
-                </tbody>
-              </table>
-            </div>
-          )}
-        </div>
-
-        {/* Monitor MQTT y Cola DLQ Real (MariaDB + Mosquitto) */}
-        <MqttMonitorPanel userRole={currentUserRole} />
+                  </tbody>
+                </table>
+              </div>
+            )}
+          </>
+        )}
 
         {/* Modal: Nuevo Dispositivo */}
         {showAddModal && (

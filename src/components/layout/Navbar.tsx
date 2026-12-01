@@ -36,16 +36,16 @@ interface NavbarProps {
 }
 
 const MODULE_TITLES: Record<string, { title: string; subtitle: string }> = {
-  dashboard: { title: 'Monitoreo en Vivo', subtitle: 'Telemetría de temperatura y humedad en invernaderos' },
-  devices: { title: 'Dispositivos IoT', subtitle: 'Inventario, conectividad y fichas técnicas de nodos ESP32' },
-  locations: { title: 'Zonas e Invernaderos', subtitle: 'Catálogo de invernaderos y zonas internas de cultivo' },
-  sensors: { title: 'Sensores y Umbrales', subtitle: 'Configuración de sondas, variables y rangos por cultivo' },
-  alerts: { title: 'Alertas e Incidencias', subtitle: 'Seguimiento de desviaciones e historial operativo' },
-  analytics: { title: 'Histórico y Analítica', subtitle: 'Consultas históricas, tendencias y exportación de reportes' },
-  ai: { title: 'Diagnóstico IA', subtitle: 'Detección estadística de anomalías (Isolation Forest / Z-Score)' },
-  maintenance: { title: 'Mantenimiento Técnico', subtitle: 'Bitácora de intervenciones y calibración de equipos' },
-  users: { title: 'Gestión de Usuarios', subtitle: 'Administración de cuentas y roles del sistema' },
-  simulator: { title: 'Pruebas de Sensores', subtitle: 'Simulador de campo en entorno de desarrollo' },
+  dashboard: { title: 'Monitoreo en Vivo', subtitle: 'Lecturas de temperatura y humedad en invernaderos' },
+  devices: { title: 'Dispositivos', subtitle: 'Inventario, estado de conexión y fichas técnicas' },
+  locations: { title: 'Zonas e Invernaderos', subtitle: 'Catálogo de invernaderos y zonas de cultivo' },
+  sensors: { title: 'Sensores y Límites', subtitle: 'Configuración de sensores, variables y límites permitidos' },
+  alerts: { title: 'Alertas e Incidencias', subtitle: 'Seguimiento de avisos y registro de atención' },
+  analytics: { title: 'Historial y Análisis', subtitle: 'Consulta de lecturas anteriores, gráficos y reportes' },
+  ai: { title: 'Análisis Inteligente', subtitle: 'Detección automática de cambios fuera de lo normal' },
+  maintenance: { title: 'Mantenimiento Técnico', subtitle: 'Registro de revisiones y calibración de equipos' },
+  users: { title: 'Gestión de Usuarios', subtitle: 'Administración de cuentas y permisos del sistema' },
+  simulator: { title: 'Pruebas de Sensores', subtitle: 'Simulador controlado en entorno de desarrollo' },
 };
 
 export const Navbar: React.FC<NavbarProps> = ({

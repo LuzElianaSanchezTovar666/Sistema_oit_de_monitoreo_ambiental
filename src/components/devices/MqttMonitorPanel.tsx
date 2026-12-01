@@ -28,16 +28,44 @@ interface MqttMonitorPanelProps {
 const REJECTION_MOTIVES = [
   '',
   'JSON_MALFORMADO',
-  'DISPOSITIVO_NO_REGISTRADO',
+  'DISPOSITIVO_DESCONOCIDO',
   'VALOR_NUMERICO_INVALIDO',
   'LECTURA_FISICA_INVALIDA',
   'VARIABLE_NO_HABILITADA',
   'SENSOR_NO_VINCULADO',
   'SENSOR_NO_OPERATIVO',
   'CLIENTE_INCONSISTENTE',
+  'CODIGO_INCONSISTENTE',
+  'TIMESTAMP_INVALIDO',
 ];
 
-export const MqttMonitorPanel: React.FC<MqttMonitorPanelProps> = ({ userRole }) => {
+class MqttMonitorErrorBoundary extends React.Component<
+  { children: React.ReactNode },
+  { hasError: boolean; errorMsg: string }
+> {
+  constructor(props: { children: React.ReactNode }) {
+    super(props);
+    this.state = { hasError: false, errorMsg: '' };
+  }
+
+  static getDerivedStateFromError(error: Error) {
+    return { hasError: true, errorMsg: error?.message || 'Error inesperado en el monitor MQTT.' };
+  }
+
+  render() {
+    if (this.state.hasError) {
+      return (
+        <div role="alert" className="bg-sheet-white rounded-[16px] p-5 border border-red-500/30 text-xs text-red-700 flex items-center gap-2">
+          <AlertTriangle className="w-4 h-4 shrink-0" />
+          <span>No se pudo renderizar el monitor MQTT ({this.state.errorMsg}). El resto del módulo sigue operativo.</span>
+        </div>
+      );
+    }
+    return this.props.children;
+  }
+}
+
+const MqttMonitorPanelInner: React.FC<MqttMonitorPanelProps> = ({ userRole }) => {
   const canViewDetails = userRole === 'admin' || userRole === 'tecnico' || userRole === 'supervisor';
   const canInvalidate = userRole === 'admin' || userRole === 'tecnico';
 
@@ -62,8 +90,8 @@ export const MqttMonitorPanel: React.FC<MqttMonitorPanelProps> = ({ userRole }) 
           fetchMqttRouted(),
           fetchMqttRejected({ motivo: motivoFilter || undefined, limit: 50 }),
         ]);
-        setRouted(routedRes.items);
-        setRejected(rejectedRes.items);
+        setRouted(Array.isArray(routedRes?.items) ? routedRes.items : []);
+        setRejected(Array.isArray(rejectedRes?.items) ? rejectedRes.items : []);
       }
     } catch (err: any) {
       setError(err?.message || 'Error al consultar el monitor MQTT del backend.');
@@ -93,18 +121,20 @@ export const MqttMonitorPanel: React.FC<MqttMonitorPanelProps> = ({ userRole }) 
   };
 
   return (
-    <div className="bg-sheet-white rounded-[16px] p-5 border border-sage-mist/60 space-y-5">
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-sage-mist/60 pb-3">
-        <div>
-          <div className="flex items-center gap-2">
-            <Radio className="w-5 h-5 text-canopy" />
-            <h2 className="text-[17px] font-semibold text-bark">
-              Monitor MQTT y Cola de Mensajes Rechazados
-            </h2>
+    <div className="bg-white rounded-[24px] p-5 sm:p-6 border border-slate-200/85 shadow-[0_8px_28px_rgba(15,23,42,0.05)] space-y-5 font-sans">
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-slate-100 pb-4">
+        <div className="flex items-start gap-3">
+          <div className="w-10 h-10 rounded-2xl bg-emerald-50 border border-emerald-200 text-[#194c34] flex items-center justify-center shrink-0">
+            <Radio className="w-5 h-5" />
           </div>
-          <p className="text-xs text-slate mt-0.5">
-            Estado real del broker Mosquitto, mensajes enrutados a MariaDB y auditoría de tramas inválidas.
-          </p>
+          <div>
+            <h2 className="text-base sm:text-lg font-bold text-slate-900">
+              Monitor de Comunicación y Registros Rechazados
+            </h2>
+            <p className="text-xs text-slate-500 mt-0.5">
+              Estado del servicio de comunicación, lecturas válidas recibidas y registros rechazados.
+            </p>
+          </div>
         </div>
 
         <div className="flex flex-wrap items-center gap-2">
@@ -113,16 +143,16 @@ export const MqttMonitorPanel: React.FC<MqttMonitorPanelProps> = ({ userRole }) 
               type="button"
               onClick={handleInvalidateCache}
               disabled={invalidating}
-              className="px-3.5 py-1.5 rounded-full bg-cream-paper border border-sage-mist hover:border-canopy text-xs font-medium text-bark cursor-pointer disabled:opacity-50"
+              className="simoa-btn-secondary px-3.5 py-1.5 text-xs cursor-pointer disabled:opacity-50"
             >
-              {invalidating ? 'Actualizando caché...' : 'Refrescar caché MQTT'}
+              {invalidating ? 'Actualizando...' : 'Refrescar estado'}
             </button>
           )}
           <button
             type="button"
             onClick={() => void loadData()}
             disabled={loading}
-            className="px-3.5 py-1.5 rounded-full bg-cream-paper border border-sage-mist hover:border-canopy text-xs font-medium text-bark inline-flex items-center gap-1.5 cursor-pointer disabled:opacity-50"
+            className="simoa-btn-secondary px-3.5 py-1.5 text-xs cursor-pointer disabled:opacity-50"
           >
             <RefreshCw className={`w-3.5 h-3.5 ${loading ? 'animate-spin' : ''}`} />
             Actualizar
@@ -148,7 +178,7 @@ export const MqttMonitorPanel: React.FC<MqttMonitorPanelProps> = ({ userRole }) 
       {status && (
         <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-3 text-xs">
           <div className="p-3 rounded-[12px] bg-cream-paper border border-sage-mist/60">
-            <span className="text-[11px] text-slate block">Broker Mosquitto</span>
+            <span className="text-[11px] text-slate block">Servicio de comunicación</span>
             <div className="mt-1 flex items-center gap-1.5 font-semibold">
               {status.connected ? (
                 <>
@@ -171,7 +201,7 @@ export const MqttMonitorPanel: React.FC<MqttMonitorPanelProps> = ({ userRole }) 
               {status.subscribed ? 'Activa (QoS 1)' : 'Pendiente'}
             </span>
             <span className="text-[10px] font-mono text-slate block mt-0.5">
-              {status.topics.length} tópicos
+              {(status.topics ?? []).length} tópicos
             </span>
           </div>
 
@@ -190,7 +220,7 @@ export const MqttMonitorPanel: React.FC<MqttMonitorPanelProps> = ({ userRole }) 
           </div>
 
           <div className="p-3 rounded-[12px] bg-cream-paper border border-sage-mist/60">
-            <span className="text-[11px] text-slate block">Rechazados (DLQ)</span>
+            <span className="text-[11px] text-slate block">Rechazados</span>
             <span className="mt-1 text-base font-bold font-mono text-amber-700 block tabular-nums">
               {status.rejected_count}
             </span>
@@ -199,7 +229,7 @@ export const MqttMonitorPanel: React.FC<MqttMonitorPanelProps> = ({ userRole }) 
           <div className="p-3 rounded-[12px] bg-cream-paper border border-sage-mist/60">
             <span className="text-[11px] text-slate block">Latencia p95</span>
             <span className="mt-1 text-base font-bold font-mono text-bark block tabular-nums">
-              {status.latencia_p95_ms.toFixed(2)} ms
+              {Number(status.latencia_p95_ms ?? 0).toFixed(2)} ms
             </span>
           </div>
         </div>
@@ -258,7 +288,7 @@ export const MqttMonitorPanel: React.FC<MqttMonitorPanelProps> = ({ userRole }) 
             <div className="px-4 py-2.5 bg-cream-paper border-b border-sage-mist/60 flex flex-wrap items-center justify-between gap-2">
               <div className="flex items-center gap-2 text-xs font-semibold text-bark">
                 <Database className="w-4 h-4 text-amber-700" />
-                <span>Mensajes Rechazados · DLQ ({rejected.length})</span>
+                <span>Registros rechazados ({rejected.length})</span>
               </div>
               <select
                 aria-label="Filtrar rechazos MQTT por motivo"
@@ -304,3 +334,9 @@ export const MqttMonitorPanel: React.FC<MqttMonitorPanelProps> = ({ userRole }) 
     </div>
   );
 };
+
+export const MqttMonitorPanel: React.FC<MqttMonitorPanelProps> = (props) => (
+  <MqttMonitorErrorBoundary>
+    <MqttMonitorPanelInner {...props} />
+  </MqttMonitorErrorBoundary>
+);

@@ -26,6 +26,7 @@ import {
 } from '../../services/authService';
 import { SkeletonBox } from '../common/SkeletonLoader';
 import { formatToBogotaDateTime } from '../../utils/dateFormatter';
+import { ModuleHeader, StatKpiCard } from '../common/ConsolePrimitives';
 
 interface UserManagementViewProps {
   currentUserRole: UserRole;
@@ -263,39 +264,33 @@ export const UserManagementView: React.FC<UserManagementViewProps> = ({
 
   return (
     <div className="space-y-6 font-sans">
-      {/* Encabezado del módulo */}
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-        <div>
-          <span className="garden-badge inline-flex items-center gap-1.5 mb-2">
-            <ShieldCheck className="w-3.5 h-3.5" />
-            CONTROL DE ACCESO Y CUENTAS
-          </span>
-          <h1 className="apple-card-heading text-bark">Gestión de Usuarios</h1>
-          <p className="text-sm text-slate mt-1">
-            Administra las cuentas de acceso, perfiles del invernadero y estado operativo.
-          </p>
-        </div>
-
-        <div className="flex flex-wrap items-center gap-2.5">
-          <button
-            type="button"
-            onClick={() => void loadUsers()}
-            disabled={loading}
-            className="apple-white-outline-pill px-4 py-2 text-xs font-semibold inline-flex items-center gap-1.5 cursor-pointer"
-          >
-            <RefreshCw className={`w-3.5 h-3.5 ${loading ? 'animate-spin' : ''}`} />
-            <span>Actualizar</span>
-          </button>
-          <button
-            type="button"
-            onClick={openCreateModal}
-            className="apple-blue-pill px-5 py-2.5 text-xs font-semibold inline-flex items-center gap-2 cursor-pointer"
-          >
-            <UserPlus className="w-4 h-4" />
-            <span>Registrar Usuario</span>
-          </button>
-        </div>
-      </div>
+      <ModuleHeader
+        eyebrow="Control de acceso"
+        title="Gestión de Usuarios"
+        description="Administra las cuentas del invernadero, sus perfiles de acceso y su estado operativo."
+        icon={<ShieldCheck className="w-5 h-5" />}
+        actions={
+          <>
+            <button
+              type="button"
+              onClick={() => void loadUsers()}
+              disabled={loading}
+              className="simoa-btn-secondary px-4 py-2 text-xs cursor-pointer"
+            >
+              <RefreshCw className={`w-3.5 h-3.5 ${loading ? 'animate-spin' : ''}`} />
+              <span>Actualizar</span>
+            </button>
+            <button
+              type="button"
+              onClick={openCreateModal}
+              className="simoa-btn-primary px-5 py-2 text-xs cursor-pointer"
+            >
+              <UserPlus className="w-4 h-4" />
+              <span>Registrar usuario</span>
+            </button>
+          </>
+        }
+      />
 
       {/* KPIs */}
       {loading ? (
@@ -306,33 +301,28 @@ export const UserManagementView: React.FC<UserManagementViewProps> = ({
         </div>
       ) : (
         <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
-          <div className="steep-card p-5 flex items-center justify-between">
-            <div>
-              <span className="text-xs font-semibold text-slate uppercase tracking-wider">Total Usuarios</span>
-              <p className="text-2xl font-bold text-bark mt-1 tabular-nums">{stats.total}</p>
-            </div>
-            <div className="w-10 h-10 rounded-xl bg-garden-mint text-garden-deep flex items-center justify-center">
-              <Users className="w-5 h-5" />
-            </div>
-          </div>
-          <div className="steep-card p-5 flex items-center justify-between">
-            <div>
-              <span className="text-xs font-semibold text-slate uppercase tracking-wider">Cuentas Activas</span>
-              <p className="text-2xl font-bold text-emerald-700 mt-1 tabular-nums">{stats.activos}</p>
-            </div>
-            <div className="w-10 h-10 rounded-xl bg-emerald-100 text-emerald-700 flex items-center justify-center">
-              <CheckCircle2 className="w-5 h-5" />
-            </div>
-          </div>
-          <div className="steep-card p-5 flex items-center justify-between">
-            <div>
-              <span className="text-xs font-semibold text-slate uppercase tracking-wider">Cuentas Inactivas</span>
-              <p className="text-2xl font-bold text-rose-700 mt-1 tabular-nums">{stats.inactivos}</p>
-            </div>
-            <div className="w-10 h-10 rounded-xl bg-rose-100 text-rose-700 flex items-center justify-center">
-              <Power className="w-5 h-5" />
-            </div>
-          </div>
+          <StatKpiCard
+            label="Total de usuarios"
+            value={stats.total}
+            subtitle="Cuentas registradas en SIMOA"
+            icon={<Users className="w-5 h-5" />}
+            tone="forest"
+          />
+          <StatKpiCard
+            label="Cuentas activas"
+            value={stats.activos}
+            subtitle="Con acceso habilitado"
+            badgeText="Activas"
+            icon={<CheckCircle2 className="w-5 h-5" />}
+            tone="connectivity"
+          />
+          <StatKpiCard
+            label="Cuentas inactivas"
+            value={stats.inactivos}
+            subtitle="Acceso suspendido"
+            icon={<Power className="w-5 h-5" />}
+            tone={stats.inactivos > 0 ? 'danger' : 'neutral'}
+          />
         </div>
       )}
 
@@ -513,14 +503,14 @@ export const UserManagementView: React.FC<UserManagementViewProps> = ({
                         {u.fecha_actualizacion ? formatToBogotaDateTime(u.fecha_actualizacion) : '—'}
                       </td>
                       <td className="py-3.5 px-4 text-right">
-                        <div className="inline-flex items-center gap-2">
+                        <div className="inline-grid grid-cols-2 gap-2 w-[216px]">
                           <button
                             type="button"
                             onClick={() => openEditModal(u)}
                             disabled={isBusy}
-                            className="px-3 py-1.5 rounded-full border border-garden-border text-bark hover:bg-garden-mint/60 font-medium inline-flex items-center gap-1 cursor-pointer transition-colors"
+                            className="simoa-action-btn w-full border border-slate-200 bg-white text-slate-700 hover:bg-slate-50 hover:border-slate-300 cursor-pointer"
                           >
-                            <Edit3 className="w-3.5 h-3.5" />
+                            <Edit3 className="w-3.5 h-3.5 shrink-0" />
                             <span>Editar</span>
                           </button>
                           <button
@@ -532,16 +522,16 @@ export const UserManagementView: React.FC<UserManagementViewProps> = ({
                                 ? 'Protegido: no es posible desactivar al último administrador activo del sistema.'
                                 : undefined
                             }
-                            className={`px-3 py-1.5 rounded-full border font-medium inline-flex items-center gap-1 cursor-pointer transition-colors ${
+                            className={`simoa-action-btn w-full border cursor-pointer ${
                               u.estado === 'activo'
-                                ? 'border-rose-200 text-rose-700 hover:bg-rose-50'
-                                : 'border-emerald-200 text-emerald-700 hover:bg-emerald-50'
+                                ? 'border-red-200 bg-red-50/70 text-red-700 hover:bg-red-100'
+                                : 'border-emerald-200 bg-emerald-50/70 text-emerald-700 hover:bg-emerald-100'
                             }`}
                           >
                             {isBusy ? (
-                              <Loader2 className="w-3.5 h-3.5 animate-spin" />
+                              <Loader2 className="w-3.5 h-3.5 animate-spin shrink-0" />
                             ) : (
-                              <Power className="w-3.5 h-3.5" />
+                              <Power className="w-3.5 h-3.5 shrink-0" />
                             )}
                             <span>{u.estado === 'activo' ? 'Desactivar' : 'Activar'}</span>
                           </button>

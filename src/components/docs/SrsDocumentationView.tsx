@@ -47,7 +47,7 @@ export const SrsDocumentationView: React.FC<SrsDocumentationViewProps> = React.m
     num: string;
     title: string;
     desc: string;
-    image: 'module-esp32-node' | 'module-sensors-dht22' | 'module-mqtt-broker' | 'module-lab-bioterium' | 'module-climate-chamber' | 'module-ai-anomaly' | 'hero-iot-stage';
+    image: 'module-esp32-node' | 'module-sensors-dht22' | 'module-mqtt-broker' | 'module-greenhouse-zones' | 'module-greenhouse-climate' | 'module-ai-anomaly' | 'hero-iot-stage';
     tab: string;
   }> = [
     {
@@ -68,7 +68,7 @@ export const SrsDocumentationView: React.FC<SrsDocumentationViewProps> = React.m
       num: '03',
       title: 'Registro de mediciones',
       desc: 'Captura automática y continua de temperatura (°C) y humedad relativa (%RH) mediante sensores.',
-      image: 'module-lab-bioterium',
+      image: 'module-greenhouse-zones',
       tab: 'dashboard',
     },
     {
@@ -89,7 +89,7 @@ export const SrsDocumentationView: React.FC<SrsDocumentationViewProps> = React.m
       num: '06',
       title: 'Sistema de alertas',
       desc: 'Identificación inmediata de condiciones ambientales fuera de los rangos configurados con registro de resolución.',
-      image: 'module-climate-chamber',
+      image: 'module-greenhouse-climate',
       tab: 'alerts',
     },
     {

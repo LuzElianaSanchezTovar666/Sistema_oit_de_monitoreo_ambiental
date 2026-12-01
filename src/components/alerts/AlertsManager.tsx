@@ -17,6 +17,7 @@ import {
   X,
   ShieldAlert,
 } from 'lucide-react';
+import { ModuleHeader, StatKpiCard, EmptyStateCard } from '../common/ConsolePrimitives';
 import { Alerta, AlertState, Ubicacion, Dispositivo, Usuario } from '../../types/iot';
 import { useDebounce } from '../../hooks/useDebounce';
 import {
@@ -232,87 +233,83 @@ export const AlertsManager: React.FC<AlertsManagerProps> = React.memo(
     const orNotRegistered = (val?: string | null) => (val && val.trim() ? val : 'No registrado');
 
     return (
-      <div className="space-y-[24px]">
-        {/* Encabezado RF-14 */}
-        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-          <div>
-            <h2 className="apple-card-heading text-bark flex items-center gap-2.5">
-              <AlertTriangle className="w-6 h-6 text-[#15803d]" />
-              <span>Gestor de Alertas</span>
-            </h2>
-            <p className="text-[14px] text-slate mt-1">
-              Consulta, seguimiento y gestión de las incidencias ambientales registradas en el sistema
-            </p>
-          </div>
-
-          <button
-            type="button"
-            onClick={() => void loadAlertsFromBackend()}
-            className="apple-white-outline-pill px-4 py-2 text-xs font-medium inline-flex items-center gap-2 cursor-pointer self-start sm:self-auto"
-          >
-            <RefreshCw className={`w-3.5 h-3.5 ${loading ? 'animate-spin' : ''}`} />
-            <span>Actualizar bitácora</span>
-          </button>
-        </div>
+      <div className="space-y-6">
+        <ModuleHeader
+          eyebrow="Seguimiento de incidencias"
+          title="Alertas e Incidencias"
+          description="Consulta, prioriza y atiende los avisos ambientales registrados en los invernaderos."
+          icon={<AlertTriangle className="w-5 h-5" />}
+          actions={
+            <button
+              type="button"
+              onClick={() => void loadAlertsFromBackend()}
+              className="simoa-btn-secondary px-4 py-2 text-xs cursor-pointer"
+            >
+              <RefreshCw className={`w-3.5 h-3.5 ${loading ? 'animate-spin' : ''}`} />
+              <span>Actualizar historial</span>
+            </button>
+          }
+          subTabs={[
+            { id: '', label: 'Todas', badge: resumen.total },
+            { id: 'PENDIENTE', label: 'Pendientes', badge: resumen.pendientes },
+            { id: 'ATENDIDA', label: 'En atención', badge: resumen.atendidas },
+            { id: 'RESUELTA', label: 'Resueltas', badge: resumen.resueltas },
+          ]}
+          activeSubTab={filterStatus}
+          onSelectSubTab={(id) => {
+            setFilterStatus(id as AlertState | '');
+            setPage(1);
+          }}
+        />
 
         {/* Resumen KPI RF-14 */}
-        <div className="grid grid-cols-2 sm:grid-cols-5 gap-3">
-          <div className="bg-sheet-white rounded-[16px] p-4">
-            <span className="text-[11px] font-semibold text-slate uppercase tracking-wider">Pendientes</span>
-            <div className="apple-metric-display text-[#15803d] mt-1 tabular-nums">{resumen.pendientes}</div>
-          </div>
-          <div className="bg-sheet-white rounded-[16px] p-4">
-            <span className="text-[11px] font-semibold text-slate uppercase tracking-wider">Atendidas</span>
-            <div className="apple-metric-display text-console-warning mt-1 tabular-nums">{resumen.atendidas}</div>
-          </div>
-          <div className="bg-sheet-white rounded-[16px] p-4">
-            <span className="text-[11px] font-semibold text-slate uppercase tracking-wider">Resueltas</span>
-            <div className="apple-metric-display text-canopy mt-1 tabular-nums">{resumen.resueltas}</div>
-          </div>
-          <div className="bg-sheet-white rounded-[16px] p-4">
-            <span className="text-[11px] font-semibold text-slate uppercase tracking-wider">Críticas</span>
-            <div className="apple-metric-display text-[#15803d] mt-1 tabular-nums">{resumen.criticas}</div>
-          </div>
-          <div className="bg-sheet-white rounded-[16px] p-4 col-span-2 sm:col-span-1">
-            <span className="text-[11px] font-semibold text-slate uppercase tracking-wider">Activas</span>
-            <div className="apple-metric-display text-bark mt-1 tabular-nums">{resumen.activas}</div>
-          </div>
+        <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-3.5">
+          <StatKpiCard
+            label="Pendientes"
+            value={resumen.pendientes}
+            subtitle="Por revisar"
+            icon={<Clock className="w-4 h-4" />}
+            tone={resumen.pendientes > 0 ? 'warning' : 'neutral'}
+          />
+          <StatKpiCard
+            label="En atención"
+            value={resumen.atendidas}
+            subtitle="En seguimiento"
+            icon={<Eye className="w-4 h-4" />}
+            tone="humidity"
+          />
+          <StatKpiCard
+            label="Resueltas"
+            value={resumen.resueltas}
+            subtitle="Cerradas correctamente"
+            icon={<CheckCircle2 className="w-4 h-4" />}
+            tone="connectivity"
+          />
+          <StatKpiCard
+            label="Críticas"
+            value={resumen.criticas}
+            subtitle="Prioridad alta"
+            icon={<AlertOctagon className="w-4 h-4" />}
+            tone={resumen.criticas > 0 ? 'danger' : 'neutral'}
+          />
+          <StatKpiCard
+            label="Activas totales"
+            value={resumen.activas}
+            subtitle="Pendientes y en atención"
+            icon={<AlertTriangle className="w-4 h-4" />}
+            tone="forest"
+          />
         </div>
 
         {/* Filtros combinados en backend */}
-        <div className="bg-sheet-white p-4 rounded-[16px] space-y-3">
-          <div className="flex flex-wrap items-center gap-1.5 text-[12px]">
-            {([
-              { id: '', label: `Todas (${resumen.total})` },
-              { id: 'PENDIENTE', label: `Pendientes (${resumen.pendientes})` },
-              { id: 'ATENDIDA', label: `Atendidas (${resumen.atendidas})` },
-              { id: 'RESUELTA', label: `Resueltas (${resumen.resueltas})` },
-            ] as const).map((tab) => (
-              <button
-                key={tab.id || 'all'}
-                type="button"
-                onClick={() => {
-                  setFilterStatus(tab.id);
-                  setPage(1);
-                }}
-                className={`px-3.5 py-1.5 rounded-[8px] transition-colors cursor-pointer ${
-                  filterStatus === tab.id
-                    ? 'bg-bark text-console-on-solid font-semibold'
-                    : 'bg-cream-paper text-slate hover:text-bark'
-                }`}
-              >
-                {tab.label}
-              </button>
-            ))}
-          </div>
-
+        <div className="bg-white border border-slate-200/85 rounded-[22px] shadow-[0_8px_28px_rgba(15,23,42,0.05)] p-4 sm:p-5">
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-6 gap-2.5 text-xs">
             <div className="relative">
-              <Search className="w-3.5 h-3.5 absolute left-3 top-1/2 -translate-y-1/2 text-slate pointer-events-none" />
+              <Search className="w-3.5 h-3.5 absolute left-3 top-1/2 -translate-y-1/2 text-slate-400 pointer-events-none" />
               <input
                 type="text"
                 aria-label="Buscar alertas"
-                placeholder="Buscar ID, mensaje..."
+                placeholder="Buscar ID o mensaje..."
                 value={searchQuery}
                 onChange={(e) => {
                   setSearchQuery(e.target.value);
@@ -399,7 +396,7 @@ export const AlertsManager: React.FC<AlertsManagerProps> = React.memo(
         </div>
 
         {loadError && (
-          <div className="p-4 rounded-[14px] bg-[#15803d]/10 border border-[#15803d]/40 text-xs text-[#15803d] flex items-center gap-2">
+          <div className="p-4 rounded-[18px] bg-[#fdecec] border border-[#e2a6ac] text-xs text-[#7f1621] flex items-center gap-2">
             <ShieldAlert className="w-4 h-4 shrink-0" />
             <span>{loadError}</span>
           </div>
@@ -408,41 +405,48 @@ export const AlertsManager: React.FC<AlertsManagerProps> = React.memo(
         {/* Listado Paginado */}
         <div className="space-y-3">
           {loading ? (
-            <div className="bg-sheet-white rounded-[16px] p-10 flex items-center justify-center gap-2 text-xs text-slate">
-              <Loader2 className="w-5 h-5 animate-spin text-canopy" />
-              <span>Consultando bitácora de alertas en MySQL...</span>
+            <div className="bg-white border border-slate-200/85 rounded-[22px] p-10 flex items-center justify-center gap-2 text-xs text-slate-500 shadow-[0_6px_22px_rgba(15,23,42,0.04)]">
+              <Loader2 className="w-5 h-5 animate-spin text-[#194c34]" />
+              <span>Consultando historial de alertas...</span>
             </div>
           ) : items.length === 0 ? (
-            <div className="bg-sheet-white rounded-[16px] p-12 text-center space-y-2">
-              <CheckCircle2 className="w-10 h-10 text-canopy mx-auto" />
-              <h4 className="text-[17px] font-semibold text-bark">
-                No existen alertas registradas con los filtros seleccionados
-              </h4>
-              <p className="text-[14px] text-slate max-w-sm mx-auto">
-                Ajusta los criterios de búsqueda o verifica los rangos de fechas.
-              </p>
-            </div>
+            <EmptyStateCard
+              icon={<CheckCircle2 className="w-6 h-6" />}
+              title="No hay alertas registradas con estos filtros"
+              description="Todo se encuentra en orden. Puedes ajustar los criterios de búsqueda o el rango de fechas para revisar otros registros."
+            />
           ) : (
             items.map((alt) => {
               const estadoNorm = ESTADO_LABEL[alt.estado] || alt.estado;
               return (
                 <div
                   key={alt.id_alerta}
-                  className={`bg-sheet-white rounded-[16px] p-5 transition-all border ${
-                    estadoNorm === 'PENDIENTE'
-                      ? 'border-[#15803d]/40'
+                  className={`relative overflow-hidden bg-white rounded-[22px] p-5 shadow-[0_6px_22px_rgba(15,23,42,0.05)] transition-all border ${
+                    alt.nivel === 'CRITICA' && estadoNorm !== 'RESUELTA'
+                      ? 'border-red-200'
+                      : estadoNorm === 'PENDIENTE'
+                      ? 'border-amber-200'
                       : estadoNorm === 'ATENDIDA'
-                      ? 'border-[#D97706]/40'
-                      : 'border-sage-mist/60 opacity-90'
+                      ? 'border-sky-200'
+                      : 'border-slate-200/85 opacity-95'
                   }`}
                 >
-                  <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+                  <div
+                    className={`absolute top-0 bottom-0 left-0 w-1.5 ${
+                      estadoNorm === 'RESUELTA'
+                        ? 'bg-emerald-600'
+                        : alt.nivel === 'CRITICA'
+                        ? 'bg-red-600'
+                        : 'bg-amber-500'
+                    }`}
+                  />
+                  <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pl-2">
                     <div className="flex items-start gap-3.5">
                       <div
-                        className={`w-10 h-10 rounded-full flex items-center justify-center shrink-0 mt-0.5 ${
+                        className={`w-10 h-10 rounded-2xl flex items-center justify-center shrink-0 mt-0.5 ${
                           alt.nivel === 'CRITICA'
-                            ? 'bg-[#15803d]/15 text-[#15803d]'
-                            : 'bg-cream-paper text-[#D97706]'
+                            ? 'bg-red-50 text-red-600 border border-red-200'
+                            : 'bg-amber-50 text-amber-600 border border-amber-200'
                         }`}
                       >
                         {alt.nivel === 'CRITICA' ? (
@@ -504,9 +508,9 @@ export const AlertsManager: React.FC<AlertsManagerProps> = React.memo(
                       <button
                         type="button"
                         onClick={() => onOpenModal(alt)}
-                        className="apple-blue-pill px-4 py-2 text-xs font-semibold inline-flex items-center gap-1.5 cursor-pointer"
+                        className="simoa-btn-primary h-9 min-w-[128px] px-4 text-xs cursor-pointer"
                       >
-                        <Eye className="w-3.5 h-3.5" />
+                        <Eye className="w-3.5 h-3.5 shrink-0" />
                         <span>{estadoNorm === 'RESUELTA' ? 'Ver detalle' : 'Gestionar'}</span>
                       </button>
                     </div>

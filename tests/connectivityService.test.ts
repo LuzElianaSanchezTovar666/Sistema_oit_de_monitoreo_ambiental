@@ -33,5 +33,5 @@ test('RF-15 muestra estados, identificador y último contacto sin depender del c
 test('RF-08 y RF-09 muestran el marcador de dato ausente durante una desconexión', () => {
   const props = { snapshot: null, locationName: 'Invernadero Norte', streamConnected: true, isStale: true };
   assert.match(renderToStaticMarkup(React.createElement(TemperatureKpiCard, props)), />--<span[^>]*>°C<\/span>/);
-  assert.match(renderToStaticMarkup(React.createElement(HumidityKpiCard, props)), />--<span[^>]*>%RH<\/span>/);
+  assert.match(renderToStaticMarkup(React.createElement(HumidityKpiCard, props)), />--<span[^>]*>%<\/span>/);
 });

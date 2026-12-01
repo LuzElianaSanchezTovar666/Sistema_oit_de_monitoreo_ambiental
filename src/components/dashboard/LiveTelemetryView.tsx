@@ -6,14 +6,26 @@ import {
   CheckCircle2,
   AlertTriangle,
   Database,
+  Sprout,
+  Activity,
+  Gauge,
+  Sun,
+  Leaf,
+  MapPin,
+  Cpu,
+  LineChart,
+  Sparkles,
+  ArrowUpRight,
+  Clock,
 } from 'lucide-react';
-import { Ubicacion, Alerta } from '../../types/iot';
+import { Ubicacion, Alerta, UserRole } from '../../types/iot';
 import { DeviceConnectivity } from '../../services/deviceService';
 import { DeviceConnectivityPanel } from '../devices/DeviceConnectivity';
 import { TelemetryChart } from './TelemetryChart';
 import { TemperatureKpiCard } from './TemperatureKpiCard';
 import { HumidityKpiCard } from './HumidityKpiCard';
 import { VirtualList } from '../common/VirtualList';
+import { canAccessTab } from '../../services/authService';
 import {
   DashboardMedicionDTO,
   DashboardUbicacionResumenDTO,
@@ -36,7 +48,11 @@ interface LiveTelemetryViewProps {
   connectivity: DeviceConnectivity[] | null;
   activeAlerts: Alerta[];
   onOpenAlertModal: (alert: Alerta) => void;
+  userRole?: UserRole;
+  onNavigateTab?: (tab: string) => void;
 }
+
+const ZONE_ICONS = [Sprout, Sun, Leaf, MapPin];
 
 export const LiveTelemetryView: React.FC<LiveTelemetryViewProps> = React.memo(({
   locations,
@@ -45,6 +61,8 @@ export const LiveTelemetryView: React.FC<LiveTelemetryViewProps> = React.memo(({
   connectivity,
   activeAlerts,
   onOpenAlertModal,
+  userRole = 'cliente',
+  onNavigateTab,
 }) => {
   const currentLocation = locations.find((location) => location.id_ubicacion === selectedLocationId) || locations[0];
   const mysqlDevicesInLoc = connectivity?.filter((device) => device.ubicacion_id === currentLocation?.id_ubicacion);
@@ -56,6 +74,11 @@ export const LiveTelemetryView: React.FC<LiveTelemetryViewProps> = React.memo(({
         (a) => a.ubicacion_id === currentLocation?.id_ubicacion && a.estado !== 'RESUELTA'
       ),
     [activeAlerts, currentLocation]
+  );
+
+  const openAlertsCount = useMemo(
+    () => activeAlerts.filter((a) => a.estado !== 'RESUELTA').length,
+    [activeAlerts]
   );
 
   const globalConnectivityStats = useMemo(() => {
@@ -89,7 +112,6 @@ export const LiveTelemetryView: React.FC<LiveTelemetryViewProps> = React.memo(({
 
   useEffect(() => {
     const locId = currentLocation?.id_ubicacion;
-    // Limpiar inmediatamente lecturas de la ubicación anterior al cambiar de recinto
     setRf08Snapshot(null);
     setRf09Snapshot(null);
     setRf08StreamConnected(false);
@@ -119,80 +141,54 @@ export const LiveTelemetryView: React.FC<LiveTelemetryViewProps> = React.memo(({
       const handleTempOrSnapshot = (ev: MessageEvent) => {
         if (!active) return;
         try {
-          const data = JSON.parse(ev.data) as LocationTemperatureSnapshotDTO & {
-            humedad_snapshot?: LocationHumiditySnapshotDTO | null;
-          };
-          if (data.ubicacion_id !== locId) return;
-          setRf08Snapshot(data);
-          setRf08StreamConnected(true);
-          setRf08Stale(!data.datos_recientes);
-          if (data.humedad_snapshot && data.humedad_snapshot.ubicacion_id === locId) {
-            setRf09Snapshot(data.humedad_snapshot);
-            setRf09Stale(!data.humedad_snapshot.datos_recientes);
+          const parsed = JSON.parse(ev.data);
+          const nextTemp: LocationTemperatureSnapshotDTO | null = parsed?.temperatura ?? parsed ?? null;
+          const nextHum: LocationHumiditySnapshotDTO | null = parsed?.humedad ?? null;
+          if (nextTemp && nextTemp.ubicacion_id === locId) {
+            setRf08Snapshot(nextTemp);
+            setRf08Stale(!nextTemp.datos_recientes);
+          }
+          if (nextHum && nextHum.ubicacion_id === locId) {
+            setRf09Snapshot(nextHum);
+            setRf09Stale(!nextHum.datos_recientes);
           }
         } catch {
-          // Ignorar payload corrupto sin romper UI
+          // Ignorar eventos malformados
         }
       };
-      const handleHumidity = (ev: MessageEvent) => {
-        if (!active) return;
-        try {
-          const hData = JSON.parse(ev.data) as LocationHumiditySnapshotDTO;
-          if (hData.ubicacion_id !== locId) return;
-          setRf09Snapshot(hData);
-          setRf08StreamConnected(true);
-          setRf09Stale(!hData.datos_recientes);
-        } catch {
-          // Ignorar payload corrupto sin romper UI
-        }
-      };
-      es.addEventListener('snapshot', handleTempOrSnapshot as EventListener);
-      es.addEventListener('temperatura', handleTempOrSnapshot as EventListener);
-      es.addEventListener('humedad', handleHumidity as EventListener);
       es.onopen = () => {
         if (active) setRf08StreamConnected(true);
       };
+      es.addEventListener('snapshot', handleTempOrSnapshot);
+      es.addEventListener('temperatura', handleTempOrSnapshot);
       es.onerror = () => {
         if (active) setRf08StreamConnected(false);
       };
     }
 
     void refreshSnapshots();
-    const snapshotTimer = window.setInterval(refreshSnapshots, 5000);
-    const freshnessTimer = window.setInterval(() => {
-      setRf08Snapshot((prev) => {
-        if (!prev || !prev.fecha_hora_utc) {
-          setRf08Stale(true);
-          return prev;
-        }
-        const ageMs = Date.now() - new Date(prev.fecha_hora_utc).getTime();
-        const maxMs = (prev.antiguedad_max_segundos || 30) * 1000;
-        setRf08Stale(ageMs > maxMs);
-        return prev;
-      });
-      setRf09Snapshot((prev) => {
-        if (!prev || !prev.fecha_hora_utc) {
-          setRf09Stale(true);
-          return prev;
-        }
-        const ageMs = Date.now() - new Date(prev.fecha_hora_utc).getTime();
-        const maxMs = (prev.antiguedad_max_segundos || 30) * 1000;
-        setRf09Stale(ageMs > maxMs);
-        return prev;
-      });
-    }, 5000);
-
+    const timer = window.setInterval(refreshSnapshots, 5_000);
     return () => {
       active = false;
-      window.clearInterval(freshnessTimer);
-      window.clearInterval(snapshotTimer);
+      window.clearInterval(timer);
       if (es) es.close();
     };
   }, [currentLocation?.id_ubicacion, catalogRevision]);
 
   useEffect(() => {
-    setSelectedMysqlDeviceId('ALL');
-  }, [currentLocation?.id_ubicacion]);
+    const checkStaleness = () => {
+      if (rf08Snapshot?.fecha_hora_utc) {
+        const ageMs = Date.now() - Date.parse(rf08Snapshot.fecha_hora_utc);
+        if (ageMs > 30_000) setRf08Stale(true);
+      }
+      if (rf09Snapshot?.fecha_hora_utc) {
+        const ageMs = Date.now() - Date.parse(rf09Snapshot.fecha_hora_utc);
+        if (ageMs > 30_000) setRf09Stale(true);
+      }
+    };
+    const timer = window.setInterval(checkStaleness, 2_000);
+    return () => window.clearInterval(timer);
+  }, [rf08Snapshot?.fecha_hora_utc, rf09Snapshot?.fecha_hora_utc]);
 
   useEffect(() => {
     let active = true;
@@ -255,6 +251,7 @@ export const LiveTelemetryView: React.FC<LiveTelemetryViewProps> = React.memo(({
       timestamp,
     };
   }), [mysqlTelemetry]);
+
   const recentRows = useMemo(() => chartReadings.slice().reverse(), [chartReadings]);
   const isDeviceUnavailable = (deviceId?: string | null) => !connectivity || (
     !!deviceId && !connectivity.some((device) =>
@@ -267,364 +264,584 @@ export const LiveTelemetryView: React.FC<LiveTelemetryViewProps> = React.memo(({
   const displayPres = latestMysqlReading && pressureAge >= 0 && pressureAge <= 30_000 &&
     !isDeviceUnavailable(latestMysqlReading.dispositivo_id) ? latestMysqlReading.presion : null;
 
+  const hasAiDiagnosis = Boolean(
+    rf08Snapshot?.z_score_disponible &&
+    rf08Snapshot.z_score !== null &&
+    !rf08Stale &&
+    !isDeviceUnavailable(rf08Snapshot.dispositivo_id)
+  );
+  const isUnusualBehavior = hasAiDiagnosis && Math.abs(rf08Snapshot!.z_score!) >= 2;
+
+  const quickLinks = [
+    { id: 'alerts', label: 'Alertas', icon: AlertTriangle, badge: openAlertsCount > 0 ? openAlertsCount : null },
+    { id: 'devices', label: 'Dispositivos', icon: Cpu, badge: null },
+    { id: 'analytics', label: 'Historial', icon: LineChart, badge: null },
+    { id: 'ai', label: 'Análisis IA', icon: Sparkles, badge: null },
+  ].filter((link) => canAccessTab(userRole, link.id));
+
   if (!currentLocation) {
-    return <p role="status" className="rounded-[16px] bg-sheet-white p-5">No hay ubicaciones activas para monitorear.</p>;
+    return (
+      <div className="bg-white rounded-[24px] border border-slate-200/85 shadow-[0_8px_28px_rgba(15,23,42,0.05)] p-10 text-center space-y-3">
+        <div className="w-12 h-12 rounded-2xl bg-emerald-50 border border-emerald-200 text-[#194c34] flex items-center justify-center mx-auto">
+          <Sprout className="w-6 h-6" />
+        </div>
+        <h3 className="text-base font-bold text-slate-900">No hay zonas activas para monitorear</h3>
+        <p className="text-sm text-slate-500 max-w-md mx-auto">
+          Registra o activa una zona de invernadero para comenzar a visualizar las lecturas en vivo.
+        </p>
+      </div>
+    );
   }
 
   return (
-    <div className="space-y-[24px]">
-      {/* Selector de Recintos / Ubicaciones — Charcoal Stage (#FFFFFF, 28px radius) */}
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 bg-sheet-white p-5 rounded-[16px]">
-        <div>
-          <div className="flex items-center gap-2.5">
-            <h2 className="apple-card-heading text-bark">
-              {currentLocation?.nombre}
-            </h2>
-            <span className="garden-badge font-mono">
-              {currentLocation?.codigo_area}
-            </span>
-            {globalConnectivityStats && (
+    <div className="space-y-5 font-sans">
+      {/* Top Hero & Zone Selector Card */}
+      <section className="bg-white rounded-[24px] border border-slate-200/85 shadow-[0_8px_28px_rgba(15,23,42,0.05)] p-5 sm:p-6 space-y-5">
+        <div className="flex flex-col xl:flex-row xl:items-center justify-between gap-4">
+          <div className="space-y-1.5 min-w-0">
+            <div className="flex flex-wrap items-center gap-2">
+              <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-[#123729] text-white text-[11px] font-bold tracking-wide">
+                <Sprout className="w-3.5 h-3.5 text-emerald-300" />
+                {currentLocation.codigo_area}
+              </span>
+
               <span
                 role="status"
-                aria-label={`Red IoT: ${globalConnectivityStats.online} de ${globalConnectivityStats.totalActivos} dispositivos conectados`}
-                title="Contador global de dispositivos conectados al sistema"
-                className="hidden md:inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-cream-paper border border-sage-mist text-xs font-medium text-bark"
+                className={`inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-semibold border ${
+                  rf08StreamConnected && !rf08Stale && recentRows.length > 0 && pressureAge <= 30_000
+                    ? 'bg-emerald-50 border-emerald-200 text-emerald-700'
+                    : rf08StreamConnected
+                    ? 'bg-amber-50 border-amber-200 text-amber-700'
+                    : 'bg-slate-100 border-slate-200 text-slate-600'
+                }`}
               >
-                <span className="w-2 h-2 rounded-full bg-emerald-500 animate-pulse" />
-                <span className="font-semibold text-canopy">{globalConnectivityStats.online}</span>
-                <span className="text-slate font-normal">de</span>
-                <span className="font-semibold">{globalConnectivityStats.totalActivos}</span>
-                <span className="text-slate">conectados</span>
+                <span
+                  className={`w-2 h-2 rounded-full ${
+                    rf08StreamConnected && !rf08Stale && recentRows.length > 0 && pressureAge <= 30_000
+                      ? 'bg-emerald-500 animate-pulse'
+                      : rf08StreamConnected
+                      ? 'bg-amber-500'
+                      : 'bg-slate-400'
+                  }`}
+                />
+                {rf08StreamConnected && !rf08Stale && recentRows.length > 0 && pressureAge <= 30_000
+                  ? 'Recibiendo lecturas en vivo'
+                  : rf08StreamConnected
+                  ? 'Conexión lista · En espera de datos'
+                  : 'Sin conexión en vivo'}
               </span>
-            )}
-            <span
-              role="status"
-              className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-cream-paper border border-sage-mist text-xs font-medium text-bark"
-            >
-              {rf08StreamConnected && !rf08Stale && recentRows.length > 0 && pressureAge <= 30_000 ? (
-                <>
-                  <span className="w-2 h-2 rounded-full bg-emerald-500 animate-pulse" />
-                  <span className="text-canopy font-semibold">Recibiendo telemetría</span>
-                </>
-              ) : rf08StreamConnected ? (
-                <>
-                  <span className="w-2 h-2 rounded-full bg-amber-500" />
-                  <span className="text-bark">Conexión activa · En espera de mediciones</span>
-                </>
-              ) : (
-                <>
-                  <span className="w-2 h-2 rounded-full bg-slate-400" />
-                  <span className="text-slate">Sin conexión en vivo</span>
-                </>
-              )}
-            </span>
-          </div>
-          <p className="text-[14px] text-slate mt-1">
-            {currentLocation?.descripcion}
-          </p>
-        </div>
 
-        {/* Selector de zonas sin recorte ni scroll horizontal */}
-        {locations.length > 6 ? (
-          <div className="min-w-[240px]">
-            <label htmlFor="live-zone-select" className="sr-only">
-              Seleccionar zona de invernadero
-            </label>
-            <select
-              id="live-zone-select"
-              value={currentLocation?.id_ubicacion || ''}
-              onChange={(e) => onSelectLocation(e.target.value)}
-              className="w-full px-3.5 py-2 rounded-[10px] bg-cream-paper border border-sage-mist text-xs font-medium text-bark"
-            >
-              {locations.map((loc) => {
-                const hasAlert = activeAlerts.some((a) => a.ubicacion_id === loc.id_ubicacion && a.estado !== 'RESUELTA');
+              {globalConnectivityStats && (
+                <span
+                  role="status"
+                  aria-label={`Red IoT: ${globalConnectivityStats.online} de ${globalConnectivityStats.totalActivos} dispositivos conectados`}
+                  className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-slate-50 border border-slate-200 text-xs font-medium text-slate-700"
+                >
+                  <Cpu className="w-3.5 h-3.5 text-[#194c34]" />
+                  <strong className="text-slate-900">{globalConnectivityStats.online}</strong>
+                  <span>de {globalConnectivityStats.totalActivos} equipos en línea</span>
+                </span>
+              )}
+            </div>
+
+            <h1 className="text-2xl sm:text-[28px] font-bold text-slate-900 tracking-tight leading-tight">
+              {currentLocation.nombre}
+            </h1>
+            {currentLocation.descripcion && (
+              <p className="text-sm text-slate-500 max-w-3xl">
+                {currentLocation.descripcion}
+              </p>
+            )}
+          </div>
+
+          {/* Quick Actions (RBAC-filtered) */}
+          {onNavigateTab && quickLinks.length > 0 && (
+            <div className="flex flex-wrap items-center gap-2 shrink-0">
+              {quickLinks.map((link) => {
+                const Icon = link.icon;
                 return (
-                  <option key={loc.id_ubicacion} value={loc.id_ubicacion}>
-                    {loc.nombre} ({loc.codigo_area}){hasAlert ? ' · Alerta activa' : ''}
-                  </option>
+                  <button
+                    key={link.id}
+                    type="button"
+                    onClick={() => onNavigateTab(link.id)}
+                    className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-slate-50 hover:bg-[#194c34] text-slate-700 hover:text-white border border-slate-200 hover:border-[#194c34] text-xs font-semibold transition-all cursor-pointer group"
+                  >
+                    <Icon className="w-3.5 h-3.5 text-[#194c34] group-hover:text-emerald-200" />
+                    <span>{link.label}</span>
+                    {link.badge !== null && (
+                      <span className="px-1.5 py-0.5 rounded-full text-[10px] font-bold bg-red-600 text-white">
+                        {link.badge}
+                      </span>
+                    )}
+                    <ArrowUpRight className="w-3 h-3 opacity-60 group-hover:opacity-100" />
+                  </button>
                 );
               })}
-            </select>
-          </div>
-        ) : (
-          <div className="flex flex-wrap items-center gap-1.5 p-1.5 rounded-[12px] bg-cream-paper">
-            {locations.map((loc) => {
-              const isSelected = loc.id_ubicacion === currentLocation?.id_ubicacion;
-              const hasAlert = activeAlerts.some((a) => a.ubicacion_id === loc.id_ubicacion && a.estado !== 'RESUELTA');
-              return (
-                <button
-                  key={loc.id_ubicacion}
-                  onClick={() => onSelectLocation(loc.id_ubicacion)}
-                  className={`flex items-center gap-2 px-3.5 py-1.5 text-[13px] rounded-full transition-colors cursor-pointer ${
-                    isSelected
-                      ? 'bg-brand-forest text-white font-medium'
-                      : 'text-[#777b86] hover:text-[#17191c]'
-                  }`}
-                >
-                  <span className="text-left" title={loc.nombre}>
-                    {loc.nombre}
-                  </span>
-                  {hasAlert && (
-                    <span className="w-2 h-2 rounded-full bg-[#15803d] animate-ping shrink-0" />
-                  )}
-                </button>
-              );
-            })}
-          </div>
-        )}
-      </div>
+            </div>
+          )}
+        </div>
 
-      {/* Banner de Alerta Crítica Activa si existe */}
+        {/* Zone Selector Bar with representative icons */}
+        <div className="pt-4 border-t border-slate-100 flex flex-col lg:flex-row lg:items-center justify-between gap-3">
+          {locations.length > 6 ? (
+            <div className="flex items-center gap-3 w-full lg:w-auto">
+              <label htmlFor="live-zone-select" className="text-xs font-semibold text-slate-600 shrink-0">
+                Zona del invernadero:
+              </label>
+              <select
+                id="live-zone-select"
+                value={currentLocation.id_ubicacion}
+                onChange={(e) => onSelectLocation(e.target.value)}
+                className="w-full sm:min-w-[280px] px-3.5 py-2 rounded-xl bg-slate-50 border border-slate-200 text-xs font-semibold text-slate-800"
+              >
+                {locations.map((loc) => {
+                  const hasAlert = activeAlerts.some((a) => a.ubicacion_id === loc.id_ubicacion && a.estado !== 'RESUELTA');
+                  return (
+                    <option key={loc.id_ubicacion} value={loc.id_ubicacion}>
+                      {loc.nombre} ({loc.codigo_area}){hasAlert ? ' · Alerta activa' : ''}
+                    </option>
+                  );
+                })}
+              </select>
+            </div>
+          ) : (
+            <div className="flex flex-wrap items-center gap-2">
+              {locations.map((loc, idx) => {
+                const isSelected = loc.id_ubicacion === currentLocation.id_ubicacion;
+                const hasAlert = activeAlerts.some((a) => a.ubicacion_id === loc.id_ubicacion && a.estado !== 'RESUELTA');
+                const ZoneIcon = ZONE_ICONS[idx % ZONE_ICONS.length];
+                return (
+                  <button
+                    key={loc.id_ubicacion}
+                    type="button"
+                    onClick={() => onSelectLocation(loc.id_ubicacion)}
+                    className={`inline-flex items-center gap-2 px-3.5 py-2 rounded-xl text-xs font-semibold transition-all cursor-pointer ${
+                      isSelected
+                        ? 'bg-[#194c34] text-white shadow-[0_4px_14px_rgba(25,76,52,0.22)]'
+                        : 'bg-slate-50 text-slate-600 border border-slate-200 hover:bg-slate-100 hover:text-slate-900'
+                    }`}
+                  >
+                    <ZoneIcon className={`w-3.5 h-3.5 ${isSelected ? 'text-emerald-300' : 'text-[#194c34]'}`} />
+                    <span>{loc.nombre}</span>
+                    {hasAlert && (
+                      <span
+                        className={`w-2 h-2 rounded-full shrink-0 ${
+                          isSelected ? 'bg-red-400 animate-ping' : 'bg-red-500'
+                        }`}
+                        title="Alerta activa en esta zona"
+                      />
+                    )}
+                  </button>
+                );
+              })}
+            </div>
+          )}
+
+          {mysqlDevicesInLoc && mysqlDevicesInLoc.length > 0 && (
+            <div className="flex items-center gap-2 shrink-0">
+              <label htmlFor="live-device-filter" className="text-xs font-medium text-slate-500">
+                Equipo:
+              </label>
+              <select
+                id="live-device-filter"
+                value={effectiveDeviceId}
+                onChange={(e) => setSelectedMysqlDeviceId(e.target.value)}
+                className="px-3 py-1.5 rounded-xl bg-slate-50 border border-slate-200 text-xs font-semibold text-slate-800"
+              >
+                <option value="ALL">Todos ({mysqlDevicesInLoc.length})</option>
+                {mysqlDevicesInLoc.map((d) => (
+                  <option key={d.id_dispositivo} value={d.id_dispositivo}>
+                    {d.nombre} ({d.codigo})
+                  </option>
+                ))}
+              </select>
+            </div>
+          )}
+        </div>
+      </section>
+
+      {/* Banner de Alerta Activa */}
       {locationAlert && (
-        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 p-5 rounded-[16px] border border-[#15803d]/50 bg-sheet-white text-bark animate-fadeIn">
+        <div
+          role="alert"
+          className={`rounded-[22px] p-4 sm:p-5 border flex flex-col sm:flex-row sm:items-center justify-between gap-4 shadow-sm ${
+            locationAlert.nivel === 'CRITICA'
+              ? 'bg-red-50 border-red-200 text-red-950'
+              : 'bg-amber-50 border-amber-200 text-amber-950'
+          }`}
+        >
           <div className="flex items-center gap-3.5">
-            <div className="w-10 h-10 rounded-full bg-[#15803d] text-sheet-white flex items-center justify-center shrink-0">
+            <div
+              className={`w-11 h-11 rounded-2xl flex items-center justify-center shrink-0 ${
+                locationAlert.nivel === 'CRITICA' ? 'bg-red-600 text-white' : 'bg-amber-500 text-white'
+              }`}
+            >
               <AlertOctagon className="w-5 h-5" />
             </div>
             <div>
               <div className="flex items-center gap-2">
-                <span className="text-[12px] font-semibold uppercase tracking-wider text-[#15803d] font-mono">
-                  ¡Alerta {locationAlert.nivel}!
+                <span
+                  className={`text-[11px] font-bold uppercase tracking-wider px-2 py-0.5 rounded-full ${
+                    locationAlert.nivel === 'CRITICA' ? 'bg-red-100 text-red-700' : 'bg-amber-100 text-amber-800'
+                  }`}
+                >
+                  Alerta {locationAlert.nivel === 'CRITICA' ? 'crítica' : 'preventiva'}
                 </span>
-                <span className="text-xs text-slate">·</span>
-                <span className="text-xs text-slate font-mono">
+                <span className="text-xs text-slate-500 tabular-nums">
                   {new Date(locationAlert.fecha_hora).toLocaleTimeString()}
                 </span>
               </div>
-              <p className="text-[14px] font-semibold text-bark mt-0.5">{locationAlert.mensaje}</p>
+              <p className="text-sm font-bold mt-1">{locationAlert.mensaje}</p>
             </div>
           </div>
           <button
+            type="button"
             onClick={() => onOpenAlertModal(locationAlert)}
-            className="apple-blue-pill px-5 py-2 text-[12px] font-semibold shrink-0"
+            className={`px-5 py-2.5 rounded-xl text-xs font-bold text-white shrink-0 cursor-pointer transition-colors ${
+              locationAlert.nivel === 'CRITICA'
+                ? 'bg-red-600 hover:bg-red-700'
+                : 'bg-amber-600 hover:bg-amber-700'
+            }`}
           >
-            Atender Alerta
+            Atender alerta
           </button>
         </div>
       )}
 
-      {/* Filtro por Dispositivo en ubicación actual */}
-      {mysqlDevicesInLoc && mysqlDevicesInLoc.length > 0 && (
-        <div className="flex flex-wrap items-center justify-between gap-3 bg-sheet-white px-5 py-3 rounded-[16px]">
-          <div className="text-xs text-slate">
-            <span className="font-semibold text-bark">Dispositivo activo:</span>{' '}
-            {activeSensorConfig ? (
-              <span className="inline-flex items-center gap-2">
-                <span className="sensor-badge-purple">
-                  Sensor {activeSensorConfig.identificador} ({activeSensorConfig.modelo})
-                </span>
-                <span className="font-mono text-canopy text-[11px]">
-                  · Variables: {activeSensorConfig.variables_habilitadas.map((v) => `${v.variable} (${v.unidad})`).join(', ')}
-                </span>
-              </span>
-            ) : (
-              <span>Sin sensor vinculado</span>
-            )}
-          </div>
-          <select
-            value={effectiveDeviceId}
-            onChange={(e) => setSelectedMysqlDeviceId(e.target.value)}
-            aria-label="Filtrar por dispositivo"
-            className="px-3 py-1.5 rounded-[8px] bg-cream-paper border border-sage-mist text-xs text-bark font-mono"
-          >
-            <option value="ALL">Todos los dispositivos ({mysqlDevicesInLoc.length})</option>
-            {mysqlDevicesInLoc.map((d) => (
-              <option key={d.id_dispositivo} value={d.id_dispositivo}>
-                {d.nombre} ({d.codigo})
-              </option>
-            ))}
-          </select>
-        </div>
-      )}
-
-      {/* Grid de Métricas Principales en Tiempo Real — Feature Metric Tiles (28px radius, 16px padding, no shadow) */}
-      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
-        {/* Tarjeta 1: Temperatura Actual °C (RF-08, solo si está habilitada en RF-05) */}
+      {/* BENTO GRID ROW 1: Gauges + Estado Ambiental & Diagnóstico */}
+      <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-12 gap-5">
         {tempEnabled && (
-          <TemperatureKpiCard
-            snapshot={rf08Snapshot}
-            locationName={currentLocation?.nombre || ''}
-            streamConnected={rf08StreamConnected}
-            isStale={rf08Stale || isDeviceUnavailable(rf08Snapshot?.dispositivo_id)}
-          />
-        )}
-
-        {/* Tarjeta 2: Humedad Relativa %RH (RF-09, solo si está habilitada en RF-05) */}
-        {humEnabled && (
-          <HumidityKpiCard
-            snapshot={rf09Snapshot}
-            locationName={currentLocation?.nombre || ''}
-            streamConnected={rf08StreamConnected}
-            isStale={rf09Stale || isDeviceUnavailable(rf09Snapshot?.dispositivo_id)}
-          />
-        )}
-
-        {/* Tarjeta Opcional BME280: Presión Atmosférica (solo si está habilitada en RF-05) */}
-        {presEnabled && (
-          <div className="bg-sheet-white rounded-[16px] p-[16px] space-y-3 flex flex-col justify-between">
-            <div className="flex items-center justify-between">
-              <span className="text-[12px] font-semibold text-slate">Presión Atmosférica</span>
-              <span className="text-[11px] font-mono px-2.5 py-0.5 rounded-full font-medium bg-garden-mint text-garden-deep">
-                SENSOR BME280
-              </span>
-            </div>
-            <div>
-              <div className="apple-metric-display text-bark tabular-nums">
-                {displayPres !== null ? `${displayPres.toFixed(1)}` : '--'}
-                <span className="text-[20px] font-normal text-slate ml-1">hPa</span>
-              </div>
-              <div className="text-[11px] text-slate mt-2 font-mono">
-                Banda: {activeSensorConfig?.limites.presion_min ?? 980} - {activeSensorConfig?.limites.presion_max ?? 1030} hPa
-              </div>
-            </div>
+          <div className="xl:col-span-4">
+            <TemperatureKpiCard
+              snapshot={rf08Snapshot}
+              locationName={currentLocation.nombre}
+              streamConnected={rf08StreamConnected}
+              isStale={rf08Stale || isDeviceUnavailable(rf08Snapshot?.dispositivo_id)}
+            />
           </div>
         )}
 
-        <div className="bg-garden-mint border border-garden-border rounded-[16px] p-4">
-          <h3 className="flex items-center gap-2 text-sm font-semibold text-brand-forest"><BrainCircuit className="h-4 w-4" /> Diagnóstico de la lectura</h3>
-          <p className="mt-2 text-xs text-slate">
-            {rf08Snapshot?.z_score_disponible && rf08Snapshot.z_score !== null && !rf08Stale &&
-              !isDeviceUnavailable(rf08Snapshot.dispositivo_id)
-              ? `Z-score de temperatura: ${rf08Snapshot.z_score.toFixed(2)}σ`
-              : 'Sin diagnóstico para una lectura actual.'}
-          </p>
+        {humEnabled && (
+          <div className="xl:col-span-4">
+            <HumidityKpiCard
+              snapshot={rf09Snapshot}
+              locationName={currentLocation.nombre}
+              streamConnected={rf08StreamConnected}
+              isStale={rf09Stale || isDeviceUnavailable(rf09Snapshot?.dispositivo_id)}
+            />
+          </div>
+        )}
+
+        {/* Columna derecha Bento: Estado Ambiental + Diagnóstico IA + Presión (si aplica) */}
+        <div
+          className={`${
+            tempEnabled && humEnabled
+              ? 'md:col-span-2 xl:col-span-4'
+              : tempEnabled || humEnabled
+              ? 'xl:col-span-8'
+              : 'xl:col-span-12'
+          } flex flex-col gap-4`}
+        >
+          {/* Tarjeta de Diagnóstico Inteligente */}
+          <div
+            className={`flex-1 rounded-[24px] p-5 border shadow-[0_8px_28px_rgba(15,23,42,0.05)] flex flex-col justify-between gap-4 ${
+              isUnusualBehavior
+                ? 'bg-gradient-to-br from-amber-50 to-white border-amber-200'
+                : hasAiDiagnosis
+                ? 'bg-gradient-to-br from-emerald-50/70 to-white border-emerald-200/80'
+                : 'bg-white border-slate-200/85'
+            }`}
+          >
+            <div className="flex items-start justify-between gap-3">
+              <div className="flex items-center gap-2.5">
+                <div
+                  className={`w-10 h-10 rounded-2xl flex items-center justify-center shrink-0 ${
+                    isUnusualBehavior
+                      ? 'bg-amber-100 text-amber-700'
+                      : hasAiDiagnosis
+                      ? 'bg-emerald-100 text-emerald-700'
+                      : 'bg-slate-100 text-slate-600'
+                  }`}
+                >
+                  <BrainCircuit className="w-5 h-5" />
+                </div>
+                <div>
+                  <h3 className="text-sm font-bold text-slate-900">Análisis Inteligente</h3>
+                  <p className="text-xs text-slate-500">Evaluación automática del clima</p>
+                </div>
+              </div>
+
+              <span
+                className={`text-[11px] px-2.5 py-1 rounded-full font-semibold ${
+                  isUnusualBehavior
+                    ? 'bg-amber-100 text-amber-800'
+                    : hasAiDiagnosis
+                    ? 'bg-emerald-100 text-emerald-800'
+                    : 'bg-slate-100 text-slate-600'
+                }`}
+              >
+                {isUnusualBehavior ? 'Cambio inusual' : hasAiDiagnosis ? 'Estable' : 'En espera'}
+              </span>
+            </div>
+
+            <div className="space-y-1.5">
+              <p className="text-base font-bold text-slate-900">
+                {hasAiDiagnosis
+                  ? isUnusualBehavior
+                    ? 'Se detectó una variación fuera de lo habitual'
+                    : 'El ambiente del invernadero se mantiene estable'
+                  : 'Esperando mediciones para analizar'}
+              </p>
+              <p className="text-xs text-slate-600 leading-relaxed">
+                {hasAiDiagnosis
+                  ? isUnusualBehavior
+                    ? 'La lectura actual se aleja del comportamiento reciente de esta zona. Revisa la ventilación o el riego.'
+                    : 'No se observan cambios bruscos ni comportamientos anormales en las lecturas recientes.'
+                  : 'Cuando los sensores envíen lecturas activas, el sistema evaluará automáticamente si hay cambios inesperados.'}
+              </p>
+            </div>
+
+            <div className="pt-3 border-t border-slate-200/70 flex items-center justify-between text-xs text-slate-500">
+              <span>
+                {activeSensorConfig
+                  ? `Sensor activo: ${activeSensorConfig.identificador} (${activeSensorConfig.modelo})`
+                  : 'Sin sensor asignado en esta zona'}
+              </span>
+              {onNavigateTab && canAccessTab(userRole, 'ai') && (
+                <button
+                  type="button"
+                  onClick={() => onNavigateTab('ai')}
+                  className="text-[#194c34] font-semibold hover:underline cursor-pointer"
+                >
+                  Ver detalle
+                </button>
+              )}
+            </div>
+          </div>
+
+          {/* Tarjeta Opcional Presión Atmosférica */}
+          {presEnabled && (
+            <div className="bg-white rounded-[22px] p-4 border border-slate-200/85 shadow-[0_6px_20px_rgba(15,23,42,0.04)] flex items-center justify-between gap-3">
+              <div className="flex items-center gap-3">
+                <div className="w-10 h-10 rounded-2xl bg-indigo-50 border border-indigo-200/80 text-indigo-600 flex items-center justify-center shrink-0">
+                  <Gauge className="w-5 h-5" />
+                </div>
+                <div>
+                  <span className="text-xs font-bold text-slate-900 block">Presión Atmosférica</span>
+                  <span className="text-[11px] text-slate-500">
+                    Rango: {activeSensorConfig?.limites.presion_min ?? 980} – {activeSensorConfig?.limites.presion_max ?? 1030} hPa
+                  </span>
+                </div>
+              </div>
+              <div className="text-right">
+                <span className="text-2xl font-bold text-slate-900 tabular-nums">
+                  {displayPres !== null ? displayPres.toFixed(1) : '--'}
+                </span>
+                <span className="text-xs font-semibold text-slate-500 ml-1">hPa</span>
+              </div>
+            </div>
+          )}
         </div>
       </div>
 
-      {/* Gráfico de Telemetría Dinámico */}
-      {activeSensorConfig && (
-        <TelemetryChart
-          readings={chartReadings}
-          limites={{
-            temp_min: activeSensorConfig?.limites.temp_min ?? 18,
-            temp_max: activeSensorConfig?.limites.temp_max ?? 25,
-            temp_critica_max: ((activeSensorConfig?.limites.temp_max ?? 25) + 5),
-            hum_min: activeSensorConfig?.limites.hum_min ?? 40,
-            hum_max: activeSensorConfig?.limites.hum_max ?? 70,
-            hum_critica_max: ((activeSensorConfig?.limites.hum_max ?? 70) + 10),
-          }}
-          sensorType={activeSensorConfig?.modelo || 'DHT22'}
-          locationName={currentLocation?.nombre || ''}
-          maxGapSeconds={mysqlDevicesInLoc?.[0]?.tolerancia_maxima_segundos ?? 60}
-          enabledVariables={{
-            temperatura: tempEnabled,
-            humedad: humEnabled,
-            presion: presEnabled,
-          }}
-        />
-      )}
-
-      {/* Lista Virtualizada de Lecturas Recientes en Vivo — Charcoal Stage (#FFFFFF, 28px radius) */}
-      <div className="bg-sheet-white rounded-[16px] overflow-hidden">
-        <div className="px-6 py-4 border-b border-sage-mist/60 flex flex-wrap items-center justify-between gap-2">
-          <div className="flex items-center gap-2.5">
-            <h3 className="text-[17px] font-semibold tracking-[-0.374px] text-bark">
-              Lecturas recientes
-            </h3>
-            <span className="px-2 py-0.5 rounded-[5px] bg-cream-paper text-canopy text-[10px] font-mono flex items-center gap-1">
-              <Database className="w-3 h-3" /> Historial en vivo
-            </span>
-          </div>
+      {/* BENTO GRID ROW 2: Gráfica de Tendencias + Conectividad de Equipos */}
+      <div className="grid grid-cols-1 xl:grid-cols-12 gap-5">
+        <div className="xl:col-span-8">
+          {activeSensorConfig && chartReadings.length > 0 ? (
+            <TelemetryChart
+              readings={chartReadings}
+              limites={{
+                temp_min: activeSensorConfig?.limites.temp_min ?? 18,
+                temp_max: activeSensorConfig?.limites.temp_max ?? 25,
+                temp_critica_max: ((activeSensorConfig?.limites.temp_max ?? 25) + 5),
+                hum_min: activeSensorConfig?.limites.hum_min ?? 40,
+                hum_max: activeSensorConfig?.limites.hum_max ?? 70,
+                hum_critica_max: ((activeSensorConfig?.limites.hum_max ?? 70) + 10),
+              }}
+              sensorType={activeSensorConfig?.modelo || 'DHT22'}
+              locationName={currentLocation.nombre}
+              maxGapSeconds={mysqlDevicesInLoc?.[0]?.tolerancia_maxima_segundos ?? 60}
+              enabledVariables={{
+                temperatura: tempEnabled,
+                humedad: humEnabled,
+                presion: presEnabled,
+              }}
+            />
+          ) : (
+            <div className="h-full bg-white rounded-[24px] border border-slate-200/85 shadow-[0_8px_28px_rgba(15,23,42,0.05)] p-8 flex flex-col items-center justify-center text-center gap-3 min-h-[280px]">
+              <div className="w-14 h-14 rounded-2xl bg-slate-50 border border-slate-200 text-[#194c34] flex items-center justify-center">
+                <LineChart className="w-7 h-7" />
+              </div>
+              <div className="space-y-1 max-w-md">
+                <h3 className="text-base font-bold text-slate-900">
+                  Gráfica en espera de mediciones reales
+                </h3>
+                <p className="text-xs sm:text-sm text-slate-500 leading-relaxed">
+                  {mysqlDevicesInLoc && mysqlDevicesInLoc.length === 0
+                    ? 'Aún no hay dispositivos instalados en esta zona. Cuando registres un equipo y envíe datos, la tendencia aparecerá aquí automáticamente.'
+                    : 'Todavía no hay lecturas recientes registradas para trazar la tendencia de temperatura y humedad.'}
+                </p>
+              </div>
+              {onNavigateTab && canAccessTab(userRole, 'devices') && mysqlDevicesInLoc?.length === 0 && (
+                <button
+                  type="button"
+                  onClick={() => onNavigateTab('devices')}
+                  className="mt-1 px-4 py-2 rounded-xl bg-[#194c34] hover:bg-[#123729] text-white text-xs font-semibold cursor-pointer transition-colors"
+                >
+                  Ir a Dispositivos
+                </button>
+              )}
+            </div>
+          )}
         </div>
 
-        {recentRows.length === 0 ? (
-          <div className="p-8 text-center space-y-1.5">
-            <p className="text-sm font-medium text-bark">
-              Aún no hay lecturas recientes para esta zona
-            </p>
-            <p className="text-xs text-slate">
-              {mysqlDevicesInLoc && mysqlDevicesInLoc.length === 0
-                ? 'No hay dispositivos vinculados a esta zona todavía. Registra un dispositivo para comenzar a recibir mediciones.'
-                : 'La conexión está lista. Cuando los dispositivos envíen mediciones, aparecerán aquí automáticamente.'}
-            </p>
-          </div>
-        ) : (
-          <>
-            {/* Cabecera fija para la lista virtualizada */}
-            <div className="grid grid-cols-6 bg-cream-paper text-slate font-mono text-[11px] uppercase tracking-wider border-b border-sage-mist/60 px-5 py-2.5">
-              <div>Registro</div>
-              <div>Hora de lectura</div>
-              <div className="text-right">Temperatura</div>
-              <div className="text-right">Humedad</div>
-              <div className="text-right">Índice de anomalía</div>
-              <div className="text-center">Estado</div>
-            </div>
+        <div className="xl:col-span-4">
+          <DeviceConnectivityPanel devices={mysqlDevicesInLoc ?? null} />
+        </div>
+      </div>
 
-            {/* VirtualList: solo renderiza las filas visibles en el viewport */}
-            <VirtualList
-              items={recentRows}
-              rowHeight={42}
-              viewportHeight={252}
-              keyExtractor={(m) => m.id_medicion}
-              renderItem={(m) => (
+      {/* BENTO GRID ROW 3: Lecturas Recientes + Resumen por Zonas */}
+      <div className="grid grid-cols-1 xl:grid-cols-12 gap-5">
+        {/* Lecturas Recientes */}
+        <div className="xl:col-span-7 h-full bg-white rounded-[24px] border border-slate-200/85 shadow-[0_8px_28px_rgba(15,23,42,0.05)] p-5 sm:p-6 flex flex-col justify-between space-y-4">
+          <div className="flex items-center justify-between gap-2">
+            <div className="flex items-center gap-2.5">
+              <div className="w-9 h-9 rounded-xl bg-emerald-50 border border-emerald-200 text-[#194c34] flex items-center justify-center">
+                <Activity className="w-4 h-4" />
+              </div>
+              <div>
+                <h3 className="text-base font-bold text-slate-900">Lecturas recientes</h3>
+                <p className="text-xs text-slate-500">Últimos registros recibidos en {currentLocation.nombre}</p>
+              </div>
+            </div>
+            <span className="px-2.5 py-1 rounded-full bg-slate-100 text-slate-600 text-[11px] font-semibold inline-flex items-center gap-1.5">
+              <Clock className="w-3 h-3" /> En tiempo real
+            </span>
+          </div>
+
+          {recentRows.length === 0 ? (
+            <div className="rounded-2xl border border-dashed border-slate-200 bg-slate-50/70 p-8 text-center space-y-2">
+              <p className="text-sm font-bold text-slate-800">
+                Aún no hay lecturas recientes para esta zona
+              </p>
+              <p className="text-xs text-slate-500 max-w-md mx-auto">
+                {mysqlDevicesInLoc && mysqlDevicesInLoc.length === 0
+                  ? 'No hay dispositivos vinculados a esta zona todavía. Registra un equipo para comenzar a recibir datos.'
+                  : 'La conexión está lista. Cuando los sensores envíen mediciones, aparecerán aquí al instante.'}
+              </p>
+            </div>
+          ) : (
+            <div className="overflow-x-auto rounded-2xl border border-slate-200 bg-white">
+              <div className="min-w-[560px]">
+                <div className="grid grid-cols-5 bg-slate-50 text-slate-600 font-bold text-[11px] uppercase tracking-wider border-b border-slate-200 px-4 py-2.5">
+                  <div>Hora</div>
+                  <div className="text-right text-orange-700">Temperatura</div>
+                  <div className="text-right text-sky-700">Humedad</div>
+                  <div className="text-right">Variación</div>
+                  <div className="text-center">Estado</div>
+                </div>
+
+                <VirtualList
+                  items={recentRows}
+                  rowHeight={42}
+                  viewportHeight={252}
+                  keyExtractor={(m) => m.id_medicion}
+                  renderItem={(m) => (
+                    <div className="grid grid-cols-5 items-center px-4 h-[42px] border-b border-slate-100 hover:bg-slate-50/80 transition-colors text-xs tabular-nums">
+                      <div className="text-slate-700 font-medium">
+                        {new Date(m.timestamp).toLocaleTimeString()}
+                      </div>
+                      <div
+                        className={`text-right font-bold ${
+                          m.temperatura !== null && m.temperatura > (activeSensorConfig?.limites.temp_max ?? 30)
+                            ? 'text-red-600'
+                            : 'text-orange-600'
+                        }`}
+                      >
+                        {m.temperatura === null ? '—' : m.temperatura.toFixed(1) + ' °C'}
+                      </div>
+                      <div className="text-right font-bold text-sky-600">
+                        {m.humedad === null ? '—' : m.humedad.toFixed(1) + ' %'}
+                      </div>
+                      <div className="text-right text-slate-500">
+                        {m.score_anomalia_ia === null
+                          ? '—'
+                          : m.score_anomalia_ia >= 0.7
+                          ? 'Inusual'
+                          : 'Normal'}
+                      </div>
+                      <div className="text-center">
+                        {m.es_fuera_de_umbral ? (
+                          <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-red-50 text-red-700 text-[11px] font-semibold">
+                            <AlertTriangle className="w-3 h-3" /> Alerta
+                          </span>
+                        ) : (
+                          <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-emerald-50 text-emerald-700 text-[11px] font-semibold">
+                            <CheckCircle2 className="w-3 h-3" /> Normal
+                          </span>
+                        )}
+                      </div>
+                    </div>
+                  )}
+                />
+              </div>
+            </div>
+          )}
+        </div>
+
+        {/* Resumen por Zonas */}
+        <div className="xl:col-span-5 h-full bg-white rounded-[24px] border border-slate-200/85 shadow-[0_8px_28px_rgba(15,23,42,0.05)] p-5 sm:p-6 flex flex-col justify-between space-y-4">
+          <div className="flex items-center justify-between gap-2">
+            <div className="flex items-center gap-2.5">
+              <div className="w-9 h-9 rounded-xl bg-slate-100 text-[#194c34] flex items-center justify-center">
+                <Database className="w-4 h-4" />
+              </div>
+              <div>
+                <h3 className="text-base font-bold text-slate-900">Resumen por zonas</h3>
+                <p className="text-xs text-slate-500">Promedios reales almacenados</p>
+              </div>
+            </div>
+            <span className="text-xs font-semibold text-[#194c34] bg-emerald-50 border border-emerald-200 px-2.5 py-1 rounded-full tabular-nums">
+              {mysqlMediciones.length} lecturas
+            </span>
+          </div>
+
+          {mysqlResumen.length === 0 ? (
+            <div className="rounded-2xl border border-dashed border-slate-200 bg-slate-50/70 p-8 text-center space-y-1.5">
+              <p className="text-sm font-bold text-slate-800">Sin datos históricos en las zonas</p>
+              <p className="text-xs text-slate-500">
+                Cuando existan mediciones guardadas, verás aquí el promedio de temperatura y humedad de cada sector.
+              </p>
+            </div>
+          ) : (
+            <div className="space-y-2.5">
+              {mysqlResumen.map((r) => (
                 <div
-                  className="grid grid-cols-6 items-center px-5 h-[42px] border-b border-sage-mist/30 hover:bg-cream-paper/50 transition-colors font-mono text-xs tabular-nums"
+                  key={r.ubicacion_id}
+                  className="p-3.5 rounded-2xl bg-slate-50/80 border border-slate-200/80 flex items-center justify-between gap-3"
                 >
-                  <div className="text-slate truncate">{m.id_medicion.slice(-10)}</div>
-                  <div className="text-bark">
-                    {new Date(m.timestamp).toLocaleTimeString()}
+                  <div className="min-w-0">
+                    <p className="text-xs font-bold text-slate-900 truncate">{r.ubicacion_nombre}</p>
+                    <p className="text-[11px] text-slate-500">{r.codigo_area} · {r.total_mediciones} lecturas</p>
                   </div>
-                  <div
-                    className={`text-right font-semibold ${
-                      m.temperatura !== null && m.temperatura > (activeSensorConfig?.limites.temp_max ?? 30)
-                        ? 'text-[#15803d]'
-                        : 'text-canopy'
-                    }`}
-                  >
-                    {m.temperatura === null ? '—' : m.temperatura.toFixed(2) + ' °C'}
-                  </div>
-                  <div className="text-right text-bark">
-                    {m.humedad === null ? '—' : m.humedad.toFixed(1) + ' %RH'}
-                  </div>
-                  <div className="text-right text-slate">{m.score_anomalia_ia ?? '—'}</div>
-                  <div className="text-center">
-                    {m.es_fuera_de_umbral ? (
-                      <span className="inline-flex items-center gap-1 text-[11px] font-sans text-[#15803d] font-semibold">
-                        <AlertTriangle className="w-3 h-3" /> Alerta
-                      </span>
+                  <div className="flex items-center gap-2 shrink-0 text-xs font-bold tabular-nums">
+                    {r.promedio_temp !== null ? (
+                      <>
+                        <span className="px-2 py-1 rounded-lg bg-orange-50 text-orange-700 border border-orange-200/70">
+                          {r.promedio_temp}°C
+                        </span>
+                        <span className="px-2 py-1 rounded-lg bg-sky-50 text-sky-700 border border-sky-200/70">
+                          {r.promedio_hum}%
+                        </span>
+                      </>
                     ) : (
-                      <span className="inline-flex items-center gap-1 text-[11px] font-sans text-canopy font-medium">
-                        <CheckCircle2 className="w-3 h-3" /> Registrado
-                      </span>
+                      <span className="text-slate-400 font-medium">Sin promedio</span>
                     )}
                   </div>
                 </div>
-              )}
-            />
-          </>
-        )}
-      </div>
-
-      {/* Dispositivos y Mediciones Históricas por Ubicación */}
-      <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
-        <DeviceConnectivityPanel devices={mysqlDevicesInLoc ?? null} />
-
-        <div className="bg-sheet-white rounded-[16px] p-5 space-y-3">
-          <div className="flex items-center justify-between">
-            <h3 className="text-[15px] font-semibold text-bark">
-              Resumen de mediciones por zona
-            </h3>
-            <span className="text-[11px] font-mono text-slate">
-              {mysqlMediciones.length} en esta zona
-            </span>
-          </div>
-          <div className="space-y-2 text-xs">
-            {mysqlResumen.map((r) => (
-              <div
-                key={r.ubicacion_id}
-                className="p-2.5 rounded-[10px] bg-cream-paper border border-sage-mist flex items-center justify-between"
-              >
-                <div>
-                  <span className="font-medium text-bark">{r.ubicacion_nombre}</span>{' '}
-                  <span className="font-mono text-slate">({r.codigo_area})</span>
-                </div>
-                <div className="font-mono text-canopy">
-                  {r.total_mediciones} lecturas
-                  {r.promedio_temp !== null ? ` · ${r.promedio_temp}°C / ${r.promedio_hum}%` : ''}
-                </div>
-              </div>
-            ))}
-          </div>
+              ))}
+            </div>
+          )}
         </div>
       </div>
     </div>

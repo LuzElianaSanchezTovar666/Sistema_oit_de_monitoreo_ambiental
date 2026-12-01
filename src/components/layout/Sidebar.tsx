@@ -34,6 +34,20 @@ interface SidebarProps {
   onCloseMobile?: () => void;
 }
 
+interface NavItemConfig {
+  id: string;
+  label: string;
+  icon: React.ReactNode;
+  badge: string | null;
+  badgeStyle?: string;
+}
+
+interface NavGroupConfig {
+  id: string;
+  title: string;
+  items: NavItemConfig[];
+}
+
 export const Sidebar: React.FC<SidebarProps> = ({
   activeTab,
   onTabChange,
@@ -48,76 +62,98 @@ export const Sidebar: React.FC<SidebarProps> = ({
   mobileOpen = false,
   onCloseMobile,
 }) => {
-  const navItems = [
+  const navGroups: NavGroupConfig[] = [
     {
-      id: 'dashboard',
-      label: 'Monitoreo en Vivo',
-      icon: <LayoutDashboard className="w-4 h-4" />,
-      badge: null,
+      id: 'live',
+      title: 'Operación en vivo',
+      items: [
+        {
+          id: 'dashboard',
+          label: 'Monitoreo en Vivo',
+          icon: <LayoutDashboard className="w-[18px] h-[18px]" />,
+          badge: null,
+        },
+        {
+          id: 'alerts',
+          label: 'Alertas e Incidencias',
+          icon: <AlertTriangle className="w-[18px] h-[18px]" />,
+          badge: alertCount > 0 ? alertCount.toString() : null,
+          badgeStyle: 'bg-red-500/20 text-red-200 border border-red-400/30 rounded-full',
+        },
+        {
+          id: 'ai',
+          label: 'Análisis Inteligente',
+          icon: <Sparkles className="w-[18px] h-[18px]" />,
+          badge: 'IA',
+          badgeStyle: 'bg-emerald-400/20 text-emerald-200 border border-emerald-400/30 rounded-full',
+        },
+      ],
     },
     {
-      id: 'devices',
-      label: 'Dispositivos',
-      icon: <Cpu className="w-4 h-4" />,
-      badge: devicesCount.toString(),
-      badgeStyle: 'bg-garden-mint text-garden-deep rounded-full',
+      id: 'greenhouse',
+      title: 'Invernadero y equipos',
+      items: [
+        {
+          id: 'locations',
+          label: 'Zonas e Invernaderos',
+          icon: <MapPin className="w-[18px] h-[18px]" />,
+          badge: null,
+        },
+        {
+          id: 'devices',
+          label: 'Dispositivos',
+          icon: <Cpu className="w-[18px] h-[18px]" />,
+          badge: devicesCount > 0 ? devicesCount.toString() : null,
+          badgeStyle: 'bg-white/15 text-white rounded-full',
+        },
+        {
+          id: 'sensors',
+          label: 'Sensores',
+          icon: <Thermometer className="w-[18px] h-[18px]" />,
+          badge: null,
+        },
+        {
+          id: 'maintenance',
+          label: 'Mantenimiento Técnico',
+          icon: <Wrench className="w-[18px] h-[18px]" />,
+          badge: null,
+        },
+      ],
     },
     {
-      id: 'locations',
-      label: 'Zonas e Invernaderos',
-      icon: <MapPin className="w-4 h-4" />,
-      badge: null,
-    },
-    {
-      id: 'sensors',
-      label: 'Sensores',
-      icon: <Thermometer className="w-4 h-4" />,
-      badge: 'IoT',
-      badgeStyle: 'bg-garden-leaf text-garden-deep rounded-full',
-    },
-    {
-      id: 'alerts',
-      label: 'Alertas e Incidencias',
-      icon: <AlertTriangle className="w-4 h-4" />,
-      badge: alertCount > 0 ? alertCount.toString() : null,
-      badgeStyle: 'bg-brand-yellow text-brand-gold rounded-full',
-    },
-    {
-      id: 'analytics',
-      label: 'Histórico y Analítica',
-      icon: <LineChart className="w-4 h-4" />,
-      badge: null,
-    },
-    {
-      id: 'ai',
-      label: 'Diagnóstico IA',
-      icon: <Sparkles className="w-4 h-4" />,
-      badge: 'IA',
-      badgeStyle: 'bg-garden-mint text-garden-deep rounded-full',
-    },
-    {
-      id: 'maintenance',
-      label: 'Mantenimiento Técnico',
-      icon: <Wrench className="w-4 h-4" />,
-      badge: null,
-    },
-    {
-      id: 'users',
-      label: 'Usuarios',
-      icon: <Users className="w-4 h-4" />,
-      badge: null,
-    },
-    {
-      id: 'simulator',
-      label: 'Pruebas de Sensores',
-      icon: <Radio className="w-4 h-4" />,
-      badge: null,
+      id: 'admin',
+      title: 'Reportes y control',
+      items: [
+        {
+          id: 'analytics',
+          label: 'Historial y Análisis',
+          icon: <LineChart className="w-[18px] h-[18px]" />,
+          badge: null,
+        },
+        {
+          id: 'users',
+          label: 'Usuarios',
+          icon: <Users className="w-[18px] h-[18px]" />,
+          badge: null,
+        },
+        {
+          id: 'simulator',
+          label: 'Pruebas de Sensores',
+          icon: <Radio className="w-[18px] h-[18px]" />,
+          badge: null,
+        },
+      ],
     },
   ];
 
-  const visibleItems = navItems.filter((item) =>
-    canAccessTab(userRole, item.id) && (item.id !== 'simulator' || simulatorEnabled)
-  );
+  const visibleGroups = navGroups
+    .map((group) => ({
+      ...group,
+      items: group.items.filter(
+        (item) => canAccessTab(userRole, item.id) && (item.id !== 'simulator' || simulatorEnabled)
+      ),
+    }))
+    .filter((group) => group.items.length > 0);
 
   const handleSelect = (id: string) => {
     onTabChange(id);
@@ -128,7 +164,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
     <>
       {mobileOpen && (
         <div
-          className="fixed inset-0 z-40 bg-black/45 backdrop-blur-[1px] md:hidden"
+          className="fixed inset-0 z-40 bg-slate-900/50 backdrop-blur-[2px] md:hidden"
           onClick={onCloseMobile}
           aria-hidden="true"
         />
@@ -138,16 +174,19 @@ export const Sidebar: React.FC<SidebarProps> = ({
         className={`${
           mobileOpen ? 'fixed inset-y-0 left-0 z-50 flex' : 'hidden md:flex'
         } ${
-          collapsed ? 'md:w-[78px] px-3' : 'w-64 px-4 sm:px-5'
-        } shrink-0 bg-console-sidebar text-console-sidebar-muted border-r border-console-sidebar-border flex-col justify-between py-5 font-sans transition-all duration-200`}
+          collapsed ? 'md:w-[82px] px-3' : 'w-[272px] px-4'
+        } shrink-0 bg-gradient-to-b from-[#0F2F22] via-[#123729] to-[#0D281D] text-slate-200 border-r border-emerald-950/60 flex-col justify-between py-5 font-sans transition-all duration-200 shadow-[4px_0_24px_rgba(15,47,34,0.12)]`}
       >
-        <div className="space-y-5 overflow-y-auto">
+        <div className="space-y-5 overflow-y-auto pr-0.5">
           {/* Header & Collapse Toggle */}
-          <div className={`flex items-center ${collapsed ? 'justify-center' : 'justify-between px-1'}`}>
+          <div className={`flex items-center ${collapsed ? 'justify-center' : 'justify-between px-1.5'}`}>
             {!collapsed && (
-              <span className="garden-badge uppercase tracking-[0.08em] px-2.5 text-[11px] font-semibold">
-                Menú Principal
-              </span>
+              <div className="flex items-center gap-2">
+                <span className="w-2 h-2 rounded-full bg-emerald-400 shadow-[0_0_8px_rgba(52,211,153,0.7)]" />
+                <span className="text-[11px] font-bold uppercase tracking-[0.12em] text-emerald-200/90">
+                  Consola Agrícola
+                </span>
+              </div>
             )}
             {onToggleCollapse && (
               <button
@@ -155,7 +194,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
                 onClick={onToggleCollapse}
                 title={collapsed ? 'Expandir menú lateral' : 'Contraer menú lateral'}
                 aria-label={collapsed ? 'Expandir menú lateral' : 'Contraer menú lateral'}
-                className="hidden md:inline-flex p-1.5 rounded-full bg-console-sidebar-panel border border-console-sidebar-border text-white hover:border-garden-leaf transition-colors cursor-pointer"
+                className="hidden md:inline-flex p-1.5 rounded-xl bg-white/10 border border-white/15 text-emerald-100 hover:bg-white/20 hover:text-white transition-colors cursor-pointer"
               >
                 {collapsed ? <ChevronRight className="w-4 h-4" /> : <ChevronLeft className="w-4 h-4" />}
               </button>
@@ -165,120 +204,146 @@ export const Sidebar: React.FC<SidebarProps> = ({
                 type="button"
                 onClick={onCloseMobile}
                 aria-label="Cerrar menú lateral"
-                className="md:hidden p-1.5 rounded-full bg-console-sidebar-panel text-white cursor-pointer"
+                className="md:hidden p-1.5 rounded-xl bg-white/10 text-white cursor-pointer"
               >
                 <X className="w-4 h-4" />
               </button>
             )}
           </div>
 
-          {/* Primary Navigation */}
-          <nav className="space-y-1">
-            {visibleItems.map((item) => {
-              const isActive = activeTab === item.id;
-              return (
-                <button
-                  key={item.id}
-                  onClick={() => handleSelect(item.id)}
-                  title={collapsed ? item.label : undefined}
-                  aria-label={item.label}
-                  className={`w-full flex items-center ${
-                    collapsed ? 'justify-center px-2' : 'justify-between px-3.5'
-                  } py-2.5 rounded-full text-[13px] transition-colors cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-garden-leaf ${
-                    isActive
-                      ? 'bg-console-sidebar-active text-white font-semibold shadow-xs'
-                      : 'text-console-sidebar-muted font-medium hover:bg-console-sidebar-panel hover:text-white'
+          {/* Grouped Navigation */}
+          <nav className="space-y-5" aria-label="Navegación de módulos SIMOA">
+            {visibleGroups.map((group, groupIndex) => (
+              <div key={group.id} className="space-y-1.5">
+                {!collapsed ? (
+                  <p className="px-3 text-[10px] font-bold uppercase tracking-[0.12em] text-emerald-300/65">
+                    {group.title}
+                  </p>
+                ) : (
+                  groupIndex > 0 && <div className="mx-3 border-t border-white/10 my-2" />
+                )}
+
+                <div className="space-y-1">
+                  {group.items.map((item) => {
+                    const isActive = activeTab === item.id;
+                    return (
+                      <button
+                        key={item.id}
+                        type="button"
+                        onClick={() => handleSelect(item.id)}
+                        title={collapsed ? item.label : undefined}
+                        aria-label={item.label}
+                        aria-current={isActive ? 'page' : undefined}
+                        className={`relative w-full flex items-center ${
+                          collapsed ? 'justify-center px-2' : 'justify-between px-3.5'
+                        } py-2.5 rounded-xl text-[13.5px] transition-all duration-150 cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-emerald-300 ${
+                          isActive
+                            ? 'bg-white text-[#123729] font-bold shadow-[0_6px_18px_rgba(0,0,0,0.22)]'
+                            : 'text-emerald-100/85 font-medium hover:bg-white/10 hover:text-white'
+                        }`}
+                      >
+                        {isActive && !collapsed && (
+                          <span className="absolute left-1 top-2 bottom-2 w-1 rounded-full bg-[#194c34]" />
+                        )}
+                        <div className={`flex items-center gap-3 min-w-0 ${isActive && !collapsed ? 'pl-1.5' : ''}`}>
+                          <span className={`shrink-0 ${isActive ? 'text-[#194c34]' : 'text-emerald-300/90'}`}>
+                            {item.icon}
+                          </span>
+                          {!collapsed && <span className="truncate">{item.label}</span>}
+                        </div>
+                        {!collapsed && item.badge && (
+                          <span
+                            className={`px-2 py-0.5 text-[11px] font-semibold tabular-nums shrink-0 ${
+                              isActive
+                                ? 'bg-[#eaf4e7] text-[#123729] rounded-full'
+                                : item.badgeStyle || 'bg-white/15 text-white rounded-full'
+                            }`}
+                          >
+                            {item.badge}
+                          </span>
+                        )}
+                      </button>
+                    );
+                  })}
+                </div>
+              </div>
+            ))}
+          </nav>
+        </div>
+
+        {/* Bottom System Status Card */}
+        <div className="space-y-3 pt-4 border-t border-white/10">
+          {!collapsed && (
+            <div className="p-4 rounded-2xl bg-gradient-to-br from-white/10 to-white/[0.04] border border-white/15 text-xs space-y-3 backdrop-blur-sm">
+              <div className="flex items-center justify-between">
+                <span className="text-[12px] font-bold text-white tracking-tight">Estado del Sistema</span>
+                <span
+                  className={`inline-flex items-center gap-1.5 px-2 py-0.5 rounded-full text-[10px] font-semibold ${
+                    isStreaming
+                      ? 'bg-emerald-400/20 text-emerald-200 border border-emerald-400/30'
+                      : 'bg-white/10 text-slate-300'
                   }`}
                 >
-                  <div className="flex items-center gap-2.5 min-w-0">
-                    <span className="shrink-0">{item.icon}</span>
-                    {!collapsed && <span className="truncate">{item.label}</span>}
-                  </div>
-                  {!collapsed && item.badge && (
-                    <span
-                      className={`px-2 py-0.5 text-[11px] font-mono tabular-nums font-semibold shrink-0 ${
-                        isActive
-                          ? 'bg-white text-console-sidebar rounded-full'
-                          : item.badgeStyle || 'bg-[#E8F5E9] text-[#1B5E20] rounded-full'
-                      }`}
-                    >
-                      {item.badge}
-                    </span>
-                  )}
-                </button>
-              );
-            })}
-          </nav>
-
-          {/* Resumen Real del Estado del Sistema */}
-          {!collapsed && (
-            <div className="p-4 rounded-[20px] bg-console-sidebar-panel border border-console-sidebar-border text-xs space-y-3">
-              <div className="flex items-center justify-between text-[13px] font-semibold text-white">
-                <span>Estado del Sistema</span>
-                <span className="inline-flex items-center gap-1.5 text-console-sidebar-status text-[11px] font-semibold">
                   <span
-                    className={`w-2 h-2 rounded-full ${
-                      isStreaming ? 'bg-console-sidebar-status animate-pulse' : 'bg-slate-400'
+                    className={`w-1.5 h-1.5 rounded-full ${
+                      isStreaming ? 'bg-emerald-400 animate-pulse' : 'bg-slate-400'
                     }`}
                   />
-                  {isStreaming ? 'Activo' : 'Pausado'}
+                  {isStreaming ? 'En línea' : 'Pausado'}
                 </span>
               </div>
-              <div className="space-y-2 text-[12px] text-console-sidebar-muted">
+
+              <div className="space-y-2 text-[12px] text-emerald-100/80">
                 <div className="flex items-center justify-between">
                   <span className="flex items-center gap-1.5">
-                    <Cpu className="w-3.5 h-3.5 text-console-sidebar-status" /> Nodos en línea
+                    <Cpu className="w-3.5 h-3.5 text-emerald-300" /> Equipos activos
                   </span>
-                  <span className="text-white font-mono font-medium tabular-nums">
+                  <span className="text-white font-semibold tabular-nums">
                     {onlineCount === null ? `— / ${devicesCount}` : `${onlineCount} / ${devicesCount}`}
                   </span>
                 </div>
                 <div className="flex items-center justify-between">
                   <span className="flex items-center gap-1.5">
-                    <AlertTriangle className="w-3.5 h-3.5 text-console-sidebar-status" /> Alertas activas
+                    <AlertTriangle className={`w-3.5 h-3.5 ${alertCount > 0 ? 'text-amber-300' : 'text-emerald-300'}`} /> Alertas abiertas
                   </span>
-                  <span className="text-white font-mono font-medium tabular-nums">{alertCount}</span>
+                  <span className={`font-semibold tabular-nums ${alertCount > 0 ? 'text-amber-300' : 'text-white'}`}>
+                    {alertCount}
+                  </span>
                 </div>
                 <div className="flex items-center justify-between">
                   <span className="flex items-center gap-1.5">
-                    <Activity className="w-3.5 h-3.5 text-console-sidebar-status" /> Telemetría
+                    <Activity className="w-3.5 h-3.5 text-emerald-300" /> Lecturas
                   </span>
-                  <span className="text-console-sidebar-status font-medium">
+                  <span className="text-emerald-200 font-medium">
                     {!isStreaming
                       ? 'En pausa'
                       : devicesCount === 0
-                        ? 'Sin dispositivos'
+                        ? 'Sin equipos'
                         : onlineCount !== null && onlineCount > 0
                           ? 'Recibiendo datos'
-                          : 'En espera de datos'}
+                          : 'En espera'}
                   </span>
                 </div>
               </div>
             </div>
           )}
-        </div>
 
-        {/* Footer Info */}
-        <div className="pt-4 border-t border-console-sidebar-border text-[12px] text-console-sidebar-muted px-1">
-          {collapsed ? (
-            <div className="flex justify-center" title="SIMOA Invernaderos IoT">
-              <Sprout className="w-4 h-4 text-console-sidebar-status" />
-            </div>
-          ) : (
-            <div className="space-y-1">
-              <div className="flex items-center justify-between">
-                <span>Entorno</span>
-                <span className="font-semibold text-white">Invernaderos IoT</span>
+          {/* Footer Info */}
+          <div className="text-[11px] text-emerald-200/75 px-1.5">
+            {collapsed ? (
+              <div className="flex justify-center" title="SIMOA Invernaderos IoT">
+                <Sprout className="w-4 h-4 text-emerald-300" />
               </div>
+            ) : (
               <div className="flex items-center justify-between">
-                <span>API SIMOA</span>
-                <span className="inline-flex items-center gap-1.5 font-semibold text-console-sidebar-status">
-                  <span className="w-2 h-2 rounded-full bg-console-sidebar-status" />
-                  Conectada
+                <span className="font-medium">SIMOA Invernaderos</span>
+                <span className="inline-flex items-center gap-1.5 font-semibold text-emerald-300">
+                  <span className="w-1.5 h-1.5 rounded-full bg-emerald-400" />
+                  Conectado
                 </span>
               </div>
-            </div>
-          )}
+            )}
+          </div>
         </div>
       </aside>
     </>

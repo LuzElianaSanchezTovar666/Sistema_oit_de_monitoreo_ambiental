@@ -8,6 +8,7 @@ import {
   RefreshCw,
   ShieldAlert,
 } from 'lucide-react';
+import { ModuleHeader, SectionCard, EmptyStateCard } from '../common/ConsolePrimitives';
 import { Mantenimiento, Usuario } from '../../types/iot';
 import {
   createGlobalMaintenance,
@@ -95,139 +96,155 @@ export const MaintenanceLog: React.FC<MaintenanceLogProps> = ({
   };
 
   return (
-    <div className="space-y-[24px]">
-      {/* Header */}
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-        <div>
-          <h2 className="apple-card-heading text-bark flex items-center gap-2.5">
-            <Wrench className="w-6 h-6 text-console-warning" />
-            <span>Bitácora de Mantenimiento y Calibración Técnica</span>
-          </h2>
-          <p className="text-[14px] text-slate mt-1">
-            Registro de intervenciones en sitio, trazabilidad metrológica y sustitución de hardware
-          </p>
-        </div>
-
-        {isAdminOrTecnico ? (
-          <button
-            onClick={() => {
-              setSelectedDeviceId(devices[0]?.id_dispositivo ?? '');
-              setShowModal(true);
-            }}
-            disabled={devices.length === 0}
-            className="apple-blue-pill flex items-center gap-1.5 px-5 py-2.5 text-xs font-semibold shrink-0"
-          >
-            <Plus className="w-4 h-4" />
-            <span>Registrar Intervención Técnica</span>
-          </button>
-        ) : (
-          <span className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-medium bg-green-500/10 text-green-700 border border-green-500/30">
-            <ShieldAlert className="w-4 h-4 text-green-600" />
-            <span>Solo lectura (requiere Administrador o Técnico)</span>
-          </span>
-        )}
-      </div>
+    <div className="space-y-6">
+      <ModuleHeader
+        eyebrow="Mantenimiento técnico"
+        title="Mantenimiento y Calibración de Equipos"
+        description="Consulta el estado de calibración de tus sensores y registra las revisiones realizadas en campo."
+        icon={<Wrench className="w-5 h-5" />}
+        actions={
+          isAdminOrTecnico ? (
+            <button
+              type="button"
+              onClick={() => {
+                setSelectedDeviceId(devices[0]?.id_dispositivo ?? '');
+                setShowModal(true);
+              }}
+              disabled={devices.length === 0}
+              className="simoa-btn-primary px-5 py-2 text-xs shrink-0 cursor-pointer"
+            >
+              <Plus className="w-4 h-4" />
+              <span>Registrar intervención</span>
+            </button>
+          ) : (
+            <span className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-semibold bg-[#eaf4e7] text-[#194c34] border border-[#b3c9b8]">
+              <ShieldAlert className="w-4 h-4" />
+              <span>Solo consulta</span>
+            </span>
+          )
+        }
+      />
 
       <DeviceConnectivityPanel devices={connectivity} />
-      {listError && <p role="alert" className="text-console-danger">{listError}</p>}
-
-      {/* Grid de Estado de Sensores y Calibración — Feature Metric Tiles (28px radius, 16px padding, no shadow) */}
-      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-[16px]">
-        {sensors.map((s) => {
-          const dev = devices.find((d) => d.id_dispositivo === s.dispositivo_id);
-          return (
-            <div
-              key={s.id_sensor}
-              className="bg-sheet-white rounded-[16px] p-[16px] space-y-3 text-xs flex flex-col justify-between"
-            >
-              <div className="space-y-1.5">
-                <div className="flex items-center justify-between">
-                  <span className="font-semibold text-[14px] text-bark flex items-center gap-1.5">
-                    <Cpu className="w-4 h-4 text-canopy" />
-                    {s.modelo}
-                  </span>
-                  <span className="px-2 py-0.5 rounded-[5px] text-[10px] font-mono font-semibold bg-canopy/15 text-canopy">
-                    {s.estado}
-                  </span>
-                </div>
-                <div className="text-slate font-mono truncate">
-                  Dispositivo: {dev?.nombre}
-                </div>
-              </div>
-              <div className="pt-2.5 border-t border-sage-mist/60 space-y-1 font-mono text-[11px] text-slate">
-                <div className="flex items-center justify-between">
-                  <span>Última Calibración:</span>
-                  <span className="text-bark">{new Date(s.ultima_calibracion).toLocaleDateString()}</span>
-                </div>
-                <div className="flex items-center justify-between">
-                  <span>Próximo Vencimiento:</span>
-                  <span className="text-canopy font-semibold">90 días</span>
-                </div>
-              </div>
-            </div>
-          );
-        })}
-      </div>
-
-      {/* Tabla de Intervenciones Registradas — Charcoal Stage (#FFFFFF, 28px radius) */}
-      <div className="bg-sheet-white rounded-[16px] overflow-hidden">
-        <div className="px-6 py-4 border-b border-sage-mist/60">
-          <h3 className="text-[17px] font-semibold text-bark">
-            Histórico de Intervenciones Realizadas
-          </h3>
+      {listError && (
+        <div role="alert" className="p-4 rounded-[18px] bg-[#fdecec] border border-[#e2a6ac] text-[#7f1621] text-sm">
+          {listError}
         </div>
+      )}
 
-        <div className="overflow-x-auto">
-          <table className="w-full text-left text-xs">
-            <thead className="bg-cream-paper text-slate font-mono text-[11px] uppercase tracking-wider border-b border-sage-mist/60">
-              <tr>
-                <th className="px-5 py-3">Fecha</th>
-                <th className="px-5 py-3">Tipo</th>
-                <th className="px-5 py-3">Dispositivo</th>
-                <th className="px-5 py-3">Técnico Responsable</th>
-                <th className="px-5 py-3">Descripción de Trabajos</th>
-                <th className="px-5 py-3 text-right">Costo (USD)</th>
-                <th className="px-5 py-3 text-center">Estado</th>
-              </tr>
-            </thead>
-            <tbody className="divide-y divide-stone-border/40 font-sans">
-              {backendMaintenances.map((mnt) => {
-                const dev = devices.find((d) => d.id_dispositivo === mnt.dispositivo_id);
-                const fecha = (mnt as any).fecha_intervencion || mnt.fecha_realizacion;
-                const devName = (mnt as any).dispositivo_nombre || dev?.nombre || mnt.dispositivo_id;
-                return (
-                  <tr key={mnt.id_mantenimiento} className="hover:bg-cream-paper/50 transition-colors">
-                    <td className="px-5 py-3.5 font-mono text-slate">
-                      {fecha ? new Date(fecha).toLocaleDateString() : 'N/D'}
-                    </td>
-                    <td className="px-5 py-3.5">
-                      <span className="garden-badge font-mono">{mnt.tipo_mantenimiento}</span>
-                    </td>
-                    <td className="px-5 py-3.5 font-semibold text-bark">
-                      {devName}
-                    </td>
-                    <td className="px-5 py-3.5 text-slate">
-                      {mnt.tecnico_nombre}
-                    </td>
-                    <td className="px-5 py-3.5 text-slate max-w-xs truncate" title={mnt.descripcion}>
-                      {mnt.descripcion}
-                    </td>
-                    <td className="px-5 py-3.5 text-right font-mono font-semibold text-bark">
-                      ${mnt.costo_estimado_usd || 0}
-                    </td>
-                    <td className="px-5 py-3.5 text-center">
-                      <span className="inline-flex items-center gap-1 text-[11px] text-canopy font-semibold">
-                        <CheckCircle2 className="w-3.5 h-3.5" />
-                        Completado
+      {/* Grid de Estado de Sensores y Calibración */}
+      {sensors.length > 0 && (
+        <SectionCard
+          title="Estado de calibración de sensores"
+          description="Control de vigencia y última fecha de calibración por sonda instalada."
+          icon={<Cpu className="w-4 h-4" />}
+        >
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+            {sensors.map((s) => {
+              const dev = devices.find((d) => d.id_dispositivo === s.dispositivo_id);
+              return (
+                <div
+                  key={s.id_sensor}
+                  className="bg-slate-50/80 border border-slate-200/85 rounded-[18px] p-4 space-y-3 text-xs flex flex-col justify-between"
+                >
+                  <div className="space-y-1.5">
+                    <div className="flex items-center justify-between gap-2">
+                      <span className="font-bold text-sm text-slate-900 flex items-center gap-1.5">
+                        <Cpu className="w-4 h-4 text-[#194c34]" />
+                        {s.modelo}
                       </span>
-                    </td>
-                  </tr>
-                );
-              })}
-            </tbody>
-          </table>
-        </div>
-      </div>
+                      <span className="px-2 py-0.5 rounded-full text-[10px] font-semibold bg-emerald-50 text-emerald-700 border border-emerald-200">
+                        {s.estado}
+                      </span>
+                    </div>
+                    <div className="text-slate-500 font-mono truncate">
+                      Equipo: {dev?.nombre || s.dispositivo_id}
+                    </div>
+                  </div>
+                  <div className="pt-2.5 border-t border-slate-200/70 space-y-1 text-[11px] text-slate-500">
+                    <div className="flex items-center justify-between">
+                      <span>Última calibración:</span>
+                      <span className="text-slate-900 font-semibold tabular-nums">
+                        {new Date(s.ultima_calibracion).toLocaleDateString()}
+                      </span>
+                    </div>
+                    <div className="flex items-center justify-between">
+                      <span>Próxima revisión:</span>
+                      <span className="text-emerald-700 font-semibold">90 días</span>
+                    </div>
+                  </div>
+                </div>
+              );
+            })}
+          </div>
+        </SectionCard>
+      )}
+
+      {/* Tabla de Intervenciones Registradas */}
+      <SectionCard
+        title="Historial de intervenciones realizadas"
+        description="Registro cronológico de mantenimientos preventivos, correctivos y calibraciones."
+        icon={<Wrench className="w-4 h-4" />}
+      >
+        {backendMaintenances.length === 0 ? (
+          <EmptyStateCard
+            icon={<Wrench className="w-6 h-6" />}
+            title="Aún no hay intervenciones registradas"
+            description="Cuando el equipo técnico registre mantenimientos o calibraciones de dispositivos, aparecerán en esta tabla."
+          />
+        ) : (
+          <div className="simoa-table-wrap">
+            <table className="w-full text-left text-xs">
+              <thead>
+                <tr>
+                  <th className="px-5 py-3">Fecha</th>
+                  <th className="px-5 py-3">Tipo</th>
+                  <th className="px-5 py-3">Dispositivo</th>
+                  <th className="px-5 py-3">Técnico responsable</th>
+                  <th className="px-5 py-3">Descripción</th>
+                  <th className="px-5 py-3 text-right">Costo (USD)</th>
+                  <th className="px-5 py-3 text-center">Estado</th>
+                </tr>
+              </thead>
+              <tbody className="divide-y divide-[#eaf4e7] font-sans">
+                {backendMaintenances.map((mnt) => {
+                  const dev = devices.find((d) => d.id_dispositivo === mnt.dispositivo_id);
+                  const fecha = (mnt as any).fecha_intervencion || mnt.fecha_realizacion;
+                  const devName = (mnt as any).dispositivo_nombre || dev?.nombre || mnt.dispositivo_id;
+                  return (
+                    <tr key={mnt.id_mantenimiento}>
+                      <td className="px-5 py-3.5 font-mono text-[#405b4b]">
+                        {fecha ? new Date(fecha).toLocaleDateString() : 'N/D'}
+                      </td>
+                      <td className="px-5 py-3.5">
+                        <span className="garden-badge font-mono">{mnt.tipo_mantenimiento}</span>
+                      </td>
+                      <td className="px-5 py-3.5 font-semibold text-[#123729]">
+                        {devName}
+                      </td>
+                      <td className="px-5 py-3.5 text-[#405b4b]">
+                        {mnt.tecnico_nombre}
+                      </td>
+                      <td className="px-5 py-3.5 text-[#405b4b] max-w-xs truncate" title={mnt.descripcion}>
+                        {mnt.descripcion}
+                      </td>
+                      <td className="px-5 py-3.5 text-right font-mono font-semibold text-[#123729]">
+                        ${mnt.costo_estimado_usd || 0}
+                      </td>
+                      <td className="px-5 py-3.5 text-center">
+                        <span className="inline-flex items-center gap-1 text-[11px] text-[#194c34] font-semibold">
+                          <CheckCircle2 className="w-3.5 h-3.5" />
+                          Completado
+                        </span>
+                      </td>
+                    </tr>
+                  );
+                })}
+              </tbody>
+            </table>
+          </div>
+        )}
+      </SectionCard>
 
       {/* Modal: Registrar Intervención */}
       {showModal && (
