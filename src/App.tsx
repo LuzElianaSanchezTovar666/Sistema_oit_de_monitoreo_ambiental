@@ -644,6 +644,9 @@ export default function App() {
               onToggleStreaming={FIELD_SIMULATOR_ENABLED ? () => setIsStreaming(!isStreaming) : undefined}
               onBackToLanding={() => setViewMode('landing')}
               onOpenMobileSidebar={() => setMobileSidebarOpen(true)}
+              hasSimulatedData={Boolean(
+                connectivity?.some((d) => d.id_dispositivo.startsWith('demo-'))
+              )}
             />
 
             {/* Main Layout Body */}
