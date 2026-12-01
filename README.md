@@ -44,7 +44,14 @@ Los cambios guardados en ubicaciones, dispositivos, sensores, umbrales, mantenim
 
 En desarrollo, Vite recarga los cambios de React y Uvicorn recarga los cambios de Python y de las migraciones. Si cambias las dependencias de Python o JavaScript, vuelve a ejecutar el arranque con `--build`. Para servir una compilación en el mismo origen que la API, ejecuta `npm run build` antes de iniciar FastAPI.
 
-### 1. Backend (FastAPI + MySQL)
+### 1. Base de Datos y Broker MQTT (CMD)
+
+```cmd
+start "" /B C:\xampp\mysql\bin\mysqld.exe --defaults-file=C:\xampp\mysql\bin\my.ini --standalone
+C:\Users\Aprendiz\mosquitto\mosquitto.exe -c mosquitto\config\mosquitto.conf
+```
+
+### 2. Backend (FastAPI + MariaDB/MySQL)
 
 Desde la raíz del proyecto, ejecuta en CMD:
 
@@ -53,15 +60,30 @@ cd backend
 python -m venv .venv
 .venv\Scripts\python.exe -m pip install -r requirements.txt
 .venv\Scripts\python.exe -m app.seed_admin
-.venv\Scripts\python.exe -m uvicorn app.main:app --host 127.0.0.1 --port 8000
+.venv\Scripts\python.exe -m uvicorn app.main:app --host 0.0.0.0 --port 8000
 ```
 
-### 2. Frontend (React + Vite)
+### 3. Frontend (React + Vite)
 
-```bash
+```cmd
 npm install
 npm run dev
 ```
+
+### 4. Node-RED (Simulación Controlada de Invernaderos)
+
+```cmd
+npx node-red -s node-red\settings.cjs -u node-red\.data node-red\flows_simoa_invernaderos.json
+```
+
+Acceso en red local (LAN):
+- Equipo anfitrión: `http://localhost:3000`
+- Celulares, tabletas u otros equipos en la misma red Wi-Fi: `http://<IP_LOCAL_ANFITRION>:3000`
+
+Demostración aislada (`simoa_demo`):
+- Sembrar escenario: `backend\.venv\Scripts\python.exe scripts\demo_invernadero.py seed`
+- Iniciar/detener Node-RED: `backend\.venv\Scripts\python.exe scripts\demo_invernadero.py start-nodered` / `stop-nodered`
+- Limpiar base demo: `backend\.venv\Scripts\python.exe scripts\demo_invernadero.py cleanup`
 
 El proxy de Vite (`vite.config.ts`) redirige automáticamente `/api/*` hacia `http://localhost:8000`.
 
