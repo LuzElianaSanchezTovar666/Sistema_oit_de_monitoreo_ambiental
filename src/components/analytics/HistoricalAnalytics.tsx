@@ -739,7 +739,7 @@ export const HistoricalAnalytics: React.FC<HistoricalAnalyticsProps> = React.mem
             <SkeletonBox className="h-10 w-full" />
             <SkeletonBox className="h-10 w-full" />
           </div>
-        ) : !result || result.items.length === 0 ? (
+        ) : !result || !Array.isArray(result.items) || result.items.length === 0 ? (
           <div className="p-10 text-center text-sm text-slate">
             No se encontraron mediciones para los filtros seleccionados
           </div>
