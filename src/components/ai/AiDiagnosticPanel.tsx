@@ -122,15 +122,15 @@ export const AiDiagnosticPanel: React.FC<AiDiagnosticPanelProps> = React.memo(({
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 bg-sheet-white p-6 rounded-[16px]">
         <div>
           <div className="flex items-center gap-2">
-            <span className="apple-badge-blue text-[10px]">Motor de Anomalías</span>
-            <span className="text-xs font-mono text-slate">Desacoplado de Umbrales</span>
+            <span className="apple-badge-blue text-[10px]">Análisis Inteligente</span>
+            <span className="text-xs font-mono text-slate">Complemento de alertas</span>
           </div>
           <h2 className="apple-card-heading text-bark flex items-center gap-2.5 mt-1">
             <Sparkles className="w-6 h-6 text-canopy" />
-            <span>Diagnóstico IA · Detección de Anomalías</span>
+            <span>Análisis Inteligente · Cambios Fuera de lo Normal</span>
           </h2>
           <p className="text-[14px] text-slate mt-1">
-            Algoritmo Isolation Forest (scikit-learn) y control estadístico Z-Score (3.0σ) con inferencia &lt; 200 ms.
+            Analiza el comportamiento de tus cultivos para identificar variaciones poco habituales de temperatura y humedad.
           </p>
         </div>
 

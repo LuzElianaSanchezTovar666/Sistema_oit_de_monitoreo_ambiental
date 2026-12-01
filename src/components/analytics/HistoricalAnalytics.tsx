@@ -357,10 +357,10 @@ export const HistoricalAnalytics: React.FC<HistoricalAnalyticsProps> = React.mem
       {/* Encabezado */}
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 bg-sheet-white p-6 rounded-[16px]">
         <div>
-          <p className="sauce-eyebrow text-canopy">REGISTROS INMUTABLES EN MYSQL</p>
-          <h1 className="apple-card-heading text-bark mt-1">Analítica Histórica</h1>
+          <p className="sauce-eyebrow text-canopy">HISTORIAL DE LECTURAS</p>
+          <h1 className="apple-card-heading text-bark mt-1">Historial y Análisis</h1>
           <p className="text-[14px] text-slate mt-1">
-            Consulta paginada de mediciones ambientales almacenadas en UTC y estadísticas consolidadas sobre todo el conjunto filtrado.
+            Consulta paginada de lecturas ambientales y estadísticas consolidadas sobre el período seleccionado.
           </p>
         </div>
         <div className="text-[11px] font-mono text-slate bg-cream-paper px-3 py-2 rounded-[8px] flex items-center gap-1.5 self-start sm:self-auto">
@@ -754,8 +754,8 @@ export const HistoricalAnalytics: React.FC<HistoricalAnalyticsProps> = React.mem
                   <th className="py-3 px-4">Sensor</th>
                   <th className="py-3 px-4 text-right">Temperatura (°C)</th>
                   <th className="py-3 px-4 text-right">Humedad (%RH)</th>
-                  <th className="py-3 px-4 text-center">Estado Umbral</th>
-                  <th className="py-3 px-4 text-center">Anomalía IA</th>
+                  <th className="py-3 px-4 text-center">Estado Límite</th>
+                  <th className="py-3 px-4 text-center">Cambio fuera de lo normal</th>
                 </tr>
               </thead>
               <tbody>

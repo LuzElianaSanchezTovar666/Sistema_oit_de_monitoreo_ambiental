@@ -304,7 +304,7 @@ export const LiveTelemetryView: React.FC<LiveTelemetryViewProps> = React.memo(({
               {rf08StreamConnected && !rf08Stale && recentRows.length > 0 && pressureAge <= 30_000 ? (
                 <>
                   <span className="w-2 h-2 rounded-full bg-emerald-500 animate-pulse" />
-                  <span className="text-canopy font-semibold">Recibiendo telemetría</span>
+                  <span className="text-canopy font-semibold">Recibiendo lecturas</span>
                 </>
               ) : rf08StreamConnected ? (
                 <>

@@ -100,102 +100,102 @@ export const EnvironmentalLandingPage: React.FC<EnvironmentalLandingPageProps> =
     highlight: string;
     metricValue: string;
     metricTone: string;
-    imageBase: 'module-esp32-node' | 'module-sensors-dht22' | 'module-mqtt-broker' | 'module-ai-anomaly' | 'module-lab-bioterium' | 'module-climate-chamber';
+    imageBase: 'module-esp32-node' | 'module-sensors-dht22' | 'module-mqtt-broker' | 'module-ai-anomaly' | 'module-greenhouse-zones' | 'module-greenhouse-climate';
     imageAlt: string;
   }> = [
     {
-      tag: 'Hardware & Red',
+      tag: 'Equipos',
       icon: <Cpu className="w-5 h-5 text-[#0D3B1E]" />,
-      title: 'Dispositivos IoT',
-      desc: 'Administración y seguimiento de nodos ESP32, ESP8266 y Gateways industriales. Validación estricta de dirección MAC, control de paquetes PINGREQ y estado Online/Offline.',
-      highlight: 'Validación MAC & Pings 3s',
-      metricValue: '99.9%',
+      title: 'Dispositivos de Monitoreo',
+      desc: 'Registra y supervisa los dispositivos instalados en cada zona del invernadero para saber en todo momento cuáles están conectados o desconectados.',
+      highlight: 'Control de conexión en vivo',
+      metricValue: 'Activo',
       metricTone: 'text-[#15803D]',
       imageBase: 'module-esp32-node',
-      imageAlt: 'Microcontrolador ESP32-WROOM iluminado en galería oscura con telemetría activa',
+      imageAlt: 'Dispositivo electrónico de monitoreo ambiental para invernadero',
     },
     {
-      tag: 'Instrumentación',
+      tag: 'Medición',
       icon: <Thermometer className="w-5 h-5 text-[#15803D]" />,
       title: 'Sensores Ambientales',
-      desc: 'Gestión y parametrización de sensores DHT22, BME280 y SHT31. Definición de umbrales operacionales mínimos y máximos, así como límites críticos de contingencia.',
-      highlight: 'DHT22 · BME280 · SHT31',
+      desc: 'Configura los sensores de temperatura y humedad de tus cultivos y define los límites permitidos para mantener un ambiente estable.',
+      highlight: 'Temperatura y Humedad',
       metricValue: '23.8°',
       metricTone: 'text-[#15803D]',
       imageBase: 'module-sensors-dht22',
-      imageAlt: 'Anillos concéntricos de temperatura y humedad relativa del sensor DHT22',
+      imageAlt: 'Indicador visual de temperatura y humedad relativa para invernaderos',
     },
     {
-      tag: 'Telemetría Viva',
+      tag: 'Lecturas en Vivo',
       icon: <Activity className="w-5 h-5 text-[#0D3B1E]" />,
-      title: 'Mediciones e Historial',
-      desc: 'Streaming de series temporales en tiempo real sin latencia. Visualización simultánea de temperatura (°C) y humedad relativa (%RH) con almacenamiento en MySQL.',
-      highlight: 'Streaming continuo 1Hz',
+      title: 'Monitoreo e Historial',
+      desc: 'Consulta las lecturas de los sensores en tiempo real y revisa cómo han variado la temperatura y humedad a lo largo del día.',
+      highlight: 'Actualización automática',
       metricValue: '68%RH',
       metricTone: 'text-[#0D3B1E]',
       imageBase: 'module-mqtt-broker',
-      imageAlt: 'Onda de transmisión de paquetes telemétricos MQTT en tiempo real',
+      imageAlt: 'Representación visual del envío continuo de lecturas ambientales',
     },
     {
-      tag: 'Seguridad Operativa',
+      tag: 'Prevención',
       icon: <AlertTriangle className="w-5 h-5 text-[#DC2626]" />,
-      title: 'Gestor de Alertas',
-      desc: 'Recibe avisos cuando una lectura sale del rango y consulta quién atendió cada alerta. El sistema evita repetir el mismo aviso en un periodo de cinco minutos.',
-      highlight: 'Aviso sonoro y control de repetición',
-      metricValue: '3.0σ',
+      title: 'Alertas y Avisos',
+      desc: 'Recibe alertas inmediatas cuando la temperatura o humedad salga de los límites permitidos y registra quién atendió cada novedad.',
+      highlight: 'Aviso claro sin repeticiones',
+      metricValue: 'Alerta',
       metricTone: 'text-[#DC2626]',
-      imageBase: 'module-climate-chamber',
-      imageAlt: 'Zona de invernadero monitoreada con alertas preventivas ante desviaciones térmicas',
+      imageBase: 'module-greenhouse-climate',
+      imageAlt: 'Sensor ambiental instalado en un invernadero con control de ventilación y humedad',
     },
     {
-      tag: 'Machine Learning',
+      tag: 'Apoyo Inteligente',
       icon: <BrainCircuit className="w-5 h-5 text-[#15803D]" />,
-      title: 'Inteligencia Artificial',
-      desc: 'Inferencia multivariante mediante el algoritmo Isolation Forest combinado con Z-Score 3σ. Diagnóstico predictivo de causa raíz transmitido token a token.',
-      highlight: 'Isolation Forest & Z-Score',
-      metricValue: '0.08',
+      title: 'Análisis Inteligente',
+      desc: 'Analiza automáticamente el comportamiento del invernadero para detectar cambios fuera de lo normal antes de que afecten tus cultivos.',
+      highlight: 'Detección temprana',
+      metricValue: 'IA',
       metricTone: 'text-[#15803D]',
       imageBase: 'module-ai-anomaly',
-      imageAlt: 'Detección de anomalías mediante algoritmo Isolation Forest en galería oscura',
+      imageAlt: 'Panel de análisis inteligente para identificar cambios fuera de lo normal',
     },
     {
-      tag: 'Trazabilidad & Auditoría',
+      tag: 'Seguimiento',
       icon: <FileSpreadsheet className="w-5 h-5 text-[#0D3B1E]" />,
-      title: 'Reportes y Analítica',
-      desc: 'Estadísticas consolidadas (Mín, Máx, Promedio, Desviación Estándar y Tasa de Conformidad SLA). Exportación asíncrona mediante cola de trabajos en CSV y JSON.',
-      highlight: 'Descarga CSV / JSON / SLA',
-      metricValue: 'GxP',
+      title: 'Historial y Reportes',
+      desc: 'Revisa promedios, valores mínimos y máximos de cada zona de cultivo y descarga reportes listos para compartir en PDF, Excel o CSV.',
+      highlight: 'Descarga PDF, Excel y CSV',
+      metricValue: '100%',
       metricTone: 'text-[#0D3B1E]',
-      imageBase: 'module-lab-bioterium',
-      imageAlt: 'Invernadero de cultivo protegido con trazabilidad histórica de temperatura y humedad',
+      imageBase: 'module-greenhouse-zones',
+      imageAlt: 'Interior de un invernadero moderno con cultivos hidropónicos y bandejas de semilleros',
     },
   ];
 
   // 4 Core Technologies
   const techStack = [
     {
-      name: 'Python & IA',
-      category: 'Procesamiento & Modelos',
-      desc: 'FastAPI para backend asíncrono, NumPy y Scikit-Learn ejecutando el modelo Isolation Forest y control estadístico Z-Score para la detección de anomalías.',
-      badge: 'Python 3.10+ · Scikit-Learn',
+      name: 'Inteligencia artificial',
+      category: 'Análisis inteligente',
+      desc: 'Analiza las mediciones e identifica cambios poco habituales en el ambiente.',
+      badge: 'Detección temprana',
     },
     {
-      name: 'MQTT Protocol',
-      category: 'Broker de Mensajería IoT',
-      desc: 'Eclipse Mosquitto v2.0+ implementando comunicación publish/subscribe ultraliviana sobre protocolo MQTT en puerto 1883.',
-      badge: 'Mosquitto · MQTT 1883',
+      name: 'Comunicación en tiempo real',
+      category: 'Conexión continua',
+      desc: 'Permite recibir la información de los sensores automáticamente.',
+      badge: 'Actualización en vivo',
     },
     {
-      name: 'Node-RED',
-      category: 'Orquestación de Flujos',
-      desc: 'Motor visual de interconexión para transformación de payloads JSON telemétricos, filtrado de tramas corruptas y desvío a Dead Letter Queue (DLQ).',
-      badge: 'Node-RED Runtime v3.0+',
+      name: 'Procesamiento automático',
+      category: 'Organización de datos',
+      desc: 'Organiza y prepara la información para que puedas consultarla fácilmente.',
+      badge: 'Historial y reportes',
     },
     {
-      name: 'Sensores IoT',
-      category: 'Captura Ambiental',
-      desc: 'Sondas digitales de alta precisión DHT22, Bosch BME280 y Sensirion SHT31 conectadas a microcontroladores ESP32 con lecturas estables cada 2.5s.',
-      badge: 'ESP32 · DHT22 · BME280',
+      name: 'Sensores ambientales',
+      category: 'Medición en cultivo',
+      desc: 'Registran la temperatura y humedad de las zonas de cultivo.',
+      badge: 'Temperatura y humedad',
     },
   ];
 
@@ -203,38 +203,38 @@ export const EnvironmentalLandingPage: React.FC<EnvironmentalLandingPageProps> =
   const pipelineSteps = [
     {
       step: '01',
-      title: 'Sensores Ambientales',
-      desc: 'Sondas DHT22/BME280 miden temperatura y humedad relativa en el espacio físico.',
+      title: 'Sensores ambientales',
+      desc: 'Registran la temperatura y humedad en cada zona del invernadero.',
       icon: <Thermometer className="w-4 h-4" />,
     },
     {
       step: '02',
-      title: 'Nodo ESP32',
-      desc: 'El microcontrolador digitaliza señales y empaqueta la telemetría en JSON ligero.',
+      title: 'Dispositivo de envío',
+      desc: 'Prepara las lecturas del sensor para enviarlas a la plataforma.',
       icon: <Cpu className="w-4 h-4" />,
     },
     {
       step: '03',
-      title: 'Broker Mosquitto',
-      desc: 'Transmisión MQTT sobre puerto 1883 con garantía QoS 1.',
+      title: 'Servicio de comunicación',
+      desc: 'Transporta cada lectura de forma ordenada y segura.',
       icon: <Server className="w-4 h-4" />,
     },
     {
       step: '04',
-      title: 'Node-RED Engine',
-      desc: 'Valida la integridad del paquete JSON; si está corrupto lo aísla en la cola DLQ.',
+      title: 'Revisión de datos',
+      desc: 'Verifica que la lectura sea válida y separa los registros rechazados.',
       icon: <Layers className="w-4 h-4" />,
     },
     {
       step: '05',
-      title: 'Motor Python e IA',
-      desc: 'FastAPI almacena en MySQL y ejecuta Isolation Forest en <200ms.',
+      title: 'Análisis inteligente',
+      desc: 'Guarda el historial y detecta cambios fuera de lo normal.',
       icon: <BrainCircuit className="w-4 h-4" />,
     },
     {
       step: '06',
-      title: 'Dashboard en Vivo',
-      desc: 'La interfaz actualiza gráficas, indicadores y alertas críticas al instante.',
+      title: 'Panel en vivo',
+      desc: 'Muestra los indicadores, gráficos y alertas al instante.',
       icon: <Activity className="w-4 h-4" />,
     },
   ];
@@ -370,8 +370,8 @@ export const EnvironmentalLandingPage: React.FC<EnvironmentalLandingPageProps> =
                 <figure className="flex flex-col overflow-hidden rounded-2xl border border-garden-border bg-garden-mint shadow-sm">
                   <div className="relative min-h-44 flex-1 sm:min-h-52">
                     <OptimizedImage
-                      baseName="module-lab-bioterium"
-                      alt="Monitoreo ambiental continuo en invernadero agrícola"
+                      baseName="module-greenhouse-zones"
+                      alt="Interior de un invernadero agrícola con cultivos hidropónicos y semilleros"
                       className="absolute inset-0 size-full object-cover"
                     />
                     <span className="absolute left-3 top-3 rounded-full bg-garden-mint px-3 py-1 text-xs font-bold text-garden-deep">
@@ -387,8 +387,8 @@ export const EnvironmentalLandingPage: React.FC<EnvironmentalLandingPageProps> =
                 <figure className="flex flex-col overflow-hidden rounded-2xl border border-garden-border bg-garden-mint shadow-sm">
                   <div className="relative min-h-44 flex-1 sm:min-h-52">
                     <OptimizedImage
-                      baseName="module-climate-chamber"
-                      alt="Personal trabajando en un espacio con monitoreo ambiental"
+                      baseName="module-greenhouse-climate"
+                      alt="Sensor ambiental instalado en un invernadero con control de ventilación y humedad"
                       className="absolute inset-0 size-full object-cover"
                     />
                     <span className="absolute left-3 top-3 rounded-full bg-brand-forest px-3 py-1 text-xs font-bold text-white">
@@ -499,7 +499,7 @@ export const EnvironmentalLandingPage: React.FC<EnvironmentalLandingPageProps> =
                   Tecnologías y comunicación
                 </span>
                 <h2 className="text-[28px] sm:text-[36px] font-bold text-[#0d1310] tracking-tight leading-tight">
-                  Ingeniería abierta de grado industrial.
+                  Tecnología al servicio de tus cultivos.
                 </h2>
                 <p className="text-[16px] text-[#1e293b] leading-relaxed max-w-3xl">
                   Estas tecnologías permiten recibir, procesar y guardar las lecturas de los sensores antes de mostrarlas en el panel.

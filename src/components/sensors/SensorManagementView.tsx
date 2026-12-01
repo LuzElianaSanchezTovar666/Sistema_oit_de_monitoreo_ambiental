@@ -463,7 +463,7 @@ export const SensorManagementView: React.FC<SensorManagementViewProps> = ({
               className="px-4 py-2.5 rounded-[56px] bg-deep-abyss border border-neon-pulse/60 text-neon-pulse hover:bg-neon-pulse/10 text-xs font-medium inline-flex items-center gap-2 cursor-pointer"
             >
               <Sliders className="w-3.5 h-3.5" />
-              Configurar Umbrales
+              Configurar límites permitidos
             </button>
           )}
 

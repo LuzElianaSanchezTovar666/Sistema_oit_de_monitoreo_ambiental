@@ -127,11 +127,11 @@ const MqttMonitorPanelInner: React.FC<MqttMonitorPanelProps> = ({ userRole }) =>
           <div className="flex items-center gap-2">
             <Radio className="w-5 h-5 text-canopy" />
             <h2 className="text-[17px] font-semibold text-bark">
-              Monitor MQTT y Cola de Mensajes Rechazados
+              Monitor de Comunicación y Registros Rechazados
             </h2>
           </div>
           <p className="text-xs text-slate mt-0.5">
-            Estado real del broker Mosquitto, mensajes enrutados a MariaDB y auditoría de tramas inválidas.
+            Estado del servicio de comunicación, lecturas válidas recibidas y registros rechazados.
           </p>
         </div>
 
@@ -176,7 +176,7 @@ const MqttMonitorPanelInner: React.FC<MqttMonitorPanelProps> = ({ userRole }) =>
       {status && (
         <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-3 text-xs">
           <div className="p-3 rounded-[12px] bg-cream-paper border border-sage-mist/60">
-            <span className="text-[11px] text-slate block">Broker Mosquitto</span>
+            <span className="text-[11px] text-slate block">Servicio de comunicación</span>
             <div className="mt-1 flex items-center gap-1.5 font-semibold">
               {status.connected ? (
                 <>
@@ -218,7 +218,7 @@ const MqttMonitorPanelInner: React.FC<MqttMonitorPanelProps> = ({ userRole }) =>
           </div>
 
           <div className="p-3 rounded-[12px] bg-cream-paper border border-sage-mist/60">
-            <span className="text-[11px] text-slate block">Rechazados (DLQ)</span>
+            <span className="text-[11px] text-slate block">Rechazados</span>
             <span className="mt-1 text-base font-bold font-mono text-amber-700 block tabular-nums">
               {status.rejected_count}
             </span>
@@ -286,7 +286,7 @@ const MqttMonitorPanelInner: React.FC<MqttMonitorPanelProps> = ({ userRole }) =>
             <div className="px-4 py-2.5 bg-cream-paper border-b border-sage-mist/60 flex flex-wrap items-center justify-between gap-2">
               <div className="flex items-center gap-2 text-xs font-semibold text-bark">
                 <Database className="w-4 h-4 text-amber-700" />
-                <span>Mensajes Rechazados · DLQ ({rejected.length})</span>
+                <span>Registros rechazados ({rejected.length})</span>
               </div>
               <select
                 aria-label="Filtrar rechazos MQTT por motivo"

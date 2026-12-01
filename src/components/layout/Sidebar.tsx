@@ -84,13 +84,13 @@ export const Sidebar: React.FC<SidebarProps> = ({
     },
     {
       id: 'analytics',
-      label: 'Histórico y Analítica',
+      label: 'Historial y Análisis',
       icon: <LineChart className="w-4 h-4" />,
       badge: null,
     },
     {
       id: 'ai',
-      label: 'Diagnóstico IA',
+      label: 'Análisis Inteligente',
       icon: <Sparkles className="w-4 h-4" />,
       badge: 'IA',
       badgeStyle: 'bg-garden-mint text-garden-deep rounded-full',
@@ -227,7 +227,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
               <div className="space-y-2 text-[12px] text-console-sidebar-muted">
                 <div className="flex items-center justify-between">
                   <span className="flex items-center gap-1.5">
-                    <Cpu className="w-3.5 h-3.5 text-console-sidebar-status" /> Nodos en línea
+                    <Cpu className="w-3.5 h-3.5 text-console-sidebar-status" /> Dispositivos conectados
                   </span>
                   <span className="text-white font-mono font-medium tabular-nums">
                     {onlineCount === null ? `— / ${devicesCount}` : `${onlineCount} / ${devicesCount}`}
@@ -241,7 +241,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
                 </div>
                 <div className="flex items-center justify-between">
                   <span className="flex items-center gap-1.5">
-                    <Activity className="w-3.5 h-3.5 text-console-sidebar-status" /> Telemetría
+                    <Activity className="w-3.5 h-3.5 text-console-sidebar-status" /> Lecturas
                   </span>
                   <span className="text-console-sidebar-status font-medium">
                     {!isStreaming
