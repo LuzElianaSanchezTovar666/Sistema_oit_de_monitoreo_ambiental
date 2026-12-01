@@ -361,26 +361,26 @@ export const LocationCatalogView: React.FC<LocationCatalogViewProps> = ({
                 </button>
 
                 {isAdmin && (
-                  <div className="flex items-center gap-2">
+                  <div className="inline-grid grid-cols-2 gap-2 w-[216px]">
                     <button
                       type="button"
                       onClick={() => openEdit(u)}
-                      className="simoa-btn-secondary px-3 py-1.5 text-xs cursor-pointer"
+                      className="simoa-action-btn w-full border border-slate-200 bg-white text-slate-700 hover:bg-slate-50 hover:border-slate-300 cursor-pointer"
                     >
-                      <Edit3 className="w-3 h-3" />
-                      Editar
+                      <Edit3 className="w-3.5 h-3.5 shrink-0" />
+                      <span>Editar</span>
                     </button>
                     <button
                       type="button"
                       onClick={() => handleToggleEstado(u)}
-                      className={`px-3 py-1.5 rounded-xl text-xs font-semibold inline-flex items-center gap-1 cursor-pointer border transition-colors ${
+                      className={`simoa-action-btn w-full border cursor-pointer ${
                         u.estado === 'ACTIVA'
                           ? 'bg-red-50 border-red-200 text-red-700 hover:bg-red-100'
                           : 'bg-emerald-50 border-emerald-200 text-emerald-700 hover:bg-emerald-100'
                       }`}
                     >
-                      <Power className="w-3 h-3" />
-                      {u.estado === 'ACTIVA' ? 'Desactivar' : 'Activar'}
+                      <Power className="w-3.5 h-3.5 shrink-0" />
+                      <span>{u.estado === 'ACTIVA' ? 'Desactivar' : 'Activar'}</span>
                     </button>
                   </div>
                 )}

@@ -193,7 +193,7 @@ export const StatKpiCard: React.FC<StatKpiCardProps> = ({
   const styles = TONE_MAP[tone];
   return (
     <div
-      className={`relative overflow-hidden rounded-[22px] border p-4 sm:p-5 shadow-[0_6px_22px_rgba(15,23,42,0.04)] transition-all duration-200 hover:shadow-[0_10px_28px_rgba(15,23,42,0.08)] font-sans ${styles.card}`}
+      className={`h-full relative overflow-hidden rounded-[22px] border p-4 sm:p-5 shadow-[0_6px_22px_rgba(15,23,42,0.04)] transition-all duration-200 hover:shadow-[0_10px_28px_rgba(15,23,42,0.08)] flex flex-col justify-between font-sans ${styles.card}`}
     >
       <div className={`absolute top-0 left-0 right-0 h-1 ${styles.accentBar}`} />
       <div className="flex items-start justify-between gap-3">
@@ -258,7 +258,7 @@ export const SectionCard: React.FC<SectionCardProps> = ({
 
   return (
     <section
-      className={`rounded-[24px] ${bg} border border-slate-200/85 shadow-[0_8px_28px_rgba(15,23,42,0.05)] p-5 sm:p-6 font-sans ${className}`}
+      className={`h-full rounded-[24px] ${bg} border border-slate-200/85 shadow-[0_8px_28px_rgba(15,23,42,0.05)] p-5 sm:p-6 font-sans ${className}`}
     >
       {(title || description || headerActions) && (
         <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 pb-4 mb-4 border-b border-slate-100">

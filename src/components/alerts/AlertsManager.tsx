@@ -508,9 +508,9 @@ export const AlertsManager: React.FC<AlertsManagerProps> = React.memo(
                       <button
                         type="button"
                         onClick={() => onOpenModal(alt)}
-                        className="apple-blue-pill px-4 py-2 text-xs font-semibold inline-flex items-center gap-1.5 cursor-pointer"
+                        className="simoa-btn-primary h-9 min-w-[128px] px-4 text-xs cursor-pointer"
                       >
-                        <Eye className="w-3.5 h-3.5" />
+                        <Eye className="w-3.5 h-3.5 shrink-0" />
                         <span>{estadoNorm === 'RESUELTA' ? 'Ver detalle' : 'Gestionar'}</span>
                       </button>
                     </div>

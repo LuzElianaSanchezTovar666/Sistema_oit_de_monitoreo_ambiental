@@ -503,14 +503,14 @@ export const UserManagementView: React.FC<UserManagementViewProps> = ({
                         {u.fecha_actualizacion ? formatToBogotaDateTime(u.fecha_actualizacion) : '—'}
                       </td>
                       <td className="py-3.5 px-4 text-right">
-                        <div className="inline-flex items-center gap-2">
+                        <div className="inline-grid grid-cols-2 gap-2 w-[216px]">
                           <button
                             type="button"
                             onClick={() => openEditModal(u)}
                             disabled={isBusy}
-                            className="px-3 py-1.5 rounded-full border border-garden-border text-bark hover:bg-garden-mint/60 font-medium inline-flex items-center gap-1 cursor-pointer transition-colors"
+                            className="simoa-action-btn w-full border border-slate-200 bg-white text-slate-700 hover:bg-slate-50 hover:border-slate-300 cursor-pointer"
                           >
-                            <Edit3 className="w-3.5 h-3.5" />
+                            <Edit3 className="w-3.5 h-3.5 shrink-0" />
                             <span>Editar</span>
                           </button>
                           <button
@@ -522,16 +522,16 @@ export const UserManagementView: React.FC<UserManagementViewProps> = ({
                                 ? 'Protegido: no es posible desactivar al último administrador activo del sistema.'
                                 : undefined
                             }
-                            className={`px-3 py-1.5 rounded-full border font-medium inline-flex items-center gap-1 cursor-pointer transition-colors ${
+                            className={`simoa-action-btn w-full border cursor-pointer ${
                               u.estado === 'activo'
-                                ? 'border-rose-200 text-rose-700 hover:bg-rose-50'
-                                : 'border-emerald-200 text-emerald-700 hover:bg-emerald-50'
+                                ? 'border-red-200 bg-red-50/70 text-red-700 hover:bg-red-100'
+                                : 'border-emerald-200 bg-emerald-50/70 text-emerald-700 hover:bg-emerald-100'
                             }`}
                           >
                             {isBusy ? (
-                              <Loader2 className="w-3.5 h-3.5 animate-spin" />
+                              <Loader2 className="w-3.5 h-3.5 animate-spin shrink-0" />
                             ) : (
-                              <Power className="w-3.5 h-3.5" />
+                              <Power className="w-3.5 h-3.5 shrink-0" />
                             )}
                             <span>{u.estado === 'activo' ? 'Desactivar' : 'Activar'}</span>
                           </button>

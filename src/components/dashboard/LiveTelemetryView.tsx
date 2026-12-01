@@ -703,7 +703,7 @@ export const LiveTelemetryView: React.FC<LiveTelemetryViewProps> = React.memo(({
       {/* BENTO GRID ROW 3: Lecturas Recientes + Resumen por Zonas */}
       <div className="grid grid-cols-1 xl:grid-cols-12 gap-5">
         {/* Lecturas Recientes */}
-        <div className="xl:col-span-7 bg-white rounded-[24px] border border-slate-200/85 shadow-[0_8px_28px_rgba(15,23,42,0.05)] p-5 sm:p-6 space-y-4">
+        <div className="xl:col-span-7 h-full bg-white rounded-[24px] border border-slate-200/85 shadow-[0_8px_28px_rgba(15,23,42,0.05)] p-5 sm:p-6 flex flex-col justify-between space-y-4">
           <div className="flex items-center justify-between gap-2">
             <div className="flex items-center gap-2.5">
               <div className="w-9 h-9 rounded-xl bg-emerald-50 border border-emerald-200 text-[#194c34] flex items-center justify-center">
@@ -790,7 +790,7 @@ export const LiveTelemetryView: React.FC<LiveTelemetryViewProps> = React.memo(({
         </div>
 
         {/* Resumen por Zonas */}
-        <div className="xl:col-span-5 bg-white rounded-[24px] border border-slate-200/85 shadow-[0_8px_28px_rgba(15,23,42,0.05)] p-5 sm:p-6 space-y-4">
+        <div className="xl:col-span-5 h-full bg-white rounded-[24px] border border-slate-200/85 shadow-[0_8px_28px_rgba(15,23,42,0.05)] p-5 sm:p-6 flex flex-col justify-between space-y-4">
           <div className="flex items-center justify-between gap-2">
             <div className="flex items-center gap-2.5">
               <div className="w-9 h-9 rounded-xl bg-slate-100 text-[#194c34] flex items-center justify-center">

@@ -630,38 +630,42 @@ export const SensorManagementView: React.FC<SensorManagementViewProps> = ({
                       </span>
                     </td>
                     <td className="py-3.5 px-4 text-right">
-                      <div className="inline-flex items-center gap-2">
+                      <div className="inline-flex items-center justify-end gap-2">
                         <button
+                          type="button"
                           onClick={() => openVariablesModal(s)}
-                          className="px-3 py-1.5 rounded-[56px] bg-neon-pulse/15 border border-neon-pulse/40 text-neon-pulse hover:bg-neon-pulse/25 text-xs inline-flex items-center gap-1 cursor-pointer"
+                          className="simoa-action-btn min-w-[96px] bg-emerald-50 border border-emerald-200 text-[#194c34] hover:bg-emerald-100 cursor-pointer"
                         >
-                          <ToggleRight className="w-3 h-3" />
-                          Variables
+                          <ToggleRight className="w-3.5 h-3.5 shrink-0" />
+                          <span>Variables</span>
                         </button>
                         <button
+                          type="button"
                           onClick={() => openConfigModal(s)}
-                          className="px-3 py-1.5 rounded-[56px] bg-obsidian-shell border border-graphite-fill text-pure-white hover:border-neon-pulse text-xs inline-flex items-center gap-1 cursor-pointer"
+                          className="simoa-action-btn min-w-[88px] bg-white border border-slate-200 text-slate-700 hover:bg-slate-50 hover:border-slate-300 cursor-pointer"
                         >
-                          <Sliders className="w-3 h-3" />
-                          Límites
+                          <Sliders className="w-3.5 h-3.5 shrink-0" />
+                          <span>Límites</span>
                         </button>
                         {isAdmin && (
                           <>
                             <button
+                              type="button"
                               onClick={() => openEdit(s)}
-                              className="px-3 py-1.5 rounded-[56px] bg-obsidian-shell border border-graphite-fill text-pure-white hover:border-neon-pulse text-xs inline-flex items-center gap-1 cursor-pointer"
+                              className="simoa-action-btn min-w-[88px] bg-white border border-slate-200 text-slate-700 hover:bg-slate-50 hover:border-slate-300 cursor-pointer"
                             >
-                              <Edit3 className="w-3 h-3" />
-                              Editar
+                              <Edit3 className="w-3.5 h-3.5 shrink-0" />
+                              <span>Editar</span>
                             </button>
                             <button
+                              type="button"
                               onClick={() => {
                                 setEstadoTarget(s);
                                 setNuevoEstado(s.estado);
                               }}
-                              className="px-3 py-1.5 rounded-[56px] bg-signal-yellow/15 border border-signal-yellow/40 text-signal-yellow text-xs cursor-pointer"
+                              className="simoa-action-btn min-w-[84px] bg-amber-50 border border-amber-200 text-amber-800 hover:bg-amber-100 cursor-pointer"
                             >
-                              Estado
+                              <span>Estado</span>
                             </button>
                           </>
                         )}

@@ -612,30 +612,42 @@ export const DeviceManagement: React.FC<DeviceManagementProps> = React.memo(
                           )}
                         </td>
                         <td className="py-3.5 px-4 text-right">
-                          <div className="inline-flex items-center gap-2">
+                          <div className="inline-flex items-center justify-end gap-2">
                             <button
+                              type="button"
                               onClick={() => handleOpenFicha(dev.id_dispositivo)}
                               title="Ver ficha técnica detallada e historial por dispositivo"
-                              className="px-3 py-1.5 rounded-[56px] bg-obsidian-shell border border-emerald-500/30 text-console-accent hover:border-emerald-400 hover:bg-emerald-500/10 text-xs inline-flex items-center gap-1.5 cursor-pointer"
+                              className="simoa-action-btn min-w-[116px] bg-emerald-50 border border-emerald-200 text-[#194c34] hover:bg-emerald-100 cursor-pointer"
                             >
-                              <FileText className="w-3.5 h-3.5" />
+                              <FileText className="w-3.5 h-3.5 shrink-0" />
                               <span>Ficha técnica</span>
                             </button>
                             <button
+                              type="button"
                               onClick={() => openDetailModal(dev)}
-                              className="px-3 py-1.5 rounded-[56px] bg-obsidian-shell border border-graphite-fill text-pure-white hover:border-neon-pulse text-xs inline-flex items-center gap-1.5 cursor-pointer"
+                              className="simoa-action-btn min-w-[122px] bg-white border border-slate-200 text-slate-700 hover:bg-slate-50 hover:border-slate-300 cursor-pointer"
                             >
-                              <Eye className="w-3.5 h-3.5" />
-                              {isAdmin ? 'Detalle / Editar' : 'Ver detalle'}
+                              <Eye className="w-3.5 h-3.5 shrink-0" />
+                              <span>{isAdmin ? 'Detalle / Editar' : 'Ver detalle'}</span>
                             </button>
-                            {isAdmin && (live?.estado ?? dev.estado) !== 'INACTIVO' && (
-                              <button
-                                onClick={() => setDeactivateTarget(dev)}
-                                className="px-3 py-1.5 rounded-[56px] bg-[#15803d]/15 border border-[#15803d]/40 text-[#bbf7d0] hover:bg-[#15803d]/25 text-xs inline-flex items-center gap-1.5 cursor-pointer"
-                              >
-                                <PowerOff className="w-3.5 h-3.5" />
-                                Desactivar
-                              </button>
+                            {isAdmin && (
+                              (live?.estado ?? dev.estado) !== 'INACTIVO' ? (
+                                <button
+                                  type="button"
+                                  onClick={() => setDeactivateTarget(dev)}
+                                  className="simoa-action-btn min-w-[104px] bg-red-50 border border-red-200 text-red-700 hover:bg-red-100 cursor-pointer"
+                                >
+                                  <PowerOff className="w-3.5 h-3.5 shrink-0" />
+                                  <span>Desactivar</span>
+                                </button>
+                              ) : (
+                                <span
+                                  aria-hidden="true"
+                                  className="simoa-action-btn min-w-[104px] border border-slate-100 bg-slate-50 text-slate-400 cursor-default"
+                                >
+                                  Inactivo
+                                </span>
+                              )
                             )}
                           </div>
                         </td>

@@ -94,7 +94,7 @@ export const TemperatureKpiCard: React.FC<TemperatureKpiCardProps> = React.memo(
 
     return (
       <div
-        className="bg-white rounded-[24px] p-5 border border-slate-200/85 shadow-[0_8px_28px_rgba(15,23,42,0.05)] flex flex-col justify-between gap-4 font-sans"
+        className="h-full bg-white rounded-[24px] p-5 border border-slate-200/85 shadow-[0_8px_28px_rgba(15,23,42,0.05)] flex flex-col justify-between gap-4 font-sans"
         aria-label={`Temperatura actual en ${locationName}`}
       >
         {/* Header */}
