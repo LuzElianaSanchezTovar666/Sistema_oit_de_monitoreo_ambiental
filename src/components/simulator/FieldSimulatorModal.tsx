@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import {
   SlidersHorizontal,
   Flame,
@@ -10,6 +10,7 @@ import {
   Zap,
 } from 'lucide-react';
 import { Dispositivo, Sensor, Ubicacion, DLQEntry } from '../../types/iot';
+import { fetchMqttRejected, MqttRejectedMessageDTO } from '../../services/mqttService';
 
 interface FieldSimulatorModalProps {
   isOpen: boolean;
@@ -43,6 +44,22 @@ export const FieldSimulatorModal: React.FC<FieldSimulatorModalProps> = ({
 }) => {
   const [selectedSensorId, setSelectedSensorId] = useState(sensors[0]?.id_sensor || '');
   const [malformedJsonText, setMalformedJsonText] = useState('{"node":"esp32_01", "t": 999.99, "h": ERR_CRC_FAIL}');
+  const [backendDlq, setBackendDlq] = useState<MqttRejectedMessageDTO[]>([]);
+
+  useEffect(() => {
+    if (!isOpen) return;
+    let active = true;
+    fetchMqttRejected({ limit: 30 })
+      .then((res) => {
+        if (active) setBackendDlq(res.items);
+      })
+      .catch(() => {
+        if (active) setBackendDlq([]);
+      });
+    return () => {
+      active = false;
+    };
+  }, [isOpen]);
 
   if (!isOpen) return null;
 
@@ -223,24 +240,36 @@ export const FieldSimulatorModal: React.FC<FieldSimulatorModalProps> = ({
               </button>
             </div>
 
-            {/* Registros en DLQ */}
-            <div className="bg-cream-paper text-bark rounded-[16px] p-4 font-mono text-[11px] space-y-2 max-h-40 overflow-y-auto">
+            {/* Registros reales en DLQ (MariaDB + simulaciones locales) */}
+            <div className="bg-cream-paper text-bark rounded-[16px] p-4 font-mono text-[11px] space-y-2 max-h-48 overflow-y-auto">
               <div className="text-slate font-semibold border-b border-sage-mist pb-1.5">
-                Cola Dead Letter Queue (Últimos eventos capturados):
+                Cola Dead Letter Queue (Backend MariaDB: {backendDlq.length} · Sesión: {dlqEntries.length}):
               </div>
-              {dlqEntries.length === 0 ? (
+              {backendDlq.length === 0 && dlqEntries.length === 0 ? (
                 <div className="text-slate py-1">Cola vacía. Cero paquetes descartados.</div>
               ) : (
-                dlqEntries.map((dlq) => (
-                  <div key={dlq.id} className="space-y-0.5 border-b border-sage-mist/60 pb-1.5">
-                    <div className="flex items-center justify-between text-slate">
-                      <span className="text-[#15803d]">{dlq.id} · {dlq.topic}</span>
-                      <span>{new Date(dlq.fecha_hora).toLocaleTimeString()}</span>
+                <>
+                  {backendDlq.map((rej) => (
+                    <div key={`db-${rej.id_rechazo}`} className="space-y-0.5 border-b border-sage-mist/60 pb-1.5">
+                      <div className="flex items-center justify-between text-slate">
+                        <span className="text-[#15803d]">DB#{rej.id_rechazo} · {rej.topico}</span>
+                        <span>{new Date(rej.fecha_hora).toLocaleTimeString()}</span>
+                      </div>
+                      <div className="text-bark truncate">Payload: {rej.payload_resumido}</div>
+                      <div className="text-[#D97706] text-[10px]">{rej.motivo}: {rej.detalle}</div>
                     </div>
-                    <div className="text-bark truncate">Payload: {dlq.raw_payload}</div>
-                    <div className="text-[#D97706] text-[10px]">{dlq.error_motivo}</div>
-                  </div>
-                ))
+                  ))}
+                  {dlqEntries.map((dlq) => (
+                    <div key={dlq.id} className="space-y-0.5 border-b border-sage-mist/60 pb-1.5">
+                      <div className="flex items-center justify-between text-slate">
+                        <span className="text-[#15803d]">{dlq.id} · {dlq.topic}</span>
+                        <span>{new Date(dlq.fecha_hora).toLocaleTimeString()}</span>
+                      </div>
+                      <div className="text-bark truncate">Payload: {dlq.raw_payload}</div>
+                      <div className="text-[#D97706] text-[10px]">{dlq.error_motivo}</div>
+                    </div>
+                  ))}
+                </>
               )}
             </div>
           </div>

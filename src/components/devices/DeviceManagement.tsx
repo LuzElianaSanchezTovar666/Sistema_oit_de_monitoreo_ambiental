@@ -21,6 +21,7 @@ import {
 import { Dispositivo, Sensor, Ubicacion, Usuario, UserRole } from '../../types/iot';
 import { useDebounce } from '../../hooks/useDebounce';
 import { DeviceFichaTecnicaModal } from './DeviceFichaTecnicaModal';
+import { MqttMonitorPanel } from './MqttMonitorPanel';
 import {
   createDispositivo,
   deactivateDispositivo,
@@ -627,6 +628,9 @@ export const DeviceManagement: React.FC<DeviceManagementProps> = React.memo(
             </div>
           )}
         </div>
+
+        {/* Monitor MQTT y Cola DLQ Real (MariaDB + Mosquitto) */}
+        <MqttMonitorPanel userRole={currentUserRole} />
 
         {/* Modal: Nuevo Dispositivo */}
         {showAddModal && (
