@@ -695,6 +695,8 @@ export default function App() {
                         connectivity={connectivity}
                         activeAlerts={alerts}
                         onOpenAlertModal={setSelectedAlertForModal}
+                        userRole={currentUser.rol}
+                        onNavigateTab={handleAuthorizedTabChange}
                       />
                     )}
 

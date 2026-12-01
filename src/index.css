@@ -475,18 +475,19 @@
 }
 
 .console-content {
-  --color-pure-white: #172c21;
-  --color-slate-text: #405b4b;
-  --color-neon-pulse: #246044;
-  --color-obsidian-shell: #e2eee5;
-  --color-graphite-fill: #738779;
-  --console-green: #246044;
-  --console-amber: #784500;
-  --console-red: #a51e2c;
-  --console-blue: var(--color-console-info);
-  --console-muted: #405b4b;
-  --console-table-heading: var(--color-garden-sage);
-  background-color: var(--color-cream-paper);
+  --color-pure-white: #0f172a;
+  --color-slate-text: #475569;
+  --color-neon-pulse: #194c34;
+  --color-obsidian-shell: #f1f5f9;
+  --color-graphite-fill: #94a3b8;
+  --console-green: #15803d;
+  --console-amber: #d97706;
+  --console-red: #dc2626;
+  --console-blue: #0284c7;
+  --console-orange: #ea580c;
+  --console-muted: #475569;
+  --console-table-heading: #f8fafc;
+  background-color: #f4f6f8;
   color: var(--color-pure-white);
   color-scheme: light;
 }
