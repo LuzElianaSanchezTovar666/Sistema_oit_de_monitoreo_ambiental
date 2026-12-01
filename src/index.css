@@ -646,3 +646,99 @@
     color: var(--card-accent);
   }
 }
+
+/* Transiciones suaves y jerarquía visual para la consola interna */
+@keyframes simoaModuleFadeIn {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.simoa-module-enter {
+  animation: simoaModuleFadeIn 220ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.console-content .simoa-table-wrap {
+  overflow-x: auto;
+  border-radius: 16px;
+  border: 1px solid rgba(179, 201, 184, 0.85);
+  background-color: #ffffff;
+  box-shadow: 0 2px 10px rgba(18, 55, 41, 0.04);
+}
+
+.console-content .simoa-table-wrap thead th {
+  background-color: #e4efe4;
+  color: #123729;
+  font-weight: 700;
+  font-size: 11px;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  border-bottom: 1px solid #b3c9b8;
+}
+
+.console-content .simoa-table-wrap tbody tr {
+  transition: background-color 150ms ease;
+}
+
+.console-content .simoa-table-wrap tbody tr:hover {
+  background-color: #f3f9f2;
+}
+
+.console-content .simoa-btn-primary {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  background-color: #194c34;
+  color: #ffffff;
+  border-radius: 9999px;
+  font-weight: 600;
+  box-shadow: 0 3px 10px rgba(25, 76, 52, 0.18);
+  transition: background-color 160ms ease, transform 140ms ease, box-shadow 160ms ease;
+}
+
+.console-content .simoa-btn-primary:hover:enabled {
+  background-color: #123729;
+  box-shadow: 0 5px 14px rgba(18, 55, 41, 0.24);
+}
+
+.console-content .simoa-btn-secondary {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  background-color: #ffffff;
+  color: #194c34;
+  border: 1px solid #9bb7a1;
+  border-radius: 9999px;
+  font-weight: 600;
+  transition: background-color 160ms ease, border-color 160ms ease;
+}
+
+.console-content .simoa-btn-secondary:hover:enabled {
+  background-color: #eaf4e7;
+  border-color: #194c34;
+}
+
+.console-content .simoa-btn-danger {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  background-color: #fdf2f3;
+  color: #a51e2c;
+  border: 1px solid #e2a6ac;
+  border-radius: 9999px;
+  font-weight: 600;
+  transition: background-color 160ms ease, border-color 160ms ease;
+}
+
+.console-content .simoa-btn-danger:hover:enabled {
+  background-color: #fde4e7;
+  border-color: #a51e2c;
+}

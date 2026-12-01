@@ -14,6 +14,7 @@ import {
   RotateCcw,
   Cpu,
 } from 'lucide-react';
+import { ModuleHeader } from '../common/ConsolePrimitives';
 import { Ubicacion } from '../../types/iot';
 import { fetchSensores, SensorDTO } from '../../services/sensorService';
 import { useSiteDataVersion } from '../../services/siteData';
@@ -117,47 +118,40 @@ export const AiDiagnosticPanel: React.FC<AiDiagnosticPanelProps> = React.memo(({
   const badge = getPatternBadge(report?.tipo_anomalia || 'NORMAL');
 
   return (
-    <div className="space-y-[24px] animate-fadeIn">
-      {/* Header */}
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 bg-sheet-white p-6 rounded-[16px]">
-        <div>
-          <div className="flex items-center gap-2">
-            <span className="apple-badge-blue text-[10px]">Análisis Inteligente</span>
-            <span className="text-xs font-mono text-slate">Complemento de alertas</span>
-          </div>
-          <h2 className="apple-card-heading text-bark flex items-center gap-2.5 mt-1">
-            <Sparkles className="w-6 h-6 text-canopy" />
-            <span>Análisis Inteligente · Cambios Fuera de lo Normal</span>
-          </h2>
-          <p className="text-[14px] text-slate mt-1">
-            Analiza el comportamiento de tus cultivos para identificar variaciones poco habituales de temperatura y humedad.
-          </p>
-        </div>
-
-        <div className="flex flex-wrap items-center gap-2">
-          <button
-            onClick={loadDiagnosis}
-            disabled={loading || retraining}
-            className="apple-blue-pill flex items-center gap-2 px-4 py-2 text-xs font-semibold disabled:opacity-50 cursor-pointer"
-            title="Actualizar evaluación con la última telemetría del sensor"
-          >
-            <RefreshCw className={`w-3.5 h-3.5 ${loading ? 'animate-spin' : ''}`} />
-            <span>{loading ? 'Analizando...' : 'Actualizar Diagnóstico'}</span>
-          </button>
-          <button
-            onClick={handleRetrain}
-            disabled={loading || retraining}
-            className="px-4 py-2 rounded-[56px] bg-cream-paper border border-sage-mist hover:border-canopy text-bark text-xs font-semibold inline-flex items-center gap-1.5 cursor-pointer disabled:opacity-50 transition-colors"
-            title="Reentrenar modelo Isolation Forest en memoria"
-          >
-            <RotateCcw className={`w-3.5 h-3.5 ${retraining ? 'animate-spin text-canopy' : ''}`} />
-            <span>Reentrenar</span>
-          </button>
-        </div>
-      </div>
+    <div className="space-y-6">
+      <ModuleHeader
+        eyebrow="Análisis inteligente"
+        title="Detección de Cambios Fuera de lo Normal"
+        description="Analiza el comportamiento de tus cultivos para identificar variaciones poco habituales de temperatura y humedad."
+        icon={<Sparkles className="w-5 h-5" />}
+        actions={
+          <>
+            <button
+              type="button"
+              onClick={loadDiagnosis}
+              disabled={loading || retraining}
+              className="simoa-btn-primary px-4 py-2 text-xs disabled:opacity-50 cursor-pointer"
+              title="Actualizar evaluación con la última lectura del sensor"
+            >
+              <RefreshCw className={`w-3.5 h-3.5 ${loading ? 'animate-spin' : ''}`} />
+              <span>{loading ? 'Analizando...' : 'Actualizar diagnóstico'}</span>
+            </button>
+            <button
+              type="button"
+              onClick={handleRetrain}
+              disabled={loading || retraining}
+              className="simoa-btn-secondary px-4 py-2 text-xs disabled:opacity-50 cursor-pointer"
+              title="Actualizar el modelo de análisis con los datos recientes"
+            >
+              <RotateCcw className={`w-3.5 h-3.5 ${retraining ? 'animate-spin text-[#194c34]' : ''}`} />
+              <span>Actualizar modelo</span>
+            </button>
+          </>
+        }
+      />
 
       {/* Selectores de Ubicación y Sensor */}
-      <div className="flex flex-wrap items-center justify-between gap-3 bg-sheet-white p-4 rounded-[16px]">
+      <div className="flex flex-wrap items-center justify-between gap-3 bg-[#fafbf6] border border-[#b3c9b8]/80 shadow-[0_2px_12px_rgba(18,55,41,0.04)] p-4 rounded-[20px]">
         <div className="flex flex-wrap items-center gap-3">
           <label htmlFor="ai-loc" className="text-xs text-slate font-medium">
             Ubicación:

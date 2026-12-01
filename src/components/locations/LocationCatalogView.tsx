@@ -11,7 +11,10 @@ import {
   AlertCircle,
   Loader2,
   X,
+  Sprout,
+  CheckCircle2,
 } from 'lucide-react';
+import { ModuleHeader, StatKpiCard, EmptyStateCard } from '../common/ConsolePrimitives';
 import { UserRole } from '../../types/iot';
 import { useDebounce } from '../../hooks/useDebounce';
 import {
@@ -182,67 +185,92 @@ export const LocationCatalogView: React.FC<LocationCatalogViewProps> = ({
     return () => { active = false; };
   }, [devicesLocationId, catalogRevision, onNotify]);
 
+  const activeZonesCount = items.filter((u) => u.estado === 'ACTIVA').length;
+  const totalAssignedDevices = items.reduce((acc, u) => acc + (u.dispositivos_count || 0), 0);
+
   return (
-    <div className="space-y-6 animate-fadeIn">
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-        <div>
-          <p className="sauce-eyebrow text-neon-pulse">ZONAS PRODUCTIVAS</p>
-          <h1 className="text-2xl font-medium text-pure-white mt-1">
-            Zonas del Invernadero y Áreas de Monitoreo
-          </h1>
-          <p className="text-sm text-slate-text mt-0.5">
-            Administra las zonas del invernadero, códigos de área y dispositivos asignados.
-          </p>
-        </div>
-
-        <div className="flex items-center gap-3">
-          <button
-            onClick={loadCatalog}
-            className="px-4 py-2.5 rounded-[56px] bg-deep-abyss border border-graphite-fill text-pure-white hover:border-neon-pulse text-xs font-medium inline-flex items-center gap-2 cursor-pointer"
-          >
-            <RefreshCw className={`w-3.5 h-3.5 ${loading ? 'animate-spin' : ''}`} />
-            Actualizar
-          </button>
-
-          {isAdmin && (
+    <div className="space-y-6">
+      <ModuleHeader
+        eyebrow="Zonas productivas"
+        title="Zonas e Invernaderos"
+        description="Administra los sectores de cultivo, códigos de área y equipos asignados en tu invernadero."
+        icon={<Sprout className="w-5 h-5" />}
+        actions={
+          <>
             <button
-              onClick={openCreate}
-              className="sauce-btn-primary px-5 py-2.5 text-sm inline-flex items-center gap-2 cursor-pointer"
+              type="button"
+              onClick={loadCatalog}
+              className="simoa-btn-secondary px-4 py-2 text-xs cursor-pointer"
             >
-              <Plus className="w-4 h-4" />
-              Nueva ubicación
+              <RefreshCw className={`w-3.5 h-3.5 ${loading ? 'animate-spin' : ''}`} />
+              Actualizar
             </button>
-          )}
-        </div>
+            {isAdmin && (
+              <button
+                type="button"
+                onClick={openCreate}
+                className="simoa-btn-primary px-5 py-2 text-xs cursor-pointer"
+              >
+                <Plus className="w-4 h-4" />
+                Nueva zona
+              </button>
+            )}
+          </>
+        }
+      />
+
+      <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
+        <StatKpiCard
+          label="Zonas registradas"
+          value={items.length}
+          subtitle="Sectores visibles según tu filtro"
+          icon={<MapPin className="w-5 h-5" />}
+          tone="forest"
+        />
+        <StatKpiCard
+          label="Zonas activas"
+          value={activeZonesCount}
+          subtitle="En operación normal de monitoreo"
+          badgeText={activeZonesCount > 0 ? 'Operativas' : 'Sin activas'}
+          icon={<CheckCircle2 className="w-5 h-5" />}
+          tone="connectivity"
+        />
+        <StatKpiCard
+          label="Equipos asignados"
+          value={totalAssignedDevices}
+          subtitle="Dispositivos distribuidos por sector"
+          icon={<Cpu className="w-5 h-5" />}
+          tone="humidity"
+        />
       </div>
 
       {/* Filtros */}
-      <div className="bg-deep-abyss border border-graphite-fill/50 rounded-[20px] p-4 grid grid-cols-1 sm:grid-cols-3 gap-3">
+      <div className="bg-[#fafbf6] border border-[#b3c9b8]/80 rounded-[20px] shadow-[0_2px_12px_rgba(18,55,41,0.04)] p-4 grid grid-cols-1 sm:grid-cols-3 gap-3">
         <div className="sm:col-span-2 relative">
-          <Search className="w-4 h-4 absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-text pointer-events-none" />
+          <Search className="w-4 h-4 absolute left-3.5 top-1/2 -translate-y-1/2 text-[#405b4b] pointer-events-none" />
           <input
             type="text"
             value={search}
             onChange={(e) => setSearch(e.target.value)}
-            placeholder="Buscar por nombre, código de área o tipo..."
-            className="apple-pill-input w-full pl-10 pr-4 py-2 text-sm"
+            placeholder="Buscar por nombre, código de área o tipo de cultivo..."
+            className="apple-pill-input w-full pl-10 pr-4 py-2 text-sm bg-white"
           />
         </div>
 
         <select
           value={estadoFilter}
           onChange={(e) => setEstadoFilter(e.target.value)}
-          className="apple-pill-select py-2 text-sm"
+          className="apple-pill-select py-2 text-sm bg-white"
           aria-label="Filtrar ubicaciones por estado"
         >
           <option value="ALL">Todos los estados</option>
-          <option value="ACTIVA">ACTIVA</option>
-          <option value="INACTIVA">INACTIVA</option>
+          <option value="ACTIVA">Activas</option>
+          <option value="INACTIVA">Inactivas</option>
         </select>
       </div>
 
       {error && (
-        <div className="p-4 rounded-[20px] bg-[#15803d]/15 border border-[#15803d]/50 text-[#bbf7d0] text-sm flex items-center gap-2">
+        <div className="p-4 rounded-[18px] bg-[#fdecec] border border-[#e2a6ac] text-[#7f1621] text-sm flex items-center gap-2.5">
           <AlertCircle className="w-4 h-4 shrink-0" />
           <span>{error}</span>
         </div>
@@ -250,74 +278,105 @@ export const LocationCatalogView: React.FC<LocationCatalogViewProps> = ({
 
       {/* Tarjetas del Catálogo */}
       {loading ? (
-        <div className="p-10 flex items-center justify-center gap-3 text-slate-text text-sm bg-deep-abyss rounded-[20px] border border-graphite-fill/50">
-          <Loader2 className="w-5 h-5 animate-spin text-neon-pulse" />
-          <span>Cargando catálogo de ubicaciones...</span>
+        <div className="p-10 flex items-center justify-center gap-3 text-[#405b4b] text-sm bg-[#fafbf6] rounded-[20px] border border-[#b3c9b8]/80">
+          <Loader2 className="w-5 h-5 animate-spin text-[#194c34]" />
+          <span>Cargando catálogo de zonas...</span>
         </div>
+      ) : items.length === 0 ? (
+        <EmptyStateCard
+          icon={<Sprout className="w-6 h-6" />}
+          title="No hay zonas para mostrar"
+          description="No se encontraron invernaderos o sectores que coincidan con tu búsqueda actual."
+          action={
+            isAdmin ? (
+              <button
+                type="button"
+                onClick={openCreate}
+                className="simoa-btn-primary px-5 py-2 text-xs cursor-pointer"
+              >
+                <Plus className="w-4 h-4" />
+                Registrar primera zona
+              </button>
+            ) : undefined
+          }
+        />
       ) : (
         <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
           {items.map((u) => (
             <div
               key={u.ubicacion_id}
-              className="bg-deep-abyss border border-graphite-fill/60 rounded-[20px] p-5 flex flex-col justify-between space-y-4"
+              className="group relative overflow-hidden bg-gradient-to-br from-[#fafbf6] to-[#f2f8f1] border border-[#b3c9b8]/85 rounded-[22px] p-5 shadow-[0_3px_14px_rgba(18,55,41,0.05)] hover:shadow-[0_8px_24px_rgba(18,55,41,0.1)] hover:border-[#78987e] transition-all duration-200 flex flex-col justify-between space-y-4"
             >
-              <div className="space-y-2">
+              <div
+                className={`absolute top-0 left-0 right-0 h-1 ${
+                  u.estado === 'ACTIVA' ? 'bg-[#194c34]' : 'bg-[#84988a]'
+                }`}
+              />
+              <div className="space-y-3">
                 <div className="flex items-start justify-between gap-3">
-                  <div className="flex items-center gap-2.5">
-                    <div className="w-9 h-9 rounded-[10px] bg-obsidian-shell flex items-center justify-center">
-                      <MapPin className="w-4 h-4 text-neon-pulse" />
+                  <div className="flex items-center gap-3 min-w-0">
+                    <div className="w-10 h-10 rounded-xl bg-[#194c34] text-white flex items-center justify-center shrink-0 shadow-sm">
+                      <MapPin className="w-4 h-4" />
                     </div>
-                    <div>
-                      <h3 className="text-base font-medium text-pure-white">{u.nombre}</h3>
-                      <span className="text-xs font-mono text-neon-pulse">{u.codigo_area}</span>
+                    <div className="min-w-0">
+                      <h3 className="text-base font-bold text-[#123729] truncate">{u.nombre}</h3>
+                      <span className="inline-block text-[11px] font-mono font-semibold text-[#194c34] bg-[#eaf4e7] border border-[#b3c9b8] px-2 py-0.5 rounded-md mt-0.5">
+                        {u.codigo_area}
+                      </span>
                     </div>
                   </div>
                   <span
-                    className={`px-2.5 py-1 rounded-[56px] text-[11px] font-mono font-medium ${
+                    className={`px-2.5 py-1 rounded-full text-[11px] font-semibold shrink-0 border ${
                       u.estado === 'ACTIVA'
-                        ? 'bg-neon-pulse/20 text-neon-pulse border border-neon-pulse/50'
-                        : 'bg-graphite-fill/40 text-slate-text border border-graphite-fill'
+                        ? 'bg-[#e5f5eb] text-[#194c34] border-[#86efac]'
+                        : 'bg-[#eef4f0] text-[#405b4b] border-[#c4d4c7]'
                     }`}
                   >
-                    {u.estado}
+                    {u.estado === 'ACTIVA' ? 'Activa' : 'Inactiva'}
                   </span>
                 </div>
 
-                <div className="text-xs text-slate-text">
-                  <span className="text-pure-white font-medium">Tipo:</span> {u.tipo}
+                <div className="flex items-center gap-2 text-xs text-[#405b4b]">
+                  <span className="font-semibold text-[#123729]">Tipo de zona:</span>
+                  <span className="px-2 py-0.5 rounded-full bg-white border border-[#b3c9b8]/70 text-[#265336] font-medium">
+                    {u.tipo}
+                  </span>
                 </div>
                 {u.descripcion && (
-                  <p className="text-xs text-slate-text leading-relaxed">{u.descripcion}</p>
+                  <p className="text-xs text-[#405b4b] leading-relaxed">{u.descripcion}</p>
                 )}
               </div>
 
-              <div className="pt-3 border-t border-graphite-fill/40 flex flex-wrap items-center justify-between gap-2">
+              <div className="pt-3 border-t border-[#b3c9b8]/55 flex flex-wrap items-center justify-between gap-2">
                 <button
+                  type="button"
                   onClick={() => {
                     setUbiDevices([]);
                     setDevicesModalUbi(u);
                   }}
-                  className="text-xs text-neon-pulse hover:underline inline-flex items-center gap-1.5 cursor-pointer"
+                  className="text-xs font-semibold text-[#194c34] hover:underline inline-flex items-center gap-1.5 cursor-pointer"
                 >
                   <Cpu className="w-3.5 h-3.5" />
-                  {u.dispositivos_count} dispositivo(s) ({u.dispositivos_activos_count} activos)
+                  {u.dispositivos_count} dispositivo(s) · {u.dispositivos_activos_count} activo(s)
                 </button>
 
                 {isAdmin && (
                   <div className="flex items-center gap-2">
                     <button
+                      type="button"
                       onClick={() => openEdit(u)}
-                      className="px-3 py-1.5 rounded-[56px] bg-obsidian-shell border border-graphite-fill text-pure-white hover:border-neon-pulse text-xs inline-flex items-center gap-1 cursor-pointer"
+                      className="simoa-btn-secondary px-3 py-1.5 text-xs cursor-pointer"
                     >
                       <Edit3 className="w-3 h-3" />
                       Editar
                     </button>
                     <button
+                      type="button"
                       onClick={() => handleToggleEstado(u)}
-                      className={`px-3 py-1.5 rounded-[56px] text-xs inline-flex items-center gap-1 cursor-pointer border ${
+                      className={`px-3 py-1.5 rounded-full text-xs font-semibold inline-flex items-center gap-1 cursor-pointer border transition-colors ${
                         u.estado === 'ACTIVA'
-                          ? 'bg-[#15803d]/15 border-[#15803d]/40 text-[#bbf7d0]'
-                          : 'bg-neon-pulse/15 border-neon-pulse/40 text-neon-pulse'
+                          ? 'bg-[#fdf2f3] border-[#e2a6ac] text-[#a51e2c] hover:bg-[#fde4e7]'
+                          : 'bg-[#eaf4e7] border-[#78987e] text-[#194c34] hover:bg-[#d7e7d8]'
                       }`}
                     >
                       <Power className="w-3 h-3" />

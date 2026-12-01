@@ -14,7 +14,9 @@ import {
   Download,
   CheckCircle2,
   Loader2,
+  LineChart,
 } from 'lucide-react';
+import { ModuleHeader } from '../common/ConsolePrimitives';
 import { useSiteDataVersion } from '../../services/siteData';
 import { SkeletonBox } from '../common/SkeletonLoader';
 import { TrendChartPanel } from './TrendChartPanel';
@@ -353,24 +355,22 @@ export const HistoricalAnalytics: React.FC<HistoricalAnalyticsProps> = React.mem
   const compStats = stats?.cumplimiento;
 
   return (
-    <div className="space-y-6 animate-fadeIn">
-      {/* Encabezado */}
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 bg-sheet-white p-6 rounded-[16px]">
-        <div>
-          <p className="sauce-eyebrow text-canopy">HISTORIAL DE LECTURAS</p>
-          <h1 className="apple-card-heading text-bark mt-1">Historial y Análisis</h1>
-          <p className="text-[14px] text-slate mt-1">
-            Consulta paginada de lecturas ambientales y estadísticas consolidadas sobre el período seleccionado.
-          </p>
-        </div>
-        <div className="text-[11px] font-mono text-slate bg-cream-paper px-3 py-2 rounded-[8px] flex items-center gap-1.5 self-start sm:self-auto">
-          <Database className="w-3.5 h-3.5 text-canopy" />
-          <span>Solo lectura · Paginación servidor</span>
-        </div>
-      </div>
+    <div className="space-y-6">
+      <ModuleHeader
+        eyebrow="Historial y reportes"
+        title="Historial y Análisis"
+        description="Consulta las lecturas anteriores, revisa promedios por período y exporta reportes en PDF, Excel o CSV."
+        icon={<LineChart className="w-5 h-5" />}
+        actions={
+          <span className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-white/90 border border-[#b3c9b8] text-[11px] font-semibold text-[#194c34]">
+            <Database className="w-3.5 h-3.5" />
+            <span>Datos verificados del servidor</span>
+          </span>
+        }
+      />
 
       {/* Panel de Filtros */}
-      <form onSubmit={handleConsultar} className="bg-sheet-white p-6 rounded-[16px] space-y-4">
+      <form onSubmit={handleConsultar} className="bg-[#fafbf6] border border-[#b3c9b8]/80 shadow-[0_3px_14px_rgba(18,55,41,0.04)] p-5 sm:p-6 rounded-[22px] space-y-4">
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3">
           <div>
             <label htmlFor="rf10-ubi" className="block text-xs text-slate font-medium mb-1">

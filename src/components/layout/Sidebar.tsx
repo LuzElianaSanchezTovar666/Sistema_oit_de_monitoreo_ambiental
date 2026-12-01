@@ -173,7 +173,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
           </div>
 
           {/* Primary Navigation */}
-          <nav className="space-y-1">
+          <nav className="space-y-1.5" aria-label="Navegación de módulos SIMOA">
             {visibleItems.map((item) => {
               const isActive = activeTab === item.id;
               return (
@@ -182,12 +182,13 @@ export const Sidebar: React.FC<SidebarProps> = ({
                   onClick={() => handleSelect(item.id)}
                   title={collapsed ? item.label : undefined}
                   aria-label={item.label}
+                  aria-current={isActive ? 'page' : undefined}
                   className={`w-full flex items-center ${
                     collapsed ? 'justify-center px-2' : 'justify-between px-3.5'
-                  } py-2.5 rounded-full text-[13px] transition-colors cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-garden-leaf ${
+                  } py-2.5 rounded-2xl text-[13px] transition-all duration-150 cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-garden-leaf ${
                     isActive
-                      ? 'bg-console-sidebar-active text-white font-semibold shadow-xs'
-                      : 'text-console-sidebar-muted font-medium hover:bg-console-sidebar-panel hover:text-white'
+                      ? 'bg-gradient-to-r from-[#326648] to-[#245339] text-white font-semibold shadow-[0_4px_12px_rgba(0,0,0,0.22)] ring-1 ring-[#a8d183]/40'
+                      : 'text-console-sidebar-muted font-medium hover:bg-console-sidebar-panel/90 hover:text-white'
                   }`}
                 >
                   <div className="flex items-center gap-2.5 min-w-0">
