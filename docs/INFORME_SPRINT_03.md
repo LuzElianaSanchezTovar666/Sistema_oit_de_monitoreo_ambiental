@@ -114,8 +114,36 @@ Entregar una aplicación web IoT integrada, validada y demostrable para el monit
 
 ---
 
-## 8. Limitaciones Pendientes y Conclusiones
+## 8. Despliegue en la Nube (Netlify + Railway)
+
+- **Frontend en Netlify ([netlify.toml](file:///c:/Users/Aprendiz/SISTEMA-IOT-DE-MONITOREO-AMBIENTAL/netlify.toml)):**
+  - Comando de compilación: `npm run build` · Directorio publicado: `dist` · Node `22`.
+  - Redirección SPA configurada (`/* -> /index.html`, HTTP `200`) y regla comentada `/api/*` lista para apuntar al servicio público de Railway.
+- **Backend FastAPI en Railway ([railway.toml](file:///c:/Users/Aprendiz/SISTEMA-IOT-DE-MONITOREO-AMBIENTAL/railway.toml) y [Procfile](file:///c:/Users/Aprendiz/SISTEMA-IOT-DE-MONITOREO-AMBIENTAL/backend/Procfile)):**
+  - Dependencias declaradas en [requirements.txt](file:///c:/Users/Aprendiz/SISTEMA-IOT-DE-MONITOREO-AMBIENTAL/backend/requirements.txt).
+  - Comando de arranque: `uvicorn app.main:app --host 0.0.0.0 --port ${PORT:-8000} --app-dir backend` con verificación de salud en `/api/health`.
+  - Variables de entorno requeridas en Railway (sin publicar valores reales en el repositorio): `SIMOA_DB_HOST`, `SIMOA_DB_PORT`, `SIMOA_DB_USER`, `SIMOA_DB_PASSWORD`, `SIMOA_DB_NAME`, `SIMOA_JWT_SECRET`, `SIMOA_CORS_ORIGINS`, `SIMOA_MQTT_HOST` y `SIMOA_MQTT_PORT`.
+
+---
+
+## 9. Evidencias de Calidad, Diseño SaaS y Pruebas Finales
+
+- **Corrección funcional QA (`MqttMonitorPanel`):** Se corrigió el fallo `Cannot read properties of undefined (reading 'length')` mediante normalización segura de respuestas en `mqttService.ts`, aislamiento con `ErrorBoundary` y pruebas de regresión en [mqttMonitorService.test.ts](file:///c:/Users/Aprendiz/SISTEMA-IOT-DE-MONITOREO-AMBIENTAL/tests/mqttMonitorService.test.ts).
+- **Rediseño visual SaaS e identidad de invernaderos:**
+  - Sustitución de imágenes heredadas por fotografías optimizadas de invernaderos en formato WebP y simplificación del lenguaje visible para usuarios sin conocimientos técnicos.
+  - Transformación integral de la consola interna sobre lienzo neutro (`#F4F6F8`), tarjetas blancas con profundidad, menú lateral agrupado, indicadores semicirculares diferenciados (naranja para temperatura, azul para humedad en `%`, verde para estado normal y rojo para alertas críticas), distribución Bento Grid en Monitoreo en Vivo y alineación uniforme de botones, tablas y formularios en los 9 módulos.
+- **Resultados de pruebas verificados al cierre:**
+  - **TypeScript (`npx tsc --noEmit`):** `0` errores.
+  - **Pruebas de frontend (`npm test -- --run`):** `43/43` aprobadas.
+  - **Compilación de producción (`npm run build`):** Exitosa (`vite build`, `dist/` generado).
+  - **Pruebas de backend (`pytest backend\tests` sobre `simoa_test`):** `111/111` aprobadas.
+  - **Integridad de base principal `simoa`:** `4` ubicaciones, `5` usuarios, `0` dispositivos, `0` sensores, `0` mediciones y `0` evaluaciones IA.
+
+---
+
+## 10. Limitaciones Pendientes y Conclusiones
 
 - **Limitación de hardware físico:** No se conectaron microcontroladores ESP32 ni sensores físicos; la telemetría IoT fue validada mediante simulación controlada en Node-RED y Mosquitto, identificando las tramas con `"simulado": true`.
-- **Exposición de red:** Configurado para entorno de desarrollo y red local (HTTP); para despliegue en producción pública se requiere HTTPS, certificados TLS en Mosquitto (`8883`) y `allow_anonymous false`.
-- **Conclusión:** El sistema SIMOA cumple íntegramente los 20 requerimientos funcionales del SRS vigente para invernaderos y queda listo para revisión independiente en la rama `QA`.
+- **Verificación visual automatizada en navegador:** En el equipo de cierre no se encontró activo el puerto de depuración remota de Chrome (`DevToolsActivePort`), por lo que la comprobación visual interactiva se realizó mediante revisión directa del usuario y compilación/renderizado en pruebas unitarias.
+- **Exposición y despliegue público:** Para operar en producción sobre Netlify y Railway se requiere configurar las variables de entorno en la nube, habilitar la redirección `/api/*` en `netlify.toml` con la URL asignada por Railway, usar HTTPS y asegurar el broker MQTT con TLS (`8883`) y `allow_anonymous false`.
+- **Conclusión:** El sistema SIMOA cumple íntegramente los 20 requerimientos funcionales del SRS vigente para invernaderos y queda cerrado, validado e integrado en `MAIN`, `QA` y `DEV`.
