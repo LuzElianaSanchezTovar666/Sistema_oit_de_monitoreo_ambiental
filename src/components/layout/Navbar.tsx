@@ -13,6 +13,7 @@ import {
 } from 'lucide-react';
 import { Usuario, UserRole } from '../../types/iot';
 import { ThemeToggle } from '../common/ThemeToggle';
+import { SimoaLogo } from '../common/SimoaLogo';
 
 export interface ModuleSubOption {
   id: string;
@@ -106,11 +107,9 @@ export const Navbar: React.FC<NavbarProps> = ({
           <button
             onClick={onBackToLanding}
             title="Volver a la página principal SIMOA"
-            className="flex items-center gap-2.5 focus:outline-none cursor-pointer group shrink-0 dark:bg-[#F7F8F3] dark:px-2.5 dark:py-1 dark:rounded-lg"
+            className="flex items-center gap-2.5 focus:outline-none cursor-pointer group shrink-0"
           >
-            <img
-              src="/assets/images/simoa-logo.webp"
-              alt="SIMOA"
+            <SimoaLogo
               className="w-[126px] sm:w-[144px] h-auto object-contain transition-transform duration-150 group-hover:scale-[1.02]"
             />
           </button>

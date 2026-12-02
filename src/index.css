@@ -942,63 +942,13 @@ html.dark .console-content :is(.apple-pill-input, .apple-pill-select, input, sel
   box-shadow: 0 0 0 3px rgba(168, 197, 143, 0.18);
 }
 
-/* Modo oscuro para la landing page editorial */
-html.dark .simoa-landing section.bg-white {
-  background-color: #1D2B23;
-  border-color: #35483C;
-}
-
-html.dark .simoa-landing :is(section.bg-\[\#F7F8F3\], div.bg-\[\#F7F8F3\], nav.bg-\[\#F7F8F3\]) {
-  background-color: #141D19;
-  border-color: #35483C;
-}
-
-html.dark .simoa-landing :is(.bg-white, .bg-\[\#EBF2E4\]\/70) {
-  background-color: #1D2B23;
-  border-color: #35483C;
-}
-
-html.dark .simoa-landing :is(.text-\[\#26332D\], .text-\[\#26332D\]\/80) {
-  color: #EDF2E9;
-}
-
-html.dark .simoa-landing .text-\[\#4F5D56\] {
-  color: #B4C5B9;
-}
-
-html.dark .simoa-landing :is(.text-\[\#164734\], .text-\[\#738B59\]) {
-  color: #A8C58F;
-}
-
-html.dark .simoa-landing :is(.text-\[\#9F5328\], .text-\[\#CB8054\]) {
-  color: #E3A076;
-}
-
-html.dark .simoa-landing :is(.text-\[\#2D6070\], .text-\[\#43869A\]) {
-  color: #74B9CE;
-}
-
-html.dark .simoa-landing :is(.border-\[\#D5DDD0\], .border-\[\#E6EBE1\], .divide-\[\#D5DDD0\] > :not(:last-child)) {
-  border-color: #35483C;
-}
-
-html.dark .simoa-landing :is(input, select, textarea) {
-  background-color: #141D19;
-  border-color: #35483C;
-  color: #EDF2E9;
-}
-
+/* Modo oscuro para la landing page editorial — colores explícitos en el componente */
 html.dark .simoa-landing svg text {
   fill: #B4C5B9;
 }
 
 html.dark .simoa-landing svg line {
   stroke: #35483C;
-}
-
-html.dark .simoa-landing footer {
-  background-color: #0F1713;
-  border-top-color: #35483C;
 }
 
 html.dark .console-content :is(.bg-\[\#FDF4ED\], .bg-\[\#FDF4ED\]\/50, .bg-orange-50) {

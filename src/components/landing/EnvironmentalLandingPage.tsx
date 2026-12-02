@@ -23,9 +23,10 @@ import { ScrollReveal } from '../../hooks/useScrollAnimation';
 import { HeroSkeleton, CardGridSkeleton, FlowSequenceSkeleton, SkeletonBox } from '../common/SkeletonLoader';
 import { OptimizedImage } from '../common/OptimizedImage';
 import { ThemeToggle } from '../common/ThemeToggle';
+import { SimoaLogo } from '../common/SimoaLogo';
 
 const contactFieldClass =
-  'w-full min-w-0 rounded-lg border border-[#D5DDD0] bg-[#F7F8F3] px-3.5 py-2.5 text-sm font-normal text-[#26332D] transition-colors focus:bg-white focus:border-[#164734] focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-[#164734]';
+  'w-full min-w-0 rounded-lg border border-[#D5DFD2] dark:border-[#35483C] bg-[#F7F8F3] dark:bg-[#141D19] px-3.5 py-2.5 text-sm font-normal text-[#26332D] dark:text-[#EDF2E9] placeholder:text-[#4F5D56] dark:placeholder:text-[#B4C5B9] transition-colors focus:bg-white dark:focus:bg-[#1D2B23] focus:border-[#164734] dark:focus:border-[#A8C58F] focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-[#164734] dark:focus-visible:outline-[#A8C58F]';
 
 interface EnvironmentalLandingPageProps {
   onEnterSystem: (initialTab?: string) => void;
@@ -317,16 +318,14 @@ export const EnvironmentalLandingPage: React.FC<EnvironmentalLandingPageProps> =
       className="simoa-landing relative min-h-screen bg-[#F7F8F3] dark:bg-[#141D19] text-[#26332D] dark:text-[#EDF2E9] selection:bg-[#A8C58F] selection:text-[#164734] overflow-x-clip transition-colors duration-200"
     >
       {/* ENCABEZADO STICKY EDITORIAL */}
-      <header className="sticky top-0 z-50 border-b border-[#D5DDD0] dark:border-[#35483C] bg-[#F7F8F3]/95 dark:bg-[#1D2B23]/95 backdrop-blur-md transition-colors duration-200">
+      <header className="sticky top-0 z-50 border-b border-[#D5DFD2] dark:border-[#35483C] bg-[#F7F8F3]/95 dark:bg-[#1D2B23]/95 backdrop-blur-md transition-colors duration-200">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-20 flex items-center justify-between gap-3 sm:gap-6">
           <a
             href="#inicio"
             onClick={(e) => handleSectionNavigate(e, 'inicio', 'inicio')}
-            className="flex items-center shrink-0 rounded-lg py-1 group dark:bg-[#F7F8F3] dark:px-2.5 dark:py-1 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#164734] dark:focus-visible:outline-[#A8C58F]"
+            className="flex items-center shrink-0 rounded-lg py-1 group focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#164734] dark:focus-visible:outline-[#A8C58F]"
           >
-            <img
-              src="/assets/images/simoa-logo.webp"
-              alt="SIMOA - Sistema Inteligente de Monitoreo Ambiental"
+            <SimoaLogo
               className="w-[155px] sm:w-[180px] lg:w-[204px] h-auto object-contain transition-transform duration-200 group-hover:scale-[1.02]"
             />
           </a>
@@ -340,10 +339,10 @@ export const EnvironmentalLandingPage: React.FC<EnvironmentalLandingPageProps> =
                   href={`#${item.id}`}
                   onClick={(e) => handleSectionNavigate(e, item.id, item.id)}
                   aria-current={isActive ? 'page' : undefined}
-                  className={`whitespace-nowrap rounded-lg px-3 py-2 text-sm font-semibold transition-colors duration-200 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#164734] ${
+                  className={`whitespace-nowrap rounded-lg px-3 py-2 text-sm font-semibold transition-colors duration-200 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#164734] dark:focus-visible:outline-[#A8C58F] ${
                     isActive
-                      ? 'bg-[#EBF2E4] text-[#164734] border border-[#C7D9B7]'
-                      : 'border border-transparent text-[#26332D]/80 hover:text-[#164734] hover:bg-[#EBF2E4]/60'
+                      ? 'bg-[#EBF2E4] text-[#164734] border border-[#C7D9B7] dark:bg-[#24372C] dark:text-[#A8C58F] dark:border-[#4A6654]'
+                      : 'border border-transparent text-[#26332D] hover:text-[#164734] hover:bg-[#EBF2E4]/70 dark:text-[#EDF2E9] dark:hover:text-[#A8C58F] dark:hover:bg-[#24372C]'
                   }`}
                 >
                   {item.label}
@@ -356,7 +355,7 @@ export const EnvironmentalLandingPage: React.FC<EnvironmentalLandingPageProps> =
             <a
               href="#contacto"
               onClick={(e) => handleSectionNavigate(e, 'contacto')}
-              className="hidden sm:inline-flex items-center justify-center rounded-lg border border-[#738B59] bg-[#A8C58F] px-4 py-2 text-sm font-bold text-[#164734] transition-colors duration-200 hover:bg-[#EBF2E4] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#164734] sm:px-5 sm:py-2.5"
+              className="hidden sm:inline-flex items-center justify-center rounded-lg border border-[#738B59] bg-[#A8C58F] px-4 py-2 text-sm font-bold text-[#164734] transition-colors duration-200 hover:bg-[#EBF2E4] dark:border-[#A8C58F] dark:bg-transparent dark:text-[#EDF2E9] dark:hover:bg-[#24372C] dark:hover:text-[#A8C58F] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#164734] dark:focus-visible:outline-[#A8C58F] sm:px-5 sm:py-2.5"
             >
               Contacto
             </a>
@@ -364,10 +363,10 @@ export const EnvironmentalLandingPage: React.FC<EnvironmentalLandingPageProps> =
             <button
               type="button"
               onClick={() => onEnterSystem('dashboard')}
-              className="flex cursor-pointer items-center gap-2 whitespace-nowrap rounded-lg border border-[#164734] dark:border-[#A8C58F] bg-[#164734] dark:bg-[#A8C58F] px-3 py-2 text-xs font-semibold text-white dark:text-[#141D19] transition-colors duration-200 hover:bg-[#1F5B44] dark:hover:bg-[#BDE0A4] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#164734] sm:px-5 sm:py-2.5 sm:text-sm"
+              className="flex cursor-pointer items-center gap-2 whitespace-nowrap rounded-lg border border-[#164734] dark:border-[#A8C58F] bg-[#164734] dark:bg-[#A8C58F] px-3 py-2 text-xs font-semibold text-white dark:text-[#141D19] transition-colors duration-200 hover:bg-[#1F5B44] dark:hover:bg-[#BDE0A4] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#164734] dark:focus-visible:outline-[#A8C58F] sm:px-5 sm:py-2.5 sm:text-sm"
             >
               Ingresar al Sistema
-              <ArrowRight className="hidden size-4 text-[#A8C58F] sm:block" aria-hidden="true" />
+              <ArrowRight className="hidden size-4 text-[#A8C58F] dark:text-[#141D19] sm:block" aria-hidden="true" />
             </button>
             <button
               type="button"
@@ -375,7 +374,7 @@ export const EnvironmentalLandingPage: React.FC<EnvironmentalLandingPageProps> =
               aria-expanded={mobileMenuOpen}
               aria-controls="simoa-mobile-nav"
               aria-label={mobileMenuOpen ? 'Cerrar menú de navegación' : 'Abrir menú de navegación'}
-              className="inline-flex lg:hidden items-center justify-center rounded-lg border border-[#D5DDD0] bg-white p-2 text-[#26332D] transition-colors hover:bg-[#EBF2E4] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#164734]"
+              className="inline-flex lg:hidden items-center justify-center rounded-lg border border-[#D5DFD2] dark:border-[#35483C] bg-white dark:bg-[#24372C] p-2 text-[#26332D] dark:text-[#EDF2E9] transition-colors hover:bg-[#EBF2E4] dark:hover:bg-[#2E4538] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#164734] dark:focus-visible:outline-[#A8C58F]"
             >
               {mobileMenuOpen ? <X className="size-5" aria-hidden="true" /> : <Menu className="size-5" aria-hidden="true" />}
             </button>
@@ -386,7 +385,7 @@ export const EnvironmentalLandingPage: React.FC<EnvironmentalLandingPageProps> =
           <nav
             id="simoa-mobile-nav"
             aria-label="Navegación móvil"
-            className="lg:hidden border-t border-[#D5DDD0] bg-[#F7F8F3] px-4 py-3 shadow-md"
+            className="lg:hidden border-t border-[#D5DFD2] dark:border-[#35483C] bg-[#F7F8F3] dark:bg-[#1D2B23] px-4 py-3 shadow-md"
           >
             <div className="flex flex-col gap-1">
               {navLinks.map((item) => {
@@ -399,8 +398,8 @@ export const EnvironmentalLandingPage: React.FC<EnvironmentalLandingPageProps> =
                     aria-current={isActive ? 'page' : undefined}
                     className={`rounded-lg border px-3.5 py-2.5 text-sm font-semibold transition-colors ${
                       isActive
-                        ? 'border-[#C7D9B7] bg-[#EBF2E4] text-[#164734]'
-                        : 'border-transparent text-[#26332D] hover:bg-[#EBF2E4]/60'
+                        ? 'border-[#C7D9B7] bg-[#EBF2E4] text-[#164734] dark:border-[#4A6654] dark:bg-[#24372C] dark:text-[#A8C58F]'
+                        : 'border-transparent text-[#26332D] hover:bg-[#EBF2E4]/70 dark:text-[#EDF2E9] dark:hover:bg-[#24372C]'
                     }`}
                   >
                     {item.label}
@@ -410,7 +409,7 @@ export const EnvironmentalLandingPage: React.FC<EnvironmentalLandingPageProps> =
               <a
                 href="#contacto"
                 onClick={(e) => handleSectionNavigate(e, 'contacto')}
-                className="sm:hidden mt-1 inline-flex items-center justify-center rounded-lg border border-[#738B59] bg-[#A8C58F] px-4 py-2.5 text-sm font-bold text-[#164734]"
+                className="sm:hidden mt-1 inline-flex items-center justify-center rounded-lg border border-[#738B59] bg-[#A8C58F] px-4 py-2.5 text-sm font-bold text-[#164734] dark:border-[#A8C58F] dark:bg-transparent dark:text-[#EDF2E9]"
               >
                 Contacto
               </a>
@@ -422,7 +421,7 @@ export const EnvironmentalLandingPage: React.FC<EnvironmentalLandingPageProps> =
       {/* MODO SKELETON PREVIEW */}
       {skeletonMode ? (
         <div className="max-w-7xl mx-auto px-6 py-12 space-y-16">
-          <div className="flex items-center justify-between p-4 bg-white border border-[#D5DDD0] rounded-xl text-xs">
+          <div className="flex items-center justify-between p-4 bg-white border border-[#D5DDD0] dark:border-[#35483C] rounded-xl text-xs">
             <span className="font-semibold text-[#164734] font-mono">
               [Modo Skeleton Loading Activo en Toda la Web]
             </span>
@@ -502,7 +501,7 @@ export const EnvironmentalLandingPage: React.FC<EnvironmentalLandingPageProps> =
                     className="w-full h-[320px] sm:h-[430px] object-cover transition-transform duration-500 hover:scale-[1.02]"
                   />
                 </div>
-                <p className="text-xs text-[#4F5D56] border-b border-[#D5DDD0] pb-3">
+                <p className="text-xs text-[#4F5D56] dark:text-[#B4C5B9] border-b border-[#D5DDD0] dark:border-[#35483C] pb-3">
                   Espacios monitoreados: germinación y semilleros, cultivo hidropónico, ventilación y nebulización, y área de fertirriego.
                 </p>
               </ScrollReveal>
@@ -512,40 +511,40 @@ export const EnvironmentalLandingPage: React.FC<EnvironmentalLandingPageProps> =
                 <div className="space-y-3">
                   <h2
                     id="simoa-about-title"
-                    className="font-display text-3xl sm:text-4xl font-bold leading-[1.12] tracking-tight text-[#26332D]"
+                    className="font-display text-3xl sm:text-4xl font-bold leading-[1.12] tracking-tight text-[#26332D] dark:text-[#EDF2E9]"
                   >
                     Conoce las condiciones de cada espacio.
                   </h2>
-                  <p className="text-base leading-relaxed text-[#4F5D56]">
+                  <p className="text-base leading-relaxed text-[#4F5D56] dark:text-[#B4C5B9]">
                     Cada etapa del cultivo necesita condiciones propias. SIMOA reúne la información de tus invernaderos en un solo lugar para que puedas actuar a tiempo.
                   </p>
                 </div>
 
-                <dl className="divide-y divide-[#D5DDD0] border-y border-[#D5DDD0]">
+                <dl className="divide-y divide-[#D5DDD0] dark:divide-[#35483C] border-y border-[#D5DDD0] dark:border-[#35483C]">
                   <div className="py-4">
-                    <dt className="font-display text-sm font-bold text-[#26332D]">Temperatura y humedad por zona</dt>
-                    <dd className="text-xs sm:text-sm text-[#4F5D56] mt-1">
+                    <dt className="font-display text-sm font-bold text-[#26332D] dark:text-[#EDF2E9]">Temperatura y humedad por zona</dt>
+                    <dd className="text-xs sm:text-sm text-[#4F5D56] dark:text-[#B4C5B9] mt-1">
                       Consulta el estado actual de cada sector del invernadero desde cualquier pantalla.
                     </dd>
                   </div>
 
                   <div className="py-4">
-                    <dt className="font-display text-sm font-bold text-[#26332D]">Avisos cuando las condiciones cambien</dt>
-                    <dd className="text-xs sm:text-sm text-[#4F5D56] mt-1">
+                    <dt className="font-display text-sm font-bold text-[#26332D] dark:text-[#EDF2E9]">Avisos cuando las condiciones cambien</dt>
+                    <dd className="text-xs sm:text-sm text-[#4F5D56] dark:text-[#B4C5B9] mt-1">
                       Recibe alertas claras cuando una lectura salga del rango recomendado para tus plantas.
                     </dd>
                   </div>
 
                   <div className="py-4">
-                    <dt className="font-display text-sm font-bold text-[#26332D]">Cambios fuera de lo normal</dt>
-                    <dd className="text-xs sm:text-sm text-[#4F5D56] mt-1">
+                    <dt className="font-display text-sm font-bold text-[#26332D] dark:text-[#EDF2E9]">Cambios fuera de lo normal</dt>
+                    <dd className="text-xs sm:text-sm text-[#4F5D56] dark:text-[#B4C5B9] mt-1">
                       Identifica comportamientos inusuales antes de que afecten el desarrollo del cultivo.
                     </dd>
                   </div>
 
                   <div className="py-4">
-                    <dt className="font-display text-sm font-bold text-[#26332D]">Historial ambiental y reportes</dt>
-                    <dd className="text-xs sm:text-sm text-[#4F5D56] mt-1">
+                    <dt className="font-display text-sm font-bold text-[#26332D] dark:text-[#EDF2E9]">Historial ambiental y reportes</dt>
+                    <dd className="text-xs sm:text-sm text-[#4F5D56] dark:text-[#B4C5B9] mt-1">
                       Revisa cómo han variado las condiciones a lo largo del tiempo y descarga reportes para compartir.
                     </dd>
                   </div>
@@ -555,13 +554,13 @@ export const EnvironmentalLandingPage: React.FC<EnvironmentalLandingPageProps> =
           </section>
 
           {/* 3. PRESENTACIÓN DE FUNCIONALIDADES (COMPOSICIONES VARIADAS EN LENGUAJE CLARO) */}
-          <section id="funcionalidades" className="scroll-mt-24 border-y border-[#D5DDD0] bg-white py-16 sm:py-24 px-4 sm:px-6 lg:px-8">
+          <section id="funcionalidades" className="scroll-mt-24 border-y border-[#D5DDD0] dark:border-[#35483C] dark:border-[#35483C] bg-white dark:bg-[#1D2B23] py-16 sm:py-24 px-4 sm:px-6 lg:px-8">
             <div className="max-w-7xl mx-auto space-y-16 sm:space-y-20">
               <ScrollReveal animation="slide-up" className="max-w-2xl space-y-3">
-                <h2 className="font-display text-3xl sm:text-4xl font-bold text-[#26332D] tracking-tight leading-tight">
+                <h2 className="font-display text-3xl sm:text-4xl font-bold text-[#26332D] dark:text-[#EDF2E9] tracking-tight leading-tight">
                   Todo lo que necesitas para cuidar tus cultivos.
                 </h2>
-                <p className="text-base text-[#4F5D56] leading-relaxed">
+                <p className="text-base text-[#4F5D56] dark:text-[#B4C5B9] leading-relaxed">
                   Observa en vivo el estado de cada zona, atiende avisos a tiempo, revisa cambios fuera de lo normal y consulta el historial ambiental de tus invernaderos.
                 </p>
               </ScrollReveal>
@@ -570,30 +569,30 @@ export const EnvironmentalLandingPage: React.FC<EnvironmentalLandingPageProps> =
               <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12 items-center">
                 <ScrollReveal animation="slide-up" className="lg:col-span-6 space-y-6">
                   <div className="space-y-2">
-                    <h3 className="font-display text-2xl sm:text-3xl font-bold text-[#26332D]">
+                    <h3 className="font-display text-2xl sm:text-3xl font-bold text-[#26332D] dark:text-[#EDF2E9]">
                       Consulta la temperatura y humedad de cada zona
                     </h3>
-                    <p className="text-sm sm:text-base text-[#4F5D56] leading-relaxed">
+                    <p className="text-sm sm:text-base text-[#4F5D56] dark:text-[#B4C5B9] leading-relaxed">
                       Mira cómo cambian las condiciones durante el día sin necesidad de recargar la página y compara cada lectura con los rangos recomendados para tus plantas.
                     </p>
                   </div>
 
-                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-6 pt-4 border-t border-[#D5DDD0]">
+                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-6 pt-4 border-t border-[#D5DDD0] dark:border-[#35483C]">
                     <div>
-                      <div className="flex items-center gap-2 text-sm font-bold text-[#26332D]">
+                      <div className="flex items-center gap-2 text-sm font-bold text-[#26332D] dark:text-[#EDF2E9]">
                         <Thermometer className="size-4 text-[#CB8054]" aria-hidden="true" />
                         <span>Temperatura</span>
                       </div>
-                      <p className="mt-1.5 text-xs sm:text-sm text-[#4F5D56] leading-relaxed">
+                      <p className="mt-1.5 text-xs sm:text-sm text-[#4F5D56] dark:text-[#B4C5B9] leading-relaxed">
                         Define límites mínimos y máximos según la etapa de crecimiento de cada cultivo.
                       </p>
                     </div>
                     <div>
-                      <div className="flex items-center gap-2 text-sm font-bold text-[#26332D]">
+                      <div className="flex items-center gap-2 text-sm font-bold text-[#26332D] dark:text-[#EDF2E9]">
                         <Droplets className="size-4 text-[#43869A]" aria-hidden="true" />
                         <span>Humedad del aire</span>
                       </div>
-                      <p className="mt-1.5 text-xs sm:text-sm text-[#4F5D56] leading-relaxed">
+                      <p className="mt-1.5 text-xs sm:text-sm text-[#4F5D56] dark:text-[#B4C5B9] leading-relaxed">
                         Controla la humedad relativa para evitar exceso de condensación o ambiente demasiado seco.
                       </p>
                     </div>
@@ -601,14 +600,14 @@ export const EnvironmentalLandingPage: React.FC<EnvironmentalLandingPageProps> =
                 </ScrollReveal>
 
                 <ScrollReveal animation="slide-up" delay={80} className="lg:col-span-6 grid grid-cols-2 gap-4">
-                  <div className="overflow-hidden rounded-xl bg-[#F7F8F3]">
+                  <div className="overflow-hidden rounded-xl bg-[#F7F8F3] dark:bg-[#141D19]">
                     <OptimizedImage
                       baseName="module-greenhouse-climate"
                       alt="Control de clima y nebulización dentro del invernadero"
                       className="w-full h-56 sm:h-72 object-cover transition-transform duration-500 hover:scale-[1.03]"
                     />
                   </div>
-                  <div className="overflow-hidden rounded-xl bg-[#F7F8F3] sm:mt-6">
+                  <div className="overflow-hidden rounded-xl bg-[#F7F8F3] dark:bg-[#141D19] sm:mt-6">
                     <OptimizedImage
                       baseName="module-sensors-dht22"
                       alt="Medición de temperatura y humedad relativa en invernadero"
@@ -619,7 +618,7 @@ export const EnvironmentalLandingPage: React.FC<EnvironmentalLandingPageProps> =
               </div>
 
               {/* Banda B: Avisos y cambios fuera de lo normal */}
-              <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12 items-center pt-10 border-t border-[#E6EBE1]">
+              <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12 items-center pt-10 border-t border-[#E6EBE1] dark:border-[#35483C]">
                 <ScrollReveal animation="slide-up" className="lg:col-span-5 order-2 lg:order-1">
                   <div className="overflow-hidden rounded-xl bg-[#164734]">
                     <OptimizedImage
@@ -632,20 +631,20 @@ export const EnvironmentalLandingPage: React.FC<EnvironmentalLandingPageProps> =
 
                 <ScrollReveal animation="slide-up" delay={80} className="lg:col-span-7 order-1 lg:order-2 space-y-6">
                   <div className="space-y-2">
-                    <h3 className="font-display text-2xl sm:text-3xl font-bold text-[#26332D]">
+                    <h3 className="font-display text-2xl sm:text-3xl font-bold text-[#26332D] dark:text-[#EDF2E9]">
                       Recibe avisos e identifica cambios fuera de lo normal
                     </h3>
-                    <p className="text-sm sm:text-base text-[#4F5D56] leading-relaxed">
+                    <p className="text-sm sm:text-base text-[#4F5D56] dark:text-[#B4C5B9] leading-relaxed">
                       Cuando una zona supera los límites definidos o presenta una variación poco habitual, SIMOA te avisa de inmediato y guarda el registro de quién atendió la novedad.
                     </p>
                   </div>
 
-                  <div className="divide-y divide-[#D5DDD0] border-t border-[#D5DDD0]">
+                  <div className="divide-y divide-[#D5DDD0] dark:divide-[#35483C] border-t border-[#D5DDD0] dark:border-[#35483C]">
                     <div className="py-4 flex items-start gap-4">
                       <AlertTriangle className="size-5 text-[#CB8054] shrink-0 mt-0.5" aria-hidden="true" />
                       <div>
-                        <h4 className="font-display text-sm font-bold text-[#26332D]">Alertas claras y ordenadas</h4>
-                        <p className="text-xs sm:text-sm text-[#4F5D56] mt-1 leading-relaxed">
+                        <h4 className="font-display text-sm font-bold text-[#26332D] dark:text-[#EDF2E9]">Alertas claras y ordenadas</h4>
+                        <p className="text-xs sm:text-sm text-[#4F5D56] dark:text-[#B4C5B9] mt-1 leading-relaxed">
                           Registra qué ocurrió, qué acción se tomó y cuándo quedó resuelta cada incidencia en el invernadero.
                         </p>
                       </div>
@@ -653,8 +652,8 @@ export const EnvironmentalLandingPage: React.FC<EnvironmentalLandingPageProps> =
                     <div className="py-4 flex items-start gap-4">
                       <BrainCircuit className="size-5 text-[#43869A] shrink-0 mt-0.5" aria-hidden="true" />
                       <div>
-                        <h4 className="font-display text-sm font-bold text-[#26332D]">Explicación sencilla de variaciones</h4>
-                        <p className="text-xs sm:text-sm text-[#4F5D56] mt-1 leading-relaxed">
+                        <h4 className="font-display text-sm font-bold text-[#26332D] dark:text-[#EDF2E9]">Explicación sencilla de variaciones</h4>
+                        <p className="text-xs sm:text-sm text-[#4F5D56] dark:text-[#B4C5B9] mt-1 leading-relaxed">
                           El sistema resume en palabras claras por qué una lectura se salió de lo habitual y qué revisar primero.
                         </p>
                       </div>
@@ -664,18 +663,18 @@ export const EnvironmentalLandingPage: React.FC<EnvironmentalLandingPageProps> =
               </div>
 
               {/* Banda C: Estado de equipos + Historial y reportes */}
-              <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12 items-center pt-10 border-t border-[#E6EBE1]">
+              <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12 items-center pt-10 border-t border-[#E6EBE1] dark:border-[#35483C]">
                 <ScrollReveal animation="slide-up" className="lg:col-span-6 space-y-6">
                   <div className="space-y-2">
-                    <h3 className="font-display text-2xl sm:text-3xl font-bold text-[#26332D]">
+                    <h3 className="font-display text-2xl sm:text-3xl font-bold text-[#26332D] dark:text-[#EDF2E9]">
                       Conoce el estado de tus equipos y su historial
                     </h3>
-                    <p className="text-sm sm:text-base text-[#4F5D56] leading-relaxed">
+                    <p className="text-sm sm:text-base text-[#4F5D56] dark:text-[#B4C5B9] leading-relaxed">
                       Verifica qué dispositivos están conectados en cada zona, anota revisiones de mantenimiento y descarga reportes para compartir con tu equipo.
                     </p>
                   </div>
 
-                  <ul className="space-y-3 text-sm text-[#26332D]">
+                  <ul className="space-y-3 text-sm text-[#26332D] dark:text-[#EDF2E9]">
                     <li className="flex items-start gap-2.5">
                       <Cpu className="size-4 text-[#164734] shrink-0 mt-1" aria-hidden="true" />
                       <span>
@@ -683,7 +682,7 @@ export const EnvironmentalLandingPage: React.FC<EnvironmentalLandingPageProps> =
                       </span>
                     </li>
                     <li className="flex items-start gap-2.5">
-                      <FileSpreadsheet className="size-4 text-[#738B59] shrink-0 mt-1" aria-hidden="true" />
+                      <FileSpreadsheet className="size-4 text-[#738B59] dark:text-[#A8C58F] shrink-0 mt-1" aria-hidden="true" />
                       <span>
                         <strong>Historial ambiental de tus invernaderos:</strong> filtra por fechas, compara días y exporta reportes en PDF, Excel o CSV.
                       </span>
@@ -692,14 +691,14 @@ export const EnvironmentalLandingPage: React.FC<EnvironmentalLandingPageProps> =
                 </ScrollReveal>
 
                 <ScrollReveal animation="slide-up" delay={80} className="lg:col-span-6 grid grid-cols-1 sm:grid-cols-2 gap-4">
-                  <div className="overflow-hidden rounded-xl bg-[#F7F8F3]">
+                  <div className="overflow-hidden rounded-xl bg-[#F7F8F3] dark:bg-[#141D19]">
                     <OptimizedImage
                       baseName="module-esp32-node"
                       alt="Equipo de medición ambiental para invernaderos"
                       className="w-full h-52 sm:h-60 object-cover transition-transform duration-500 hover:scale-[1.03]"
                     />
                   </div>
-                  <div className="overflow-hidden rounded-xl bg-[#F7F8F3]">
+                  <div className="overflow-hidden rounded-xl bg-[#F7F8F3] dark:bg-[#141D19]">
                     <OptimizedImage
                       baseName="module-mqtt-broker"
                       alt="Envío continuo de lecturas ambientales en la plataforma"
@@ -712,18 +711,18 @@ export const EnvironmentalLandingPage: React.FC<EnvironmentalLandingPageProps> =
           </section>
 
           {/* 4. SECCIÓN «CÓMO FUNCIONA SIMOA» */}
-          <section id="funcionamiento" className="scroll-mt-24 py-16 sm:py-24 px-4 sm:px-6 lg:px-8 bg-[#F7F8F3]">
+          <section id="funcionamiento" className="scroll-mt-24 py-16 sm:py-24 px-4 sm:px-6 lg:px-8 bg-[#F7F8F3] dark:bg-[#141D19]">
             <div className="max-w-7xl mx-auto space-y-12">
               <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-6">
                 <div className="max-w-2xl space-y-3">
-                  <h2 className="font-display text-3xl sm:text-4xl font-bold text-[#26332D] tracking-tight">
+                  <h2 className="font-display text-3xl sm:text-4xl font-bold text-[#26332D] dark:text-[#EDF2E9] tracking-tight">
                     Cómo funciona SIMOA paso a paso
                   </h2>
-                  <p className="text-base text-[#4F5D56] leading-relaxed">
+                  <p className="text-base text-[#4F5D56] dark:text-[#B4C5B9] leading-relaxed">
                     Selecciona cada paso para conocer qué ocurre desde que se toma una lectura en el invernadero hasta que aparece en tu pantalla.
                   </p>
                 </div>
-                <span className="text-xs font-medium text-[#4F5D56]">
+                <span className="text-xs font-medium text-[#4F5D56] dark:text-[#B4C5B9]">
                   Haz clic en cualquier paso para ver el detalle
                 </span>
               </div>
@@ -740,16 +739,16 @@ export const EnvironmentalLandingPage: React.FC<EnvironmentalLandingPageProps> =
                       key={stage.id}
                       type="button"
                       onClick={() => setActiveFlowIndex(idx)}
-                      className="text-left group cursor-pointer rounded-xl p-2 -m-2 transition-colors hover:bg-white/60 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#164734]"
+                      className="text-left group cursor-pointer rounded-xl p-2 -m-2 transition-colors hover:bg-white/60 dark:hover:bg-[#1D2B23] focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#164734]"
                     >
                       <div className="flex items-center gap-3 mb-3.5">
                         <span
                           className={`w-12 h-12 rounded-full shrink-0 flex items-center justify-center border-2 transition-colors duration-200 ${
                             isSelected
-                              ? 'bg-[#164734] border-[#164734] text-white'
+                              ? 'bg-[#164734] dark:bg-[#A8C58F] border-[#164734] dark:border-[#A8C58F] text-white dark:text-[#141D19]'
                               : isPassed
-                              ? 'bg-[#EBF2E4] border-[#164734] text-[#164734]'
-                              : 'bg-white border-[#D5DDD0] text-[#4F5D56] group-hover:border-[#738B59]'
+                              ? 'bg-[#EBF2E4] dark:bg-[#24372C] border-[#164734] dark:border-[#A8C58F] text-[#164734] dark:text-[#A8C58F]'
+                              : 'bg-white dark:bg-[#1D2B23] border-[#D5DDD0] dark:border-[#35483C] dark:border-[#35483C] text-[#4F5D56] dark:text-[#B4C5B9] group-hover:border-[#738B59]'
                           }`}
                         >
                           <Icon className="size-5" aria-hidden="true" />
@@ -765,24 +764,24 @@ export const EnvironmentalLandingPage: React.FC<EnvironmentalLandingPageProps> =
                       </div>
                       <h3
                         className={`font-display text-base font-bold transition-colors ${
-                          isSelected ? 'text-[#164734]' : 'text-[#26332D]'
+                          isSelected ? 'text-[#164734]' : 'text-[#26332D] dark:text-[#EDF2E9]'
                         }`}
                       >
                         {stage.title}
                       </h3>
-                      <p className="text-xs text-[#4F5D56] mt-1 leading-relaxed">{stage.short}</p>
+                      <p className="text-xs text-[#4F5D56] dark:text-[#B4C5B9] mt-1 leading-relaxed">{stage.short}</p>
                     </button>
                   );
                 })}
               </div>
 
               {/* Panel explicativo de la etapa seleccionada + distinción virtual vs físico */}
-              <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 pt-6 border-t border-[#D5DDD0]">
+              <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 pt-6 border-t border-[#D5DDD0] dark:border-[#35483C]">
                 <div className="lg:col-span-7 space-y-2">
-                  <h3 className="font-display text-xl sm:text-2xl font-bold text-[#26332D]">
+                  <h3 className="font-display text-xl sm:text-2xl font-bold text-[#26332D] dark:text-[#EDF2E9]">
                     {activeStage.title}
                   </h3>
-                  <p className="text-sm sm:text-base text-[#4F5D56] leading-relaxed">
+                  <p className="text-sm sm:text-base text-[#4F5D56] dark:text-[#B4C5B9] leading-relaxed">
                     {activeStage.detail}
                   </p>
                 </div>
@@ -791,7 +790,7 @@ export const EnvironmentalLandingPage: React.FC<EnvironmentalLandingPageProps> =
                   <p className="font-display text-sm font-bold text-[#164734]">
                     Equipos virtuales hoy · Equipos físicos mañana
                   </p>
-                  <p className="text-xs sm:text-sm text-[#4F5D56] leading-relaxed">
+                  <p className="text-xs sm:text-sm text-[#4F5D56] dark:text-[#B4C5B9] leading-relaxed">
                     Actualmente SIMOA funciona con equipos simulados que reproducen el comportamiento de un invernadero real para pruebas y demostraciones. Cuando se instalen equipos físicos en campo, se conectarán de la misma manera sin modificar el sistema.
                   </p>
                 </div>
@@ -800,17 +799,17 @@ export const EnvironmentalLandingPage: React.FC<EnvironmentalLandingPageProps> =
           </section>
 
           {/* 5. DEMOSTRACIÓN INTERACTIVA SIN INICIAR SESIÓN */}
-          <section id="demostracion" aria-labelledby="simoa-demo-title" className="scroll-mt-24 py-16 sm:py-24 px-4 sm:px-6 lg:px-8 bg-white border-y border-[#D5DDD0]">
+          <section id="demostracion" aria-labelledby="simoa-demo-title" className="scroll-mt-24 py-16 sm:py-24 px-4 sm:px-6 lg:px-8 bg-white dark:bg-[#1D2B23] border-y border-[#D5DDD0] dark:border-[#35483C] dark:border-[#35483C]">
             <div className="max-w-7xl mx-auto space-y-8">
               <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-4">
                 <div className="space-y-2 max-w-2xl">
-                  <span className="inline-flex items-center gap-2 text-xs font-semibold text-[#9F5328] bg-[#FDF4ED] border border-[#EBD5C5] px-2.5 py-1 rounded-md">
+                  <span className="inline-flex items-center gap-2 text-xs font-semibold text-[#9F5328] dark:text-[#F0B896] bg-[#FDF4ED] dark:bg-[#2D221C] border border-[#EBD5C5] dark:border-[#5C4435] px-2.5 py-1 rounded-md">
                     Demostración simulada ilustrativa · Sin datos privados
                   </span>
-                  <h2 id="simoa-demo-title" className="font-display text-3xl sm:text-4xl font-bold text-[#26332D] tracking-tight">
+                  <h2 id="simoa-demo-title" className="font-display text-3xl sm:text-4xl font-bold text-[#26332D] dark:text-[#EDF2E9] tracking-tight">
                     Explora cómo responde el monitoreo
                   </h2>
-                  <p className="text-sm sm:text-base text-[#4F5D56]">
+                  <p className="text-sm sm:text-base text-[#4F5D56] dark:text-[#B4C5B9]">
                     Selecciona una zona del invernadero y alterna entre operación estable y un ejemplo de aviso por temperatura elevada.
                   </p>
                 </div>
@@ -821,8 +820,8 @@ export const EnvironmentalLandingPage: React.FC<EnvironmentalLandingPageProps> =
                     onClick={() => setDemoAlertMode(false)}
                     className={`cursor-pointer rounded-lg px-3.5 py-2 text-xs font-semibold border transition-colors ${
                       !demoAlertMode
-                        ? 'bg-[#164734] text-white border-[#164734]'
-                        : 'bg-[#F7F8F3] text-[#26332D] border-[#D5DDD0] hover:bg-[#EBF2E4]'
+                        ? 'bg-[#164734] dark:bg-[#A8C58F] text-white dark:text-[#141D19] border-[#164734] dark:border-[#A8C58F]'
+                        : 'bg-[#F7F8F3] dark:bg-[#141D19] text-[#26332D] dark:text-[#EDF2E9] border-[#D5DDD0] dark:border-[#35483C] hover:bg-[#EBF2E4]'
                     }`}
                   >
                     Condición normal
@@ -833,7 +832,7 @@ export const EnvironmentalLandingPage: React.FC<EnvironmentalLandingPageProps> =
                     className={`cursor-pointer rounded-lg px-3.5 py-2 text-xs font-semibold border transition-colors ${
                       demoAlertMode
                         ? 'bg-[#9F5328] text-white border-[#9F5328]'
-                        : 'bg-[#F7F8F3] text-[#26332D] border-[#D5DDD0] hover:bg-[#FDF4ED]'
+                        : 'bg-[#F7F8F3] dark:bg-[#141D19] text-[#26332D] dark:text-[#EDF2E9] border-[#D5DDD0] dark:border-[#35483C] hover:bg-[#FDF4ED] dark:bg-[#2D221C]'
                     }`}
                   >
                     Simular alerta térmica
@@ -842,7 +841,7 @@ export const EnvironmentalLandingPage: React.FC<EnvironmentalLandingPageProps> =
               </div>
 
               {/* Selector de las 4 zonas del invernadero */}
-              <div className="flex flex-wrap gap-2 border-b border-[#E6EBE1] pb-4" role="tablist" aria-label="Zonas de demostración">
+              <div className="flex flex-wrap gap-2 border-b border-[#E6EBE1] dark:border-[#35483C] pb-4" role="tablist" aria-label="Zonas de demostración">
                 {DEMO_ZONES.map((zone) => {
                   const selected = zone.id === activeDemoZone.id;
                   return (
@@ -857,8 +856,8 @@ export const EnvironmentalLandingPage: React.FC<EnvironmentalLandingPageProps> =
                       }}
                       className={`cursor-pointer rounded-lg px-3.5 py-2 text-xs sm:text-sm font-semibold transition-colors ${
                         selected
-                          ? 'bg-[#EBF2E4] text-[#164734] border border-[#738B59]'
-                          : 'bg-[#F7F8F3] text-[#4F5D56] border border-transparent hover:text-[#26332D]'
+                          ? 'bg-[#EBF2E4] dark:bg-[#24372C] text-[#164734] dark:text-[#A8C58F] border border-[#738B59] dark:border-[#A8C58F]'
+                          : 'bg-[#F7F8F3] dark:bg-[#141D19] text-[#4F5D56] dark:text-[#B4C5B9] border border-transparent hover:text-[#26332D] dark:text-[#EDF2E9]'
                       }`}
                     >
                       {zone.name}
@@ -871,46 +870,46 @@ export const EnvironmentalLandingPage: React.FC<EnvironmentalLandingPageProps> =
                 {/* Indicadores + alerta de ejemplo */}
                 <div className="lg:col-span-4 space-y-5">
                   <div className="grid grid-cols-2 gap-4">
-                    <div className="rounded-xl border border-[#EBD5C5] bg-[#FDF4ED]/50 p-4">
-                      <div className="flex items-center justify-between text-xs font-semibold text-[#9F5328]">
+                    <div className="rounded-xl border border-[#EBD5C5] dark:border-[#5C4435] bg-[#FDF4ED] dark:bg-[#2D221C]/50 dark:bg-[#24372C] p-4">
+                      <div className="flex items-center justify-between text-xs font-semibold text-[#9F5328] dark:text-[#F0B896]">
                         <span>Temperatura</span>
                         <Thermometer className="size-4 text-[#CB8054]" aria-hidden="true" />
                       </div>
-                      <p className="mt-2 font-display text-3xl font-bold tabular-nums text-[#26332D]">
+                      <p className="mt-2 font-display text-3xl font-bold tabular-nums text-[#26332D] dark:text-[#EDF2E9]">
                         {currentTemp.toFixed(1)} <span className="text-base font-semibold text-[#CB8054]">°C</span>
                       </p>
-                      <p className="mt-1 text-[11px] text-[#4F5D56]">Ideal: {activeDemoZone.rangeTemp}</p>
+                      <p className="mt-1 text-[11px] text-[#4F5D56] dark:text-[#B4C5B9]">Ideal: {activeDemoZone.rangeTemp}</p>
                     </div>
 
-                    <div className="rounded-xl border border-[#C8DDE3] bg-[#EDF5F7]/60 p-4">
-                      <div className="flex items-center justify-between text-xs font-semibold text-[#2D6070]">
+                    <div className="rounded-xl border border-[#C8DDE3] dark:border-[#35525C] bg-[#EDF5F7]/60 dark:bg-[#24372C] p-4">
+                      <div className="flex items-center justify-between text-xs font-semibold text-[#2D6070] dark:text-[#7CC4D9]">
                         <span>Humedad</span>
                         <Droplets className="size-4 text-[#43869A]" aria-hidden="true" />
                       </div>
-                      <p className="mt-2 font-display text-3xl font-bold tabular-nums text-[#26332D]">
+                      <p className="mt-2 font-display text-3xl font-bold tabular-nums text-[#26332D] dark:text-[#EDF2E9]">
                         {currentHum.toFixed(1)} <span className="text-base font-semibold text-[#43869A]">%</span>
                       </p>
-                      <p className="mt-1 text-[11px] text-[#4F5D56]">Ideal: {activeDemoZone.rangeHum}</p>
+                      <p className="mt-1 text-[11px] text-[#4F5D56] dark:text-[#B4C5B9]">Ideal: {activeDemoZone.rangeHum}</p>
                     </div>
                   </div>
 
                   {demoAlertMode ? (
-                    <div role="status" className="rounded-xl border border-[#EBD5C5] bg-[#FDF4ED] p-4 space-y-1.5">
-                      <div className="flex items-center gap-2 text-xs font-bold text-[#9F5328]">
+                    <div role="status" className="rounded-xl border border-[#EBD5C5] dark:border-[#5C4435] bg-[#FDF4ED] dark:bg-[#2D221C] p-4 space-y-1.5">
+                      <div className="flex items-center gap-2 text-xs font-bold text-[#9F5328] dark:text-[#F0B896]">
                         <AlertTriangle className="size-4 shrink-0" aria-hidden="true" />
                         <span>Ejemplo de alerta ambiental · {activeDemoZone.name}</span>
                       </div>
-                      <p className="text-xs text-[#26332D] leading-relaxed">
+                      <p className="text-xs text-[#26332D] dark:text-[#EDF2E9] leading-relaxed">
                         Temperatura de <strong>{currentTemp.toFixed(1)} °C</strong> supera el rango esperado ({activeDemoZone.rangeTemp}). Se recomienda verificar ventilación o sombreado.
                       </p>
                     </div>
                   ) : (
-                    <div role="status" className="rounded-xl border border-[#C7D9B7] bg-[#EBF2E4]/70 p-4 space-y-1.5">
+                    <div role="status" className="rounded-xl border border-[#C7D9B7] dark:border-[#35483C] bg-[#EBF2E4]/70 dark:bg-[#24372C] p-4 space-y-1.5">
                       <div className="flex items-center gap-2 text-xs font-bold text-[#164734]">
                         <CheckCircle2 className="size-4 shrink-0" aria-hidden="true" />
                         <span>Condición estable · {activeDemoZone.stage}</span>
                       </div>
-                      <p className="text-xs text-[#4F5D56] leading-relaxed">
+                      <p className="text-xs text-[#4F5D56] dark:text-[#B4C5B9] leading-relaxed">
                         Las variables simuladas permanecen dentro del rango definido para {activeDemoZone.name}.
                       </p>
                     </div>
@@ -918,16 +917,16 @@ export const EnvironmentalLandingPage: React.FC<EnvironmentalLandingPageProps> =
                 </div>
 
                 {/* Gráfica interactiva SVG */}
-                <div className="lg:col-span-8 rounded-xl border border-[#D5DDD0] bg-[#F7F8F3] p-4 sm:p-5 space-y-3">
+                <div className="lg:col-span-8 rounded-xl border border-[#D5DDD0] dark:border-[#35483C] bg-[#F7F8F3] dark:bg-[#141D19] p-4 sm:p-5 space-y-3">
                   <div className="flex flex-wrap items-center justify-between gap-2 text-xs">
-                    <span className="font-display font-bold text-[#26332D]">
+                    <span className="font-display font-bold text-[#26332D] dark:text-[#EDF2E9]">
                       Tendencia ilustrativa · {activeDemoZone.name}
                     </span>
                     <div className="flex items-center gap-4 text-[11px] font-semibold">
-                      <span className="inline-flex items-center gap-1.5 text-[#9F5328]">
+                      <span className="inline-flex items-center gap-1.5 text-[#9F5328] dark:text-[#F0B896]">
                         <span className="w-2.5 h-2.5 rounded-full bg-[#CB8054]" /> Temperatura (°C)
                       </span>
-                      <span className="inline-flex items-center gap-1.5 text-[#2D6070]">
+                      <span className="inline-flex items-center gap-1.5 text-[#2D6070] dark:text-[#7CC4D9]">
                         <span className="w-2.5 h-2.5 rounded-full bg-[#43869A]" /> Humedad (%)
                       </span>
                     </div>
@@ -1021,17 +1020,17 @@ export const EnvironmentalLandingPage: React.FC<EnvironmentalLandingPageProps> =
                       })}
                     </svg>
 
-                    <div className="mt-2 min-h-[24px] flex items-center justify-between text-xs text-[#4F5D56] border-t border-[#E6EBE1] pt-2">
+                    <div className="mt-2 min-h-[24px] flex items-center justify-between text-xs text-[#4F5D56] dark:text-[#B4C5B9] border-t border-[#E6EBE1] dark:border-[#35483C] pt-2">
                       {hoveredPointIdx !== null ? (
-                        <span className="font-medium text-[#26332D]">
+                        <span className="font-medium text-[#26332D] dark:text-[#EDF2E9]">
                           Hora {activeSeries[hoveredPointIdx].time} ·{' '}
-                          <strong className="text-[#9F5328]">{activeSeries[hoveredPointIdx].temp.toFixed(1)} °C</strong> ·{' '}
-                          <strong className="text-[#2D6070]">{activeSeries[hoveredPointIdx].hum.toFixed(1)} %</strong>
+                          <strong className="text-[#9F5328] dark:text-[#F0B896]">{activeSeries[hoveredPointIdx].temp.toFixed(1)} °C</strong> ·{' '}
+                          <strong className="text-[#2D6070] dark:text-[#7CC4D9]">{activeSeries[hoveredPointIdx].hum.toFixed(1)} %</strong>
                         </span>
                       ) : (
                         <span>Pasa el cursor sobre los puntos de la gráfica para consultar cada lectura simulada.</span>
                       )}
-                      <span className="text-[11px] text-[#738B59]">Simulación ilustrativa</span>
+                      <span className="text-[11px] text-[#738B59] dark:text-[#A8C58F]">Simulación ilustrativa</span>
                     </div>
                   </div>
                 </div>
@@ -1040,21 +1039,21 @@ export const EnvironmentalLandingPage: React.FC<EnvironmentalLandingPageProps> =
           </section>
 
           {/* 6. BENEFICIOS CLAVE (DISEÑO EDITORIAL ABIERTO EN LENGUAJE SENCILLO) */}
-          <section id="tecnologias" className="scroll-mt-24 py-16 sm:py-20 px-4 sm:px-6 lg:px-8 bg-[#F7F8F3]">
+          <section id="tecnologias" className="scroll-mt-24 py-16 sm:py-20 px-4 sm:px-6 lg:px-8 bg-[#F7F8F3] dark:bg-[#141D19]">
             <div className="max-w-7xl mx-auto space-y-10">
               <div className="max-w-2xl space-y-2">
-                <h2 className="font-display text-3xl sm:text-4xl font-bold text-[#26332D] tracking-tight">
+                <h2 className="font-display text-3xl sm:text-4xl font-bold text-[#26332D] dark:text-[#EDF2E9] tracking-tight">
                   Pensado para el trabajo diario en invernaderos
                 </h2>
               </div>
 
-              <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-8 border-t border-[#D5DDD0] pt-8">
+              <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-8 border-t border-[#D5DDD0] dark:border-[#35483C] pt-8">
                 <div className="space-y-2">
                   <div className="flex items-center gap-2 text-[#164734] font-display font-bold text-base">
-                    <Radio className="size-4 text-[#738B59]" aria-hidden="true" />
+                    <Radio className="size-4 text-[#738B59] dark:text-[#A8C58F]" aria-hidden="true" />
                     <span>Información actualizada</span>
                   </div>
-                  <p className="text-xs sm:text-sm text-[#4F5D56] leading-relaxed">
+                  <p className="text-xs sm:text-sm text-[#4F5D56] dark:text-[#B4C5B9] leading-relaxed">
                     Consulta los cambios de temperatura y humedad al instante sin recargar la pantalla.
                   </p>
                 </div>
@@ -1064,7 +1063,7 @@ export const EnvironmentalLandingPage: React.FC<EnvironmentalLandingPageProps> =
                     <Database className="size-4 text-[#43869A]" aria-hidden="true" />
                     <span>Historial resguardado</span>
                   </div>
-                  <p className="text-xs sm:text-sm text-[#4F5D56] leading-relaxed">
+                  <p className="text-xs sm:text-sm text-[#4F5D56] dark:text-[#B4C5B9] leading-relaxed">
                     Cada lectura queda guardada para comparar temporadas y generar reportes cuando los necesites.
                   </p>
                 </div>
@@ -1074,7 +1073,7 @@ export const EnvironmentalLandingPage: React.FC<EnvironmentalLandingPageProps> =
                     <BrainCircuit className="size-4 text-[#CB8054]" aria-hidden="true" />
                     <span>Detección temprana</span>
                   </div>
-                  <p className="text-xs sm:text-sm text-[#4F5D56] leading-relaxed">
+                  <p className="text-xs sm:text-sm text-[#4F5D56] dark:text-[#B4C5B9] leading-relaxed">
                     Identifica variaciones fuera de lo normal con explicaciones claras para actuar a tiempo.
                   </p>
                 </div>
@@ -1084,7 +1083,7 @@ export const EnvironmentalLandingPage: React.FC<EnvironmentalLandingPageProps> =
                     <Activity className="size-4 text-[#164734]" aria-hidden="true" />
                     <span>Acceso por perfil</span>
                   </div>
-                  <p className="text-xs sm:text-sm text-[#4F5D56] leading-relaxed">
+                  <p className="text-xs sm:text-sm text-[#4F5D56] dark:text-[#B4C5B9] leading-relaxed">
                     Cada integrante del equipo accede de forma segura a las herramientas que corresponden a su labor.
                   </p>
                 </div>
@@ -1094,8 +1093,8 @@ export const EnvironmentalLandingPage: React.FC<EnvironmentalLandingPageProps> =
 
           {/* 7. CONTACTO */}
           <section id="contacto" aria-labelledby="simoa-contact-title" className="scroll-mt-24 px-4 pb-16 sm:px-6 lg:px-8">
-            <div className="mx-auto grid max-w-7xl overflow-hidden rounded-2xl border border-[#D5DDD0] bg-white md:grid-cols-[minmax(0,2fr)_minmax(0,3fr)]">
-              <div className="bg-[#164734] px-6 py-8 text-[#F7F8F3] sm:px-10 sm:py-10">
+            <div className="mx-auto grid max-w-7xl overflow-hidden rounded-2xl border border-[#D5DDD0] dark:border-[#35483C] dark:border-[#35483C] bg-white dark:bg-[#1D2B23] md:grid-cols-[minmax(0,2fr)_minmax(0,3fr)]">
+              <div className="bg-[#164734] dark:bg-[#24372C] px-6 py-8 text-[#F7F8F3] sm:px-10 sm:py-10">
                 <h2 id="simoa-contact-title" className="font-display text-3xl font-bold leading-tight tracking-tight sm:text-4xl">
                   Contacto
                 </h2>
@@ -1129,10 +1128,10 @@ export const EnvironmentalLandingPage: React.FC<EnvironmentalLandingPageProps> =
               </div>
 
               <div className="min-w-0 px-6 py-8 sm:px-10 sm:py-10">
-                <h3 id="simoa-contact-form-title" className="font-display text-2xl font-bold tracking-tight text-[#26332D]">
+                <h3 id="simoa-contact-form-title" className="font-display text-2xl font-bold tracking-tight text-[#26332D] dark:text-[#EDF2E9]">
                   Asesoría o información del proyecto
                 </h3>
-                <p id="simoa-contact-preview" className="mt-2 text-sm leading-relaxed text-[#4F5D56]">
+                <p id="simoa-contact-preview" className="mt-2 text-sm leading-relaxed text-[#4F5D56] dark:text-[#B4C5B9]">
                   Formulario de demostración local. Los datos ingresados permanecen en esta página.
                 </p>
 
@@ -1143,7 +1142,7 @@ export const EnvironmentalLandingPage: React.FC<EnvironmentalLandingPageProps> =
                   onChange={() => setContactSubmitted(false)}
                   className="mt-6 grid gap-4 text-sm"
                 >
-                  <label className="grid gap-1.5 font-semibold text-[#26332D]">
+                  <label className="grid gap-1.5 font-semibold text-[#26332D] dark:text-[#EDF2E9]">
                     Tipo de zona o invernadero
                     <select name="space" defaultValue="" required className={contactFieldClass}>
                       <option value="" disabled>Selecciona una opción</option>
@@ -1155,17 +1154,17 @@ export const EnvironmentalLandingPage: React.FC<EnvironmentalLandingPageProps> =
                   </label>
 
                   <div className="grid gap-4 lg:grid-cols-2">
-                    <label className="grid min-w-0 gap-1.5 font-semibold text-[#26332D]">
+                    <label className="grid min-w-0 gap-1.5 font-semibold text-[#26332D] dark:text-[#EDF2E9]">
                       Nombre o institución
                       <input name="name" type="text" autoComplete="section-contact name" required className={contactFieldClass} />
                     </label>
-                    <label className="grid min-w-0 gap-1.5 font-semibold text-[#26332D]">
+                    <label className="grid min-w-0 gap-1.5 font-semibold text-[#26332D] dark:text-[#EDF2E9]">
                       Correo electrónico
                       <input name="email" type="email" autoComplete="section-contact email" required className={contactFieldClass} />
                     </label>
                   </div>
 
-                  <label className="grid gap-1.5 font-semibold text-[#26332D]">
+                  <label className="grid gap-1.5 font-semibold text-[#26332D] dark:text-[#EDF2E9]">
                     Detalles del espacio
                     <textarea
                       name="details"
@@ -1174,7 +1173,7 @@ export const EnvironmentalLandingPage: React.FC<EnvironmentalLandingPageProps> =
                       aria-describedby="simoa-contact-details-hint"
                       className={contactFieldClass + ' resize-y'}
                     />
-                    <span id="simoa-contact-details-hint" className="font-normal text-[#4F5D56]">
+                    <span id="simoa-contact-details-hint" className="font-normal text-[#4F5D56] dark:text-[#B4C5B9]">
                       Describe el espacio de cultivo y las variables que necesitas supervisar.
                     </span>
                   </label>
@@ -1182,7 +1181,7 @@ export const EnvironmentalLandingPage: React.FC<EnvironmentalLandingPageProps> =
                   <div className="flex flex-wrap items-center gap-3">
                     <button
                       type="submit"
-                      className="inline-flex cursor-pointer items-center gap-2 rounded-lg bg-[#164734] px-5 py-3 font-bold text-white transition-colors hover:bg-[#1F5B44] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#164734]"
+                      className="inline-flex cursor-pointer items-center gap-2 rounded-lg bg-[#164734] dark:bg-[#A8C58F] px-5 py-3 font-bold text-white dark:text-[#141D19] transition-colors hover:bg-[#1F5B44] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#164734]"
                     >
                       Probar envío
                       <Send className="size-4 text-[#A8C58F]" aria-hidden="true" />
@@ -1204,22 +1203,21 @@ export const EnvironmentalLandingPage: React.FC<EnvironmentalLandingPageProps> =
           onClick={(e) => handleSectionNavigate(e, 'inicio', 'inicio')}
           aria-label="Volver arriba"
           title="Volver arriba"
-          className="fixed right-4 bottom-4 z-50 grid size-11 place-items-center rounded-full border border-[#164734] bg-[#A8C58F] text-[#164734] shadow-md transition-colors hover:bg-[#F7F8F3] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#164734] sm:right-6 sm:bottom-6"
+          className="fixed right-4 bottom-4 z-50 grid size-11 place-items-center rounded-full border border-[#164734] bg-[#A8C58F] text-[#164734] shadow-md transition-colors hover:bg-[#F7F8F3] dark:bg-[#141D19] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#164734] sm:right-6 sm:bottom-6"
         >
           <ArrowUp className="size-5" aria-hidden="true" />
         </a>
       )}
 
       {/* FOOTER PROFESIONAL */}
-      <footer className="relative z-10 py-12 bg-[#164734] border-t border-[#738B59]/40 text-[13px] text-[#EBF2E4]">
+      <footer className="relative z-10 py-12 bg-[#164734] dark:bg-[#0F1713] border-t border-[#738B59]/40 dark:border-[#35483C] text-[13px] text-[#EBF2E4]">
         <div className="max-w-7xl mx-auto px-6 space-y-8">
           <div className="grid grid-cols-1 md:grid-cols-3 gap-8">
             <div className="space-y-3">
-              <div className="inline-block px-3.5 py-2 rounded-lg bg-[#F7F8F3] border border-[#D5DDD0]">
-                <img
-                  src="/assets/images/simoa-logo.webp"
-                  alt="SIMOA - Sistema Inteligente de Monitoreo Ambiental"
-                  className="w-[150px] h-auto object-contain"
+              <div className="inline-block py-1">
+                <SimoaLogo
+                  forceDarkBackground
+                  className="w-[160px] h-auto object-contain"
                 />
               </div>
               <p className="text-[12px] text-[#EBF2E4]/90 leading-relaxed max-w-xs">

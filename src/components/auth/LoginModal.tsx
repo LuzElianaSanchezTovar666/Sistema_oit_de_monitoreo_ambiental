@@ -12,6 +12,7 @@ import {
 import { Usuario } from '../../types/iot';
 import { fetchCurrentUser, loginWithCredentials } from '../../services/authService';
 import { ThemeToggle } from '../common/ThemeToggle';
+import { SimoaLogo } from '../common/SimoaLogo';
 
 interface LoginModalProps {
   isOpen: boolean;
@@ -88,12 +89,8 @@ export const LoginModal: React.FC<LoginModalProps> = ({
         {/* Panel izquierdo — Identidad Oficial SIMOA */}
         <div className="md:col-span-5 bg-[#EBF2E4] dark:bg-[#24372C] text-[#26332D] dark:text-[#EDF2E9] p-8 sm:p-10 flex flex-col justify-center border-b md:border-b-0 md:border-r border-[#D5DFD2] dark:border-[#35483C]">
           <div className="space-y-4">
-            <div className="inline-flex items-center gap-3 dark:bg-[#F7F8F3] dark:px-3 dark:py-1.5 dark:rounded-lg">
-              <img
-                src="/assets/images/simoa-logo.webp"
-                alt="SIMOA"
-                className="h-10 w-auto object-contain"
-              />
+            <div className="inline-flex items-center gap-3">
+              <SimoaLogo className="h-11 w-auto object-contain" />
             </div>
             <h2 className="font-display text-[24px] font-bold text-[#164734] dark:text-[#A8C58F] leading-tight pt-2">
               Monitoreo ambiental SIMOA
