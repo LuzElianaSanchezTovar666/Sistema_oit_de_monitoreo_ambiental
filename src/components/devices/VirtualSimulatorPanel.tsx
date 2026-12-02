@@ -42,6 +42,7 @@ export const VirtualSimulatorPanel: React.FC<VirtualSimulatorPanelProps> = ({
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState('');
 
+  const [scope, setScope] = useState<'ALL' | 'ZONE' | 'DEVICE' | 'SENSOR'>('ALL');
   const [selectedZone, setSelectedZone] = useState('');
   const [selectedDevice, setSelectedDevice] = useState('');
   const [selectedSensor, setSelectedSensor] = useState('');
@@ -58,6 +59,7 @@ export const VirtualSimulatorPanel: React.FC<VirtualSimulatorPanelProps> = ({
       setSimStatus(st);
       setMetadata(meta);
       if (syncForm) {
+        setScope(st.scope || 'ALL');
         setSelectedZone(st.ubicacion_id || locations[0]?.id_ubicacion || '');
         setSelectedDevice(st.dispositivo_id || '');
         setSelectedSensor(st.sensor_id || '');
@@ -98,6 +100,7 @@ export const VirtualSimulatorPanel: React.FC<VirtualSimulatorPanelProps> = ({
     try {
       const next = await controlSimulator({
         action,
+        scope,
         ubicacion_id: selectedZone || undefined,
         dispositivo_id: selectedDevice || undefined,
         sensor_id: selectedSensor || undefined,
@@ -237,8 +240,25 @@ export const VirtualSimulatorPanel: React.FC<VirtualSimulatorPanelProps> = ({
           </div>
         )}
 
-        {/* Configuración de Zona, Dispositivo, Sensor, Escenario, Intervalo y Semilla */}
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 text-xs">
+        {/* Configuración de Alcance, Zona, Dispositivo, Sensor, Escenario, Intervalo y Semilla */}
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 text-xs">
+          <div>
+            <label htmlFor="sim-scope" className="block font-semibold text-slate-700 mb-1">
+              Alcance de simulación
+            </label>
+            <select
+              id="sim-scope"
+              disabled={!canControl}
+              value={scope}
+              onChange={(e) => setScope(e.target.value as 'ALL' | 'ZONE' | 'DEVICE' | 'SENSOR')}
+              className="apple-pill-select w-full px-3 py-2"
+            >
+              <option value="ALL">Todos los equipos (simultáneo)</option>
+              <option value="ZONE">Por zona seleccionada</option>
+              <option value="DEVICE">Por dispositivo específico</option>
+              <option value="SENSOR">Por sensor individual</option>
+            </select>
+          </div>
           <div>
             <label htmlFor="sim-zone" className="block font-semibold text-slate-700 mb-1">
               Zona del invernadero
@@ -420,6 +440,49 @@ export const VirtualSimulatorPanel: React.FC<VirtualSimulatorPanelProps> = ({
             ) : (
               <p className="text-slate-500">Presiona «Iniciar» para comenzar la transmisión vía Node-RED y Mosquitto.</p>
             )}
+          </div>
+        </div>
+
+        {/* Estado individual de los sensores virtuales */}
+        <div className="pt-2 space-y-2.5">
+          <div className="flex items-center justify-between text-xs">
+            <span className="font-bold text-slate-800">Estado de transmisión por sensor</span>
+            <span className="text-slate-500">
+              {simStatus?.status === 'RUNNING'
+                ? `${(simStatus.transmitting_sensor_ids || []).length} transmitiendo en vivo`
+                : 'Todos detenidos'}
+            </span>
+          </div>
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-2.5">
+            {(simStatus?.sensors || []).map((sen) => {
+              const isTransmitting =
+                simStatus?.status === 'RUNNING' &&
+                (simStatus.transmitting_sensor_ids || []).includes(sen.id_sensor);
+              return (
+                <div
+                  key={sen.id_sensor}
+                  className={`rounded-xl border px-3 py-2 text-[11px] flex items-center justify-between gap-2 ${
+                    isTransmitting
+                      ? 'bg-emerald-50/70 border-emerald-200 text-emerald-900'
+                      : 'bg-slate-50 border-slate-200 text-slate-600'
+                  }`}
+                >
+                  <div className="min-w-0">
+                    <p className="font-bold truncate">{sen.identificador}</p>
+                    <p className="text-[10px] opacity-80">{sen.modelo} · {sen.estado}</p>
+                  </div>
+                  <span
+                    className={`px-2 py-0.5 rounded-full text-[10px] font-bold shrink-0 ${
+                      isTransmitting
+                        ? 'bg-emerald-600 text-white'
+                        : 'bg-slate-200 text-slate-600'
+                    }`}
+                  >
+                    {isTransmitting ? 'Transmitiendo' : 'Detenido'}
+                  </span>
+                </div>
+              );
+            })}
           </div>
         </div>
       </section>

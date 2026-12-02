@@ -47,6 +47,7 @@ export interface SimulatorSensorDTO {
 
 export interface SimulatorStatusDTO {
   status: 'RUNNING' | 'PAUSED' | 'STOPPED';
+  scope?: 'ALL' | 'ZONE' | 'DEVICE' | 'SENSOR';
   ubicacion_id: string;
   dispositivo_id: string;
   dispositivo_codigo: string;
@@ -58,6 +59,7 @@ export interface SimulatorStatusDTO {
   step_counter: number;
   last_transmitted: Record<string, any> | null;
   last_transmission_utc: string | null;
+  transmitting_sensor_ids?: string[];
   nodered_synced: boolean;
   nodered_error: string | null;
   scenarios: SimulatorScenarioDTO[];
@@ -86,6 +88,7 @@ export async function fetchSimulatorStatus(): Promise<SimulatorStatusDTO> {
 
 export async function controlSimulator(payload: {
   action: 'start' | 'pause' | 'stop' | 'reset' | 'configure';
+  scope?: 'ALL' | 'ZONE' | 'DEVICE' | 'SENSOR';
   ubicacion_id?: string;
   dispositivo_id?: string;
   sensor_id?: string;
