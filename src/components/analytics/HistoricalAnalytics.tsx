@@ -362,7 +362,7 @@ export const HistoricalAnalytics: React.FC<HistoricalAnalyticsProps> = React.mem
         description="Consulta las lecturas anteriores, revisa promedios por período y exporta reportes en PDF, Excel o CSV."
         icon={<LineChart className="w-5 h-5" />}
         actions={
-          <span className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-white/90 border border-[#b3c9b8] text-[11px] font-semibold text-[#194c34]">
+          <span className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-white/90 border border-[#b3c9b8] text-[11px] font-semibold text-[#164734]">
             <Database className="w-3.5 h-3.5" />
             <span>Datos verificados del servidor</span>
           </span>
@@ -370,7 +370,7 @@ export const HistoricalAnalytics: React.FC<HistoricalAnalyticsProps> = React.mem
       />
 
       {/* Panel de Filtros */}
-      <form onSubmit={handleConsultar} className="bg-white border border-slate-200/85 shadow-[0_8px_28px_rgba(15,23,42,0.05)] p-5 sm:p-6 rounded-[24px] space-y-4">
+      <form onSubmit={handleConsultar} className="bg-white border border-[#D5DDD0] shadow-[0_1px_3px_rgba(22,71,52,0.04)] p-5 sm:p-6 rounded-2xl space-y-4">
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3">
           <div>
             <label htmlFor="rf10-ubi" className="block text-xs text-slate font-medium mb-1">
@@ -634,10 +634,10 @@ export const HistoricalAnalytics: React.FC<HistoricalAnalyticsProps> = React.mem
 
       {/* Tarjetas KPI Consolidadas (sobre todos los registros filtrados) */}
       <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-        <div className="bg-white rounded-[22px] border border-orange-200/80 shadow-[0_8px_28px_rgba(15,23,42,0.05)] p-5 space-y-2.5">
+        <div className="bg-white rounded-xl border border-orange-200/80 shadow-[0_1px_3px_rgba(22,71,52,0.04)] p-5 space-y-2.5">
           <div className="flex items-center justify-between">
             <span className="text-xs font-bold text-slate-700 flex items-center gap-2">
-              <span className="w-7 h-7 rounded-xl bg-orange-50 text-orange-600 border border-orange-200 flex items-center justify-center">
+              <span className="w-7 h-7 rounded-xl bg-orange-50 text-[#CB8054] border border-orange-200 flex items-center justify-center">
                 <Thermometer className="w-4 h-4" />
               </span>
               Temperatura (°C)
@@ -646,7 +646,7 @@ export const HistoricalAnalytics: React.FC<HistoricalAnalyticsProps> = React.mem
               {tempStats?.muestras ?? 0} lecturas
             </span>
           </div>
-          <div className="text-2xl font-bold text-orange-600 tabular-nums">
+          <div className="text-2xl font-bold text-[#CB8054] tabular-nums">
             {tempStats?.promedio !== null && tempStats?.promedio !== undefined
               ? `${tempStats.promedio.toFixed(2)} °C`
               : 'Sin datos'}
@@ -669,10 +669,10 @@ export const HistoricalAnalytics: React.FC<HistoricalAnalyticsProps> = React.mem
           </div>
         </div>
 
-        <div className="bg-white rounded-[22px] border border-sky-200/80 shadow-[0_8px_28px_rgba(15,23,42,0.05)] p-5 space-y-2.5">
+        <div className="bg-white rounded-xl border border-sky-200/80 shadow-[0_1px_3px_rgba(22,71,52,0.04)] p-5 space-y-2.5">
           <div className="flex items-center justify-between">
             <span className="text-xs font-bold text-slate-700 flex items-center gap-2">
-              <span className="w-7 h-7 rounded-xl bg-sky-50 text-sky-600 border border-sky-200 flex items-center justify-center">
+              <span className="w-7 h-7 rounded-xl bg-sky-50 text-[#43869A] border border-sky-200 flex items-center justify-center">
                 <Droplets className="w-4 h-4" />
               </span>
               Humedad del aire (%)
@@ -681,7 +681,7 @@ export const HistoricalAnalytics: React.FC<HistoricalAnalyticsProps> = React.mem
               {humStats?.muestras ?? 0} lecturas
             </span>
           </div>
-          <div className="text-2xl font-bold text-sky-600 tabular-nums">
+          <div className="text-2xl font-bold text-[#43869A] tabular-nums">
             {humStats?.promedio !== null && humStats?.promedio !== undefined
               ? `${humStats.promedio.toFixed(2)} %`
               : 'Sin datos'}

@@ -37,7 +37,7 @@
   --color-burnt-badge-wash: #E8F5E9;
 
   /* Typography — Font Families */
-  --font-sf-pro-display: 'Inter', ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+  --font-sf-pro-display: 'Manrope', 'Inter', ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
   --font-sf-pro-text: 'Inter', ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
 
   /* Typography — Scale */
@@ -148,7 +148,7 @@
   --color-burnt-badge-wash: #E8F5E9;
 
   /* Typography */
-  --font-sf-pro-display: 'Inter', ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+  --font-sf-pro-display: 'Manrope', 'Inter', ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
   --font-sf-pro-text: 'Inter', ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
 
   /* Border Radius */
@@ -167,23 +167,25 @@
 
 @layer base {
   html {
-    background-color: #F2F8F4;
-    color: #0D3B1E;
+    background-color: #F7F8F3;
+    color: #26332D;
     font-family: var(--font-sf-pro-text);
     -webkit-font-smoothing: antialiased;
     -moz-osx-font-smoothing: grayscale;
+    scroll-behavior: smooth;
   }
 
   body {
-    background-color: #F2F8F4;
-    color: #0D3B1E;
+    background-color: #F7F8F3;
+    color: #26332D;
     font-family: var(--font-sf-pro-text);
-    letter-spacing: -0.224px;
+    letter-spacing: -0.01em;
   }
 
-  h1, h2, h3, .font-display {
+  h1, h2, h3, h4, .font-display {
     font-family: var(--font-sf-pro-display);
-    font-weight: 600;
+    font-weight: 700;
+    letter-spacing: -0.02em;
   }
 
   code, kbd, samp, pre, .font-mono {
@@ -192,7 +194,7 @@
 
   select option {
     background-color: #FFFFFF;
-    color: #0D3B1E;
+    color: #26332D;
   }
 }
 
@@ -433,41 +435,45 @@
 
 /* Alias usados por la consola y por los componentes de telemetría. */
 @theme static {
-  /* Verdes compartidos por la portada y la consola. */
-  --color-brand-forest: #194c34;
-  --color-garden-deep: #123729;
-  --color-garden-paper: #fafbf6;
-  --color-garden-mint: #eaf4e7;
-  --color-garden-sage: #d7e7d8;
-  --color-garden-fern: #afc9ae;
-  --color-garden-edge: #78987e;
-  --color-garden-leaf: #a8d183;
-  --color-garden-border: #b3c9b8;
-  --color-garden-temperature: #447233;
-  --color-garden-humidity: #245b4a;
-  --color-brand-yellow: #fff3c9;
-  --color-brand-yellow-border: #d3b76b;
-  --color-brand-gold: #634606;
-  --color-console-sidebar: #123729;
-  --color-console-sidebar-panel: #1b4836;
-  --color-console-sidebar-active: #326648;
-  --color-console-sidebar-border: #729d7d;
-  --color-console-sidebar-muted: #eaf4e7;
-  --color-console-sidebar-status: #bce6c8;
+  /* Paleta AgroTech Editorial SIMOA */
+  --color-brand-forest: #164734;
+  --color-garden-deep: #26332D;
+  --color-garden-paper: #F7F8F3;
+  --color-garden-olive: #738B59;
+  --color-garden-mint: #EBF2E4;
+  --color-garden-sage: #D7E4CE;
+  --color-garden-fern: #C7D9B7;
+  --color-garden-edge: #738B59;
+  --color-garden-leaf: #A8C58F;
+  --color-garden-border: #D5DDD0;
+  --color-garden-temperature: #9F5328;
+  --color-garden-humidity: #2D6070;
+  --color-sage: #A8C58F;
+  --color-terracotta: #CB8054;
+  --color-petrol: #43869A;
+  --color-brand-yellow: #FDF3E1;
+  --color-brand-yellow-border: #DFB58C;
+  --color-brand-gold: #8A4A24;
+  --color-console-sidebar: #164734;
+  --color-console-sidebar-panel: #1D5640;
+  --color-console-sidebar-active: #27694F;
+  --color-console-sidebar-border: #738B59;
+  --color-console-sidebar-muted: #EBF2E4;
+  --color-console-sidebar-status: #BDE0A4;
   --color-console-on-solid: #ffffff;
   --color-console-danger: var(--color-crimson-danger);
-  --color-console-info: #245b4a;
+  --color-console-info: #43869A;
   --color-console-muted: var(--color-slate);
   --color-console-accent: var(--color-canopy);
-  --color-console-warning: var(--color-signal-yellow);
+  --color-console-warning: #CB8054;
   --color-deep-abyss: var(--color-sheet-white);
-  --color-cream-paper: #d7e7d8;
-  --color-sheet-white: #fafbf6;
-  --color-bark: #172c21;
-  --color-slate: #405b4b;
-  --color-sage-mist: #738779;
-  --color-stone-border: #84988a;
-  --color-canopy: #246044;
+  --color-cream-paper: #EBF2E4;
+  --color-sheet-white: #FFFFFF;
+  --color-bark: #26332D;
+  --color-slate: #4F5D56;
+  --color-sage-mist: #738B59;
+  --color-stone-border: #D5DDD0;
+  --color-canopy: #1F5B44;
   --color-signal-yellow: #784500;
   --color-charcoal: #162e23;
   --color-crimson-danger: #a51e2c;
@@ -666,27 +672,27 @@
 
 .console-content .simoa-table-wrap {
   overflow-x: auto;
-  border-radius: 20px;
-  border: 1px solid #e2e8f0;
+  border-radius: 14px;
+  border: 1px solid #d5ddd0;
   background-color: #ffffff;
-  box-shadow: 0 8px 28px rgba(15, 23, 42, 0.04);
+  box-shadow: 0 1px 3px rgba(22, 71, 52, 0.04);
 }
 
 .console-content .simoa-table-wrap thead th {
-  background-color: #f8fafc;
-  color: #475569;
+  background-color: #f7f8f3;
+  color: #4f5d56;
   font-weight: 700;
   font-size: 11px;
   letter-spacing: 0.05em;
   text-transform: uppercase;
-  border-bottom: 1px solid #e2e8f0;
+  border-bottom: 1px solid #d5ddd0;
   padding: 12px 16px;
   vertical-align: middle;
   white-space: nowrap;
 }
 
 .console-content .simoa-table-wrap tbody td {
-  padding: 14px 16px;
+  padding: 13px 16px;
   vertical-align: middle;
 }
 
@@ -695,7 +701,7 @@
 }
 
 .console-content .simoa-table-wrap tbody tr:hover {
-  background-color: #f8fafc;
+  background-color: #f7f8f3;
 }
 
 .console-content .simoa-action-btn {
@@ -705,7 +711,7 @@
   gap: 6px;
   height: 32px;
   padding: 0 12px;
-  border-radius: 10px;
+  border-radius: 8px;
   font-size: 12px;
   font-weight: 600;
   line-height: 1;
@@ -719,18 +725,18 @@
   justify-content: center;
   gap: 8px;
   min-height: 36px;
-  background-color: #194c34;
+  background-color: #164734;
   color: #ffffff;
-  border-radius: 12px;
+  border-radius: 10px;
   font-weight: 600;
   white-space: nowrap;
-  box-shadow: 0 4px 12px rgba(25, 76, 52, 0.2);
-  transition: background-color 160ms ease, transform 140ms ease, box-shadow 160ms ease;
+  box-shadow: 0 1px 2px rgba(22, 71, 52, 0.16);
+  transition: background-color 160ms ease, box-shadow 160ms ease;
 }
 
 .console-content .simoa-btn-primary:hover:enabled {
-  background-color: #123729;
-  box-shadow: 0 6px 16px rgba(18, 55, 41, 0.25);
+  background-color: #1f5b44;
+  box-shadow: 0 3px 10px rgba(22, 71, 52, 0.2);
 }
 
 .console-content .simoa-btn-secondary {
@@ -740,18 +746,18 @@
   gap: 8px;
   min-height: 36px;
   background-color: #ffffff;
-  color: #334155;
-  border: 1px solid #cbd5e1;
-  border-radius: 12px;
+  color: #26332d;
+  border: 1px solid #d5ddd0;
+  border-radius: 10px;
   font-weight: 600;
   white-space: nowrap;
   transition: background-color 160ms ease, border-color 160ms ease, color 160ms ease;
 }
 
 .console-content .simoa-btn-secondary:hover:enabled {
-  background-color: #f8fafc;
-  border-color: #94a3b8;
-  color: #0f172a;
+  background-color: #f7f8f3;
+  border-color: #738b59;
+  color: #164734;
 }
 
 .console-content .simoa-btn-danger {
@@ -761,9 +767,9 @@
   gap: 8px;
   min-height: 36px;
   background-color: #fef2f2;
-  color: #dc2626;
+  color: #b91c1c;
   border: 1px solid #fecaca;
-  border-radius: 12px;
+  border-radius: 10px;
   font-weight: 600;
   white-space: nowrap;
   transition: background-color 160ms ease, border-color 160ms ease;
@@ -776,30 +782,44 @@
 
 .console-content :is(.bg-deep-abyss, .bg-sheet-white, .steep-card) {
   background-color: #ffffff;
-  border-color: #e2e8f0;
-  border-radius: 22px;
-  box-shadow: 0 8px 28px rgba(15, 23, 42, 0.05);
+  border-color: #d5ddd0;
+  border-radius: 14px;
+  box-shadow: 0 1px 3px rgba(22, 71, 52, 0.04);
 }
 
 .console-content .bg-obsidian-shell {
-  background-color: #f8fafc;
+  background-color: #f7f8f3;
 }
 
 .console-content .border-graphite-fill,
 .console-content .border-graphite-fill\/50,
 .console-content .border-graphite-fill\/60 {
-  border-color: #e2e8f0;
+  border-color: #d5ddd0;
 }
 
 .console-content :is(.apple-pill-input, .apple-pill-select) {
   min-height: 38px;
-  border-radius: 12px;
-  border-color: #cbd5e1;
+  border-radius: 10px;
+  border-color: #d5ddd0;
   background-color: #ffffff;
-  color: #0f172a;
+  color: #26332d;
 }
 
 .console-content :is(.apple-pill-input, .apple-pill-select):focus {
-  border-color: #194c34;
-  box-shadow: 0 0 0 3px rgba(25, 76, 52, 0.12);
+  border-color: #164734;
+  box-shadow: 0 0 0 3px rgba(22, 71, 52, 0.12);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+  .simoa-module-enter,
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
 }

@@ -117,7 +117,7 @@ export const MaintenanceLog: React.FC<MaintenanceLogProps> = ({
               <span>Registrar intervención</span>
             </button>
           ) : (
-            <span className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-semibold bg-[#eaf4e7] text-[#194c34] border border-[#b3c9b8]">
+            <span className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-semibold bg-[#eaf4e7] text-[#164734] border border-[#b3c9b8]">
               <ShieldAlert className="w-4 h-4" />
               <span>Solo consulta</span>
             </span>
@@ -145,12 +145,12 @@ export const MaintenanceLog: React.FC<MaintenanceLogProps> = ({
               return (
                 <div
                   key={s.id_sensor}
-                  className="bg-slate-50/80 border border-slate-200/85 rounded-[18px] p-4 space-y-3 text-xs flex flex-col justify-between"
+                  className="bg-slate-50/80 border border-[#D5DDD0] rounded-[18px] p-4 space-y-3 text-xs flex flex-col justify-between"
                 >
                   <div className="space-y-1.5">
                     <div className="flex items-center justify-between gap-2">
-                      <span className="font-bold text-sm text-slate-900 flex items-center gap-1.5">
-                        <Cpu className="w-4 h-4 text-[#194c34]" />
+                      <span className="font-bold text-sm text-[#26332D] flex items-center gap-1.5">
+                        <Cpu className="w-4 h-4 text-[#164734]" />
                         {s.modelo}
                       </span>
                       <span className="px-2 py-0.5 rounded-full text-[10px] font-semibold bg-emerald-50 text-emerald-700 border border-emerald-200">
@@ -164,7 +164,7 @@ export const MaintenanceLog: React.FC<MaintenanceLogProps> = ({
                   <div className="pt-2.5 border-t border-slate-200/70 space-y-1 text-[11px] text-slate-500">
                     <div className="flex items-center justify-between">
                       <span>Última calibración:</span>
-                      <span className="text-slate-900 font-semibold tabular-nums">
+                      <span className="text-[#26332D] font-semibold tabular-nums">
                         {new Date(s.ultima_calibracion).toLocaleDateString()}
                       </span>
                     </div>
@@ -219,7 +219,7 @@ export const MaintenanceLog: React.FC<MaintenanceLogProps> = ({
                       <td className="px-5 py-3.5">
                         <span className="garden-badge font-mono">{mnt.tipo_mantenimiento}</span>
                       </td>
-                      <td className="px-5 py-3.5 font-semibold text-[#123729]">
+                      <td className="px-5 py-3.5 font-semibold text-[#26332D]">
                         {devName}
                       </td>
                       <td className="px-5 py-3.5 text-[#405b4b]">
@@ -228,11 +228,11 @@ export const MaintenanceLog: React.FC<MaintenanceLogProps> = ({
                       <td className="px-5 py-3.5 text-[#405b4b] max-w-xs truncate" title={mnt.descripcion}>
                         {mnt.descripcion}
                       </td>
-                      <td className="px-5 py-3.5 text-right font-mono font-semibold text-[#123729]">
+                      <td className="px-5 py-3.5 text-right font-mono font-semibold text-[#26332D]">
                         ${mnt.costo_estimado_usd || 0}
                       </td>
                       <td className="px-5 py-3.5 text-center">
-                        <span className="inline-flex items-center gap-1 text-[11px] text-[#194c34] font-semibold">
+                        <span className="inline-flex items-center gap-1 text-[11px] text-[#164734] font-semibold">
                           <CheckCircle2 className="w-3.5 h-3.5" />
                           Completado
                         </span>

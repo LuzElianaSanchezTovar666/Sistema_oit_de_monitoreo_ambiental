@@ -174,16 +174,16 @@ export const Sidebar: React.FC<SidebarProps> = ({
         className={`${
           mobileOpen ? 'fixed inset-y-0 left-0 z-50 flex' : 'hidden md:flex'
         } ${
-          collapsed ? 'md:w-[82px] px-3' : 'w-[272px] px-4'
-        } shrink-0 bg-gradient-to-b from-[#0F2F22] via-[#123729] to-[#0D281D] text-slate-200 border-r border-emerald-950/60 flex-col justify-between py-5 font-sans transition-all duration-200 shadow-[4px_0_24px_rgba(15,47,34,0.12)]`}
+          collapsed ? 'md:w-[78px] px-2.5' : 'w-[268px] px-4'
+        } shrink-0 bg-[#164734] text-[#EBF2E4] border-r border-[#738B59]/30 flex-col justify-between py-5 font-sans transition-all duration-200`}
       >
-        <div className="space-y-5 overflow-y-auto pr-0.5">
+        <div className="space-y-5 overflow-y-auto overflow-x-visible pr-0.5">
           {/* Header & Collapse Toggle */}
           <div className={`flex items-center ${collapsed ? 'justify-center' : 'justify-between px-1.5'}`}>
             {!collapsed && (
               <div className="flex items-center gap-2">
-                <span className="w-2 h-2 rounded-full bg-emerald-400 shadow-[0_0_8px_rgba(52,211,153,0.7)]" />
-                <span className="text-[11px] font-bold uppercase tracking-[0.12em] text-emerald-200/90">
+                <Sprout className="w-4 h-4 text-[#A8C58F] shrink-0" aria-hidden="true" />
+                <span className="font-display text-[11px] font-bold uppercase tracking-[0.12em] text-[#A8C58F]">
                   Consola Agrícola
                 </span>
               </div>
@@ -194,7 +194,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
                 onClick={onToggleCollapse}
                 title={collapsed ? 'Expandir menú lateral' : 'Contraer menú lateral'}
                 aria-label={collapsed ? 'Expandir menú lateral' : 'Contraer menú lateral'}
-                className="hidden md:inline-flex p-1.5 rounded-xl bg-white/10 border border-white/15 text-emerald-100 hover:bg-white/20 hover:text-white transition-colors cursor-pointer"
+                className="hidden md:inline-flex p-1.5 rounded-lg bg-white/10 border border-white/15 text-[#EBF2E4] hover:bg-white/20 hover:text-white transition-colors duration-150 cursor-pointer"
               >
                 {collapsed ? <ChevronRight className="w-4 h-4" /> : <ChevronLeft className="w-4 h-4" />}
               </button>
@@ -204,7 +204,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
                 type="button"
                 onClick={onCloseMobile}
                 aria-label="Cerrar menú lateral"
-                className="md:hidden p-1.5 rounded-xl bg-white/10 text-white cursor-pointer"
+                className="md:hidden p-1.5 rounded-lg bg-white/10 text-white cursor-pointer"
               >
                 <X className="w-4 h-4" />
               </button>
@@ -216,7 +216,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
             {visibleGroups.map((group, groupIndex) => (
               <div key={group.id} className="space-y-1.5">
                 {!collapsed ? (
-                  <p className="px-3 text-[10px] font-bold uppercase tracking-[0.12em] text-emerald-300/65">
+                  <p className="px-3 text-[10px] font-bold uppercase tracking-[0.12em] text-[#A8C58F]/75">
                     {group.title}
                   </p>
                 ) : (
@@ -234,29 +234,37 @@ export const Sidebar: React.FC<SidebarProps> = ({
                         title={collapsed ? item.label : undefined}
                         aria-label={item.label}
                         aria-current={isActive ? 'page' : undefined}
-                        className={`relative w-full flex items-center ${
+                        className={`group relative w-full flex items-center ${
                           collapsed ? 'justify-center px-2' : 'justify-between px-3.5'
-                        } py-2.5 rounded-xl text-[13.5px] transition-all duration-150 cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-emerald-300 ${
+                        } py-2.5 rounded-xl text-[13.5px] transition-colors duration-150 cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#A8C58F] ${
                           isActive
-                            ? 'bg-white text-[#123729] font-bold shadow-[0_6px_18px_rgba(0,0,0,0.22)]'
-                            : 'text-emerald-100/85 font-medium hover:bg-white/10 hover:text-white'
+                            ? 'bg-[#F7F8F3] text-[#164734] font-bold'
+                            : 'text-[#EBF2E4]/90 font-medium hover:bg-white/10 hover:text-white'
                         }`}
                       >
                         {isActive && !collapsed && (
-                          <span className="absolute left-1 top-2 bottom-2 w-1 rounded-full bg-[#194c34]" />
+                          <span className="absolute left-1 top-2 bottom-2 w-1 rounded-full bg-[#738B59]" />
                         )}
                         <div className={`flex items-center gap-3 min-w-0 ${isActive && !collapsed ? 'pl-1.5' : ''}`}>
-                          <span className={`shrink-0 ${isActive ? 'text-[#194c34]' : 'text-emerald-300/90'}`}>
+                          <span className={`shrink-0 ${isActive ? 'text-[#164734]' : 'text-[#A8C58F]'}`}>
                             {item.icon}
                           </span>
                           {!collapsed && <span className="truncate">{item.label}</span>}
                         </div>
+                        {collapsed && (
+                          <span
+                            role="tooltip"
+                            className="pointer-events-none fixed left-[84px] z-50 hidden md:group-hover:inline-flex md:group-focus-visible:inline-flex items-center rounded-lg bg-[#26332D] px-2.5 py-1.5 text-xs font-semibold text-[#F7F8F3] shadow-md whitespace-nowrap border border-[#738B59]/40"
+                          >
+                            {item.label}
+                          </span>
+                        )}
                         {!collapsed && item.badge && (
                           <span
                             className={`px-2 py-0.5 text-[11px] font-semibold tabular-nums shrink-0 ${
                               isActive
-                                ? 'bg-[#eaf4e7] text-[#123729] rounded-full'
-                                : item.badgeStyle || 'bg-white/15 text-white rounded-full'
+                                ? 'bg-[#EBF2E4] text-[#164734] rounded-md'
+                                : item.badgeStyle || 'bg-white/15 text-white rounded-md'
                             }`}
                           >
                             {item.badge}

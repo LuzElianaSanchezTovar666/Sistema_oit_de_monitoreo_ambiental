@@ -39,24 +39,24 @@ export const ModuleHeader: React.FC<ModuleHeaderProps> = ({
   onSelectSubTab,
 }) => {
   return (
-    <section className="rounded-[24px] bg-white border border-slate-200/85 shadow-[0_8px_28px_rgba(15,23,42,0.05)] p-5 sm:p-6 space-y-4 font-sans">
+    <section className="rounded-2xl bg-white border border-[#D5DDD0] shadow-[0_1px_3px_rgba(22,71,52,0.04)] p-5 sm:p-6 space-y-4 font-sans">
       <div className="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4">
         <div className="flex items-start gap-3.5 min-w-0">
           {icon && (
-            <div className="w-11 h-11 rounded-2xl bg-[#194c34] text-white flex items-center justify-center shrink-0 shadow-[0_4px_12px_rgba(25,76,52,0.22)]">
+            <div className="w-10 h-10 rounded-xl bg-[#164734] text-white flex items-center justify-center shrink-0">
               {icon}
             </div>
           )}
           <div className="min-w-0 space-y-1">
             {eyebrow && (
-              <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[11px] font-bold uppercase tracking-wider bg-slate-100 text-[#194c34] border border-slate-200">
+              <span className="inline-flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-[0.08em] text-[#738B59]">
                 {eyebrow}
               </span>
             )}
-            <h2 className="text-xl sm:text-2xl font-bold text-slate-900 tracking-tight leading-snug">
+            <h2 className="font-display text-xl sm:text-2xl font-bold text-[#26332D] tracking-tight leading-snug">
               {title}
             </h2>
-            <p className="text-xs sm:text-sm text-slate-500 max-w-3xl leading-relaxed">
+            <p className="text-xs sm:text-sm text-[#4F5D56] max-w-3xl leading-relaxed">
               {description}
             </p>
           </div>
@@ -72,7 +72,7 @@ export const ModuleHeader: React.FC<ModuleHeaderProps> = ({
       {subTabs && subTabs.length > 0 && onSelectSubTab && (
         <nav
           aria-label={`Opciones de ${title}`}
-          className="pt-3.5 border-t border-slate-100 flex items-center gap-2 overflow-x-auto pb-0.5"
+          className="pt-3 border-t border-[#E6EBE1] flex items-center gap-1.5 overflow-x-auto pb-0.5"
         >
           {subTabs.map((tab) => {
             const isActive = activeSubTab === tab.id;
@@ -81,20 +81,20 @@ export const ModuleHeader: React.FC<ModuleHeaderProps> = ({
                 key={tab.id}
                 type="button"
                 onClick={() => onSelectSubTab(tab.id)}
-                className={`inline-flex items-center gap-2 px-3.5 py-2 rounded-xl text-xs font-semibold whitespace-nowrap transition-all cursor-pointer ${
+                className={`inline-flex items-center gap-2 px-3.5 py-2 rounded-lg text-xs font-semibold whitespace-nowrap transition-colors duration-150 cursor-pointer ${
                   isActive
-                    ? 'bg-[#194c34] text-white shadow-[0_4px_12px_rgba(25,76,52,0.22)]'
-                    : 'bg-slate-50 text-slate-600 border border-slate-200 hover:bg-slate-100 hover:text-slate-900'
+                    ? 'bg-[#164734] text-white'
+                    : 'bg-[#F7F8F3] text-[#26332D] border border-[#D5DDD0] hover:bg-[#EBF2E4] hover:border-[#A8C58F]'
                 }`}
               >
                 {tab.icon}
                 <span>{tab.label}</span>
                 {tab.badge !== undefined && tab.badge !== null && tab.badge !== '' && (
                   <span
-                    className={`px-1.5 py-0.5 rounded-full text-[10px] font-bold tabular-nums ${
+                    className={`px-1.5 py-0.5 rounded-md text-[10px] font-bold tabular-nums ${
                       isActive
-                        ? 'bg-emerald-300/25 text-white'
-                        : 'bg-white text-slate-700 border border-slate-200'
+                        ? 'bg-white/15 text-white'
+                        : 'bg-white text-[#164734] border border-[#D5DDD0]'
                     }`}
                   >
                     {tab.badge}
@@ -114,60 +114,60 @@ const TONE_MAP: Record<
   { card: string; iconBg: string; value: string; accentBar: string; badge: string }
 > = {
   forest: {
-    card: 'bg-white border-slate-200/85',
-    iconBg: 'bg-emerald-50 text-[#194c34] border border-emerald-200/80',
-    value: 'text-slate-900',
-    accentBar: 'bg-[#194c34]',
-    badge: 'bg-emerald-50 text-emerald-700 border-emerald-200',
+    card: 'bg-white border-[#D5DDD0]',
+    iconBg: 'bg-[#EBF2E4] text-[#164734] border border-[#C7D9B7]',
+    value: 'text-[#164734]',
+    accentBar: 'bg-[#164734]',
+    badge: 'bg-[#EBF2E4] text-[#164734] border-[#C7D9B7]',
   },
   temperature: {
-    card: 'bg-white border-orange-200/80',
-    iconBg: 'bg-orange-50 text-orange-600 border border-orange-200/80',
-    value: 'text-orange-700',
-    accentBar: 'bg-orange-500',
-    badge: 'bg-orange-50 text-orange-700 border-orange-200',
+    card: 'bg-white border-[#EBD5C5]',
+    iconBg: 'bg-[#FDF4ED] text-[#B56537] border border-[#EBD5C5]',
+    value: 'text-[#9F5328]',
+    accentBar: 'bg-[#CB8054]',
+    badge: 'bg-[#FDF4ED] text-[#9F5328] border-[#EBD5C5]',
   },
   humidity: {
-    card: 'bg-white border-sky-200/80',
-    iconBg: 'bg-sky-50 text-sky-600 border border-sky-200/80',
-    value: 'text-sky-700',
-    accentBar: 'bg-sky-500',
-    badge: 'bg-sky-50 text-sky-700 border-sky-200',
+    card: 'bg-white border-[#C8DDE3]',
+    iconBg: 'bg-[#EDF5F7] text-[#356D7E] border border-[#C8DDE3]',
+    value: 'text-[#2D6070]',
+    accentBar: 'bg-[#43869A]',
+    badge: 'bg-[#EDF5F7] text-[#2D6070] border-[#C8DDE3]',
   },
   connectivity: {
-    card: 'bg-white border-emerald-200/80',
-    iconBg: 'bg-emerald-50 text-emerald-600 border border-emerald-200/80',
-    value: 'text-emerald-700',
-    accentBar: 'bg-emerald-600',
-    badge: 'bg-emerald-50 text-emerald-700 border-emerald-200',
+    card: 'bg-white border-[#C7D9B7]',
+    iconBg: 'bg-[#EBF2E4] text-[#164734] border border-[#A8C58F]',
+    value: 'text-[#164734]',
+    accentBar: 'bg-[#738B59]',
+    badge: 'bg-[#EBF2E4] text-[#164734] border-[#A8C58F]',
   },
   warning: {
-    card: 'bg-white border-amber-200/90',
-    iconBg: 'bg-amber-50 text-amber-600 border border-amber-200/80',
-    value: 'text-amber-700',
-    accentBar: 'bg-amber-500',
-    badge: 'bg-amber-50 text-amber-800 border-amber-200',
+    card: 'bg-white border-[#EBD5C5]',
+    iconBg: 'bg-[#FDF4ED] text-[#B56537] border border-[#EBD5C5]',
+    value: 'text-[#9F5328]',
+    accentBar: 'bg-[#CB8054]',
+    badge: 'bg-[#FDF4ED] text-[#9F5328] border-[#EBD5C5]',
   },
   danger: {
-    card: 'bg-white border-red-200/90',
-    iconBg: 'bg-red-50 text-red-600 border border-red-200/80',
+    card: 'bg-white border-red-200',
+    iconBg: 'bg-red-50 text-red-700 border border-red-200',
     value: 'text-red-700',
     accentBar: 'bg-red-600',
     badge: 'bg-red-50 text-red-700 border-red-200',
   },
   ai: {
-    card: 'bg-white border-indigo-200/80',
-    iconBg: 'bg-indigo-50 text-indigo-600 border border-indigo-200/80',
-    value: 'text-indigo-700',
-    accentBar: 'bg-indigo-600',
-    badge: 'bg-indigo-50 text-indigo-700 border-indigo-200',
+    card: 'bg-white border-[#C8DDE3]',
+    iconBg: 'bg-[#EDF5F7] text-[#356D7E] border border-[#C8DDE3]',
+    value: 'text-[#2D6070]',
+    accentBar: 'bg-[#43869A]',
+    badge: 'bg-[#EDF5F7] text-[#2D6070] border-[#C8DDE3]',
   },
   neutral: {
-    card: 'bg-white border-slate-200/85',
-    iconBg: 'bg-slate-100 text-slate-600 border border-slate-200',
-    value: 'text-slate-900',
-    accentBar: 'bg-slate-400',
-    badge: 'bg-slate-100 text-slate-600 border-slate-200',
+    card: 'bg-white border-[#D5DDD0]',
+    iconBg: 'bg-[#F7F8F3] text-[#4F5D56] border border-[#D5DDD0]',
+    value: 'text-[#26332D]',
+    accentBar: 'bg-[#738B59]',
+    badge: 'bg-[#F7F8F3] text-[#4F5D56] border-[#D5DDD0]',
   },
 };
 
@@ -193,39 +193,39 @@ export const StatKpiCard: React.FC<StatKpiCardProps> = ({
   const styles = TONE_MAP[tone];
   return (
     <div
-      className={`h-full relative overflow-hidden rounded-[22px] border p-4 sm:p-5 shadow-[0_6px_22px_rgba(15,23,42,0.04)] transition-all duration-200 hover:shadow-[0_10px_28px_rgba(15,23,42,0.08)] flex flex-col justify-between font-sans ${styles.card}`}
+      className={`h-full relative overflow-hidden rounded-xl border p-4 sm:p-5 shadow-[0_1px_3px_rgba(22,71,52,0.04)] transition-all duration-200 hover:border-[#A8C58F] flex flex-col justify-between font-sans ${styles.card}`}
     >
-      <div className={`absolute top-0 left-0 right-0 h-1 ${styles.accentBar}`} />
+      <div className={`absolute top-0 left-0 right-0 h-[3px] ${styles.accentBar}`} />
       <div className="flex items-start justify-between gap-3">
         <div className="space-y-1.5 min-w-0">
-          <p className="text-[11px] font-bold uppercase tracking-wider text-slate-500">
+          <p className="text-[11px] font-semibold uppercase tracking-[0.06em] text-[#4F5D56]">
             {label}
           </p>
           <div className="flex items-baseline gap-1.5 flex-wrap">
-            <span className={`text-2xl sm:text-3xl font-bold tracking-tight tabular-nums ${styles.value}`}>
+            <span className={`font-display text-2xl sm:text-3xl font-bold tracking-tight tabular-nums ${styles.value}`}>
               {value}
             </span>
             {unit && (
-              <span className="text-xs font-semibold text-slate-500">
+              <span className="text-xs font-semibold text-[#4F5D56]">
                 {unit}
               </span>
             )}
           </div>
         </div>
-        <div className={`w-10 h-10 rounded-2xl flex items-center justify-center shrink-0 ${styles.iconBg}`}>
+        <div className={`w-9 h-9 rounded-lg flex items-center justify-center shrink-0 ${styles.iconBg}`}>
           {icon}
         </div>
       </div>
 
       {(subtitle || badgeText) && (
-        <div className="mt-3 pt-2.5 border-t border-slate-100 flex items-center justify-between gap-2 flex-wrap">
+        <div className="mt-3 pt-2.5 border-t border-[#E6EBE1] flex items-center justify-between gap-2 flex-wrap">
           {subtitle && (
-            <span className="text-[11px] text-slate-500 leading-snug">
+            <span className="text-[11px] text-[#4F5D56] leading-snug">
               {subtitle}
             </span>
           )}
           {badgeText && (
-            <span className={`text-[10px] font-semibold px-2 py-0.5 rounded-full border ${styles.badge}`}>
+            <span className={`text-[10px] font-semibold px-2 py-0.5 rounded-md border ${styles.badge}`}>
               {badgeText}
             </span>
           )}
@@ -254,28 +254,28 @@ export const SectionCard: React.FC<SectionCardProps> = ({
   className = '',
   tone = 'default',
 }) => {
-  const bg = tone === 'tinted' ? 'bg-slate-50/80' : 'bg-white';
+  const bg = tone === 'tinted' ? 'bg-[#F7F8F3]' : 'bg-white';
 
   return (
     <section
-      className={`h-full rounded-[24px] ${bg} border border-slate-200/85 shadow-[0_8px_28px_rgba(15,23,42,0.05)] p-5 sm:p-6 font-sans ${className}`}
+      className={`h-full rounded-2xl ${bg} border border-[#D5DDD0] shadow-[0_1px_3px_rgba(22,71,52,0.04)] p-5 sm:p-6 font-sans ${className}`}
     >
       {(title || description || headerActions) && (
-        <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 pb-4 mb-4 border-b border-slate-100">
+        <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 pb-4 mb-4 border-b border-[#E6EBE1]">
           <div className="flex items-start gap-3 min-w-0">
             {icon && (
-              <div className="w-9 h-9 rounded-xl bg-slate-100 border border-slate-200 text-[#194c34] flex items-center justify-center shrink-0 mt-0.5">
+              <div className="w-8 h-8 rounded-lg bg-[#EBF2E4] border border-[#C7D9B7] text-[#164734] flex items-center justify-center shrink-0 mt-0.5">
                 {icon}
               </div>
             )}
             <div className="min-w-0">
               {title && (
-                <h3 className="text-base font-bold text-slate-900 leading-snug">
+                <h3 className="font-display text-base font-bold text-[#26332D] leading-snug">
                   {title}
                 </h3>
               )}
               {description && (
-                <p className="text-xs text-slate-500 mt-0.5 leading-relaxed">
+                <p className="text-xs text-[#4F5D56] mt-0.5 leading-relaxed">
                   {description}
                 </p>
               )}
@@ -307,13 +307,13 @@ export const EmptyStateCard: React.FC<EmptyStateCardProps> = ({
   action,
 }) => {
   return (
-    <div className="rounded-[22px] border border-dashed border-slate-300 bg-white/80 p-8 sm:p-10 text-center flex flex-col items-center justify-center gap-3 font-sans">
-      <div className="w-12 h-12 rounded-2xl bg-slate-100 border border-slate-200 text-[#194c34] flex items-center justify-center">
+    <div className="rounded-xl border border-dashed border-[#A8C58F] bg-[#F7F8F3] p-8 sm:p-10 text-center flex flex-col items-center justify-center gap-3 font-sans">
+      <div className="w-11 h-11 rounded-xl bg-white border border-[#D5DDD0] text-[#164734] flex items-center justify-center">
         {icon}
       </div>
       <div className="space-y-1 max-w-md">
-        <h4 className="text-sm sm:text-base font-bold text-slate-900">{title}</h4>
-        <p className="text-xs sm:text-sm text-slate-500 leading-relaxed">{description}</p>
+        <h4 className="font-display text-sm sm:text-base font-bold text-[#26332D]">{title}</h4>
+        <p className="text-xs sm:text-sm text-[#4F5D56] leading-relaxed">{description}</p>
       </div>
       {action && <div className="pt-1">{action}</div>}
     </div>

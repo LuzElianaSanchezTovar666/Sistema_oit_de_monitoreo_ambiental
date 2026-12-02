@@ -88,18 +88,18 @@ export const HumidityKpiCard: React.FC<HumidityKpiCardProps> = React.memo(
 
     return (
       <div
-        className="h-full bg-white rounded-[24px] p-5 border border-slate-200/85 shadow-[0_8px_28px_rgba(15,23,42,0.05)] flex flex-col justify-between gap-4 font-sans"
+        className="h-full bg-white rounded-2xl p-5 border border-[#D5DDD0] shadow-[0_1px_3px_rgba(22,71,52,0.04)] flex flex-col justify-between gap-4 font-sans"
         aria-label={`Humedad relativa actual en ${locationName}`}
       >
         {/* Header */}
         <div className="flex items-start justify-between gap-2">
           <div className="flex items-center gap-2.5 min-w-0">
-            <div className="w-10 h-10 rounded-2xl bg-sky-50 border border-sky-200/80 text-sky-600 flex items-center justify-center shrink-0">
-              <Droplets className="w-5 h-5" />
+            <div className="w-9 h-9 rounded-lg bg-[#EDF5F7] border border-[#C8DDE3] text-[#43869A] flex items-center justify-center shrink-0">
+              <Droplets className="w-4 h-4" />
             </div>
             <div className="min-w-0">
-              <h3 className="text-sm font-bold text-slate-900 leading-tight">Humedad del Aire</h3>
-              <p className="text-xs text-slate-500 truncate mt-0.5" title={locationName}>
+              <h3 className="font-display text-sm font-bold text-[#26332D] leading-tight">Humedad del Aire</h3>
+              <p className="text-xs text-[#4F5D56] truncate mt-0.5" title={locationName}>
                 {snapshot?.ubicacion_nombre || locationName}
                 {snapshot?.sensor_identificador ? ` · ${snapshot.sensor_identificador}` : ''}
               </p>
@@ -147,9 +147,9 @@ export const HumidityKpiCard: React.FC<HumidityKpiCardProps> = React.memo(
           </svg>
 
           <div className="-mt-11 text-center">
-            <div className={`text-[36px] font-bold tracking-tight tabular-nums leading-none ${valueColor}`}>
+            <div className={`font-display text-[36px] font-bold tracking-tight tabular-nums leading-none ${valueColor}`}>
               {effectiveHum !== null ? effectiveHum.toFixed(1) : '--'}
-              <span className="text-[18px] font-semibold text-sky-600 ml-1">%</span>
+              <span className="text-[18px] font-semibold text-[#43869A] ml-1">%</span>
             </div>
             <p className="text-[11px] font-medium text-slate-500 mt-1">
               {effectiveHum !== null ? stabilityLabel : 'Esperando lectura del sensor'}

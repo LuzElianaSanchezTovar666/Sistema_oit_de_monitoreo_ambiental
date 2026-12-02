@@ -212,16 +212,16 @@ export function DeviceConnectivityPanel({
   return (
     <section
       aria-label="Supervisión de conexión de dispositivos"
-      className="h-full rounded-[24px] bg-white border border-slate-200/85 shadow-[0_8px_28px_rgba(15,23,42,0.05)] p-5 sm:p-6 space-y-4 font-sans"
+      className="h-full rounded-2xl bg-white border border-[#D5DDD0] shadow-[0_1px_3px_rgba(22,71,52,0.04)] p-5 sm:p-6 space-y-4 font-sans"
     >
       {/* Encabezado y Contador Global */}
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-slate-100 pb-3.5">
         <div>
           <div className="flex items-center gap-2">
-            <div className="w-8 h-8 rounded-xl bg-emerald-50 border border-emerald-200 text-[#194c34] flex items-center justify-center shrink-0">
+            <div className="w-8 h-8 rounded-xl bg-emerald-50 border border-emerald-200 text-[#164734] flex items-center justify-center shrink-0">
               <Radio className="w-4 h-4" aria-hidden="true" />
             </div>
-            <h2 className="text-base font-bold text-slate-900 leading-tight">
+            <h2 className="text-base font-bold text-[#26332D] leading-tight">
               Conexión de dispositivos
             </h2>
           </div>
@@ -241,7 +241,7 @@ export function DeviceConnectivityPanel({
               <div className="text-[10px] uppercase font-bold tracking-wider text-slate-500">
                 Equipos activos
               </div>
-              <div className="text-sm font-bold text-slate-900 flex items-center gap-1 tabular-nums">
+              <div className="text-sm font-bold text-[#26332D] flex items-center gap-1 tabular-nums">
                 <span className="text-emerald-700">{stats.online}</span>
                 <span className="text-slate-400 font-normal">de</span>
                 <span>{stats.totalActivos}</span>
@@ -274,7 +274,7 @@ export function DeviceConnectivityPanel({
             onClick={() => setFilterMode('ALL')}
             className={`px-3 py-1 rounded-full font-semibold transition-colors cursor-pointer ${
               filterMode === 'ALL'
-                ? 'bg-[#194c34] text-white'
+                ? 'bg-[#164734] text-white'
                 : 'bg-slate-100 text-slate-600 hover:bg-slate-200'
             }`}
           >
