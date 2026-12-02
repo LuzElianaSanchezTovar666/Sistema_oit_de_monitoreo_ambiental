@@ -15,6 +15,8 @@ import {
   ShieldCheck,
   MapPin,
   Clock,
+  Menu,
+  X,
 } from 'lucide-react';
 import { ScrollReveal } from '../../hooks/useScrollAnimation';
 import { HeroSkeleton, CardGridSkeleton, FlowSequenceSkeleton, SkeletonBox } from '../common/SkeletonLoader';
@@ -37,12 +39,58 @@ export const EnvironmentalLandingPage: React.FC<EnvironmentalLandingPageProps> =
   onToggleSkeletonMode = () => {},
 }) => {
   const [showBackToTop, setShowBackToTop] = useState(false);
+  const [activeSection, setActiveSection] = useState<'inicio' | 'acerca' | 'funcionalidades' | 'tecnologias'>('inicio');
+  const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
+
+  const navLinks: ReadonlyArray<{ id: 'inicio' | 'acerca' | 'funcionalidades' | 'tecnologias'; label: string }> = [
+    { id: 'inicio', label: 'Inicio' },
+    { id: 'acerca', label: 'Nosotros' },
+    { id: 'funcionalidades', label: 'Funcionalidades' },
+    { id: 'tecnologias', label: 'Tecnología' },
+  ];
+
+  const handleSectionNavigate = (
+    event: React.MouseEvent<HTMLAnchorElement>,
+    sectionId: string,
+    navId?: 'inicio' | 'acerca' | 'funcionalidades' | 'tecnologias',
+  ) => {
+    event.preventDefault();
+    if (navId) {
+      setActiveSection(navId);
+    }
+    setMobileMenuOpen(false);
+    const target = document.getElementById(sectionId);
+    if (target) {
+      target.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      window.history.replaceState(null, '', `#${sectionId}`);
+    }
+  };
 
   useEffect(() => {
-    const updateBackToTop = () => setShowBackToTop(window.scrollY >= 320);
-    updateBackToTop();
-    window.addEventListener('scroll', updateBackToTop, { passive: true });
-    return () => window.removeEventListener('scroll', updateBackToTop);
+    const sectionOrder: Array<'inicio' | 'acerca' | 'funcionalidades' | 'tecnologias'> = [
+      'inicio',
+      'acerca',
+      'funcionalidades',
+      'tecnologias',
+    ];
+    const handleScroll = () => {
+      setShowBackToTop(window.scrollY >= 320);
+      if (window.scrollY < 140) {
+        setActiveSection('inicio');
+        return;
+      }
+      let current: 'inicio' | 'acerca' | 'funcionalidades' | 'tecnologias' = 'inicio';
+      for (const id of sectionOrder) {
+        const el = document.getElementById(id);
+        if (el && el.getBoundingClientRect().top <= 140) {
+          current = id;
+        }
+      }
+      setActiveSection(current);
+    };
+    handleScroll();
+    window.addEventListener('scroll', handleScroll, { passive: true });
+    return () => window.removeEventListener('scroll', handleScroll);
   }, []);
 
   const [contactSubmitted, setContactSubmitted] = useState(false);
@@ -243,36 +291,108 @@ export const EnvironmentalLandingPage: React.FC<EnvironmentalLandingPageProps> =
     <div id="inicio" tabIndex={-1} className="relative min-h-screen bg-garden-paper text-garden-deep selection:bg-garden-leaf selection:text-garden-deep overflow-x-clip">
       {/* BARRA DE NAVEGACIÓN PRINCIPAL UNIFICADA Y PROFESIONAL */}
       <header className="sticky top-0 z-50 border-b border-garden-border bg-garden-paper/95 backdrop-blur-md">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-[76px] flex items-center justify-between gap-3 sm:gap-6">
-          {/* Logo Oficial SIMOA */}
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-20 flex items-center justify-between gap-3 sm:gap-6">
+          {/* Logo Oficial SIMOA (extremo izquierdo) */}
           <a
             href="#inicio"
-            className="flex items-center gap-3 shrink-0 rounded-lg group focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-forest"
+            onClick={(e) => handleSectionNavigate(e, 'inicio', 'inicio')}
+            className="flex items-center shrink-0 rounded-lg py-1 group focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-forest"
           >
             <img
               src="/assets/images/simoa-logo.webp"
               alt="SIMOA - Sistema Inteligente de Monitoreo Ambiental"
-              className="h-10 sm:h-12 w-auto object-contain transition-transform duration-200 group-hover:scale-[1.02]"
+              className="w-[155px] sm:w-[180px] lg:w-[204px] h-auto object-contain transition-transform duration-200 group-hover:scale-[1.02]"
             />
           </a>
 
-          <nav aria-label="Navegación principal" className="flex shrink-0 items-center gap-2 sm:gap-3">
+          {/* Menú horizontal central (escritorio) */}
+          <nav aria-label="Navegación de secciones" className="hidden lg:flex flex-1 items-center justify-center gap-1.5 xl:gap-2">
+            {navLinks.map((item) => {
+              const isActive = activeSection === item.id;
+              return (
+                <a
+                  key={item.id}
+                  href={`#${item.id}`}
+                  onClick={(e) => handleSectionNavigate(e, item.id, item.id)}
+                  aria-current={isActive ? 'page' : undefined}
+                  className={`whitespace-nowrap rounded-xl border px-3.5 py-2 text-sm font-semibold transition-all duration-200 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-forest ${
+                    isActive
+                      ? 'border-garden-border bg-garden-mint text-brand-forest shadow-xs'
+                      : 'border-transparent text-garden-deep/80 hover:border-garden-border/60 hover:bg-garden-mint/60 hover:text-brand-forest'
+                  }`}
+                >
+                  {item.label}
+                </a>
+              );
+            })}
+          </nav>
+
+          {/* Acciones principales (extremo derecho) + Menú móvil */}
+          <div className="flex shrink-0 items-center gap-2 sm:gap-3">
             <a
               href="#contacto"
-              className="rounded-xl border border-garden-edge bg-garden-leaf px-2.5 py-2 text-xs font-bold text-garden-deep transition-colors hover:bg-garden-mint focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-forest sm:px-5 sm:py-2.5 sm:text-sm"
+              onClick={(e) => handleSectionNavigate(e, 'contacto')}
+              className="hidden sm:inline-flex items-center justify-center rounded-xl border border-garden-edge bg-garden-leaf px-4 py-2 text-sm font-bold text-garden-deep transition-colors duration-200 hover:bg-garden-mint focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-forest sm:px-5 sm:py-2.5"
             >
               Contacto
             </a>
             <button
               type="button"
               onClick={() => onEnterSystem('dashboard')}
-              className="flex cursor-pointer items-center gap-2 whitespace-nowrap rounded-xl border border-brand-forest bg-brand-forest px-2.5 py-2 text-xs font-semibold text-white transition-colors hover:bg-canopy focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-forest sm:px-5 sm:py-2.5 sm:text-sm"
+              className="flex cursor-pointer items-center gap-2 whitespace-nowrap rounded-xl border border-brand-forest bg-brand-forest px-3 py-2 text-xs font-semibold text-white transition-colors duration-200 hover:bg-canopy focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-forest sm:px-5 sm:py-2.5 sm:text-sm"
             >
               Ingresar al Sistema
               <ArrowRight className="hidden size-4 text-garden-leaf sm:block" aria-hidden="true" />
             </button>
-          </nav>
+            <button
+              type="button"
+              onClick={() => setMobileMenuOpen((prev) => !prev)}
+              aria-expanded={mobileMenuOpen}
+              aria-controls="simoa-mobile-nav"
+              aria-label={mobileMenuOpen ? 'Cerrar menú de navegación' : 'Abrir menú de navegación'}
+              className="inline-flex lg:hidden items-center justify-center rounded-xl border border-garden-border bg-garden-paper p-2 text-garden-deep transition-colors hover:bg-garden-mint focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-forest"
+            >
+              {mobileMenuOpen ? <X className="size-5" aria-hidden="true" /> : <Menu className="size-5" aria-hidden="true" />}
+            </button>
+          </div>
         </div>
+
+        {/* Menú desplegable móvil */}
+        {mobileMenuOpen && (
+          <nav
+            id="simoa-mobile-nav"
+            aria-label="Navegación móvil"
+            className="lg:hidden border-t border-garden-border bg-garden-paper/98 px-4 py-3 shadow-md"
+          >
+            <div className="flex flex-col gap-1.5">
+              {navLinks.map((item) => {
+                const isActive = activeSection === item.id;
+                return (
+                  <a
+                    key={item.id}
+                    href={`#${item.id}`}
+                    onClick={(e) => handleSectionNavigate(e, item.id, item.id)}
+                    aria-current={isActive ? 'page' : undefined}
+                    className={`rounded-xl border px-3.5 py-2.5 text-sm font-semibold transition-colors ${
+                      isActive
+                        ? 'border-garden-border bg-garden-mint text-brand-forest'
+                        : 'border-transparent text-garden-deep/85 hover:bg-garden-mint/60 hover:text-brand-forest'
+                    }`}
+                  >
+                    {item.label}
+                  </a>
+                );
+              })}
+              <a
+                href="#contacto"
+                onClick={(e) => handleSectionNavigate(e, 'contacto')}
+                className="sm:hidden mt-1 inline-flex items-center justify-center rounded-xl border border-garden-edge bg-garden-leaf px-4 py-2.5 text-sm font-bold text-garden-deep transition-colors hover:bg-garden-mint"
+              >
+                Contacto
+              </a>
+            </div>
+          </nav>
+        )}
       </header>
 
       {/* SKELETON MODE PREVIEW */}
