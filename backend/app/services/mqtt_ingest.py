@@ -51,6 +51,7 @@ class CachedDevice:
     sensors: List[CachedSensor] = field(default_factory=list)
     mqtt_client_id: Optional[str] = None
     mqtt_topic: Optional[str] = None
+    es_virtual: bool = False
 
 
 @dataclass
@@ -180,7 +181,7 @@ class MetadataCache:
         with db_cursor() as cursor:
             cursor.execute(
                 """
-                SELECT id_dispositivo, codigo, nombre, estado, ubicacion_id, mqtt_client_id, mqtt_topic
+                SELECT id_dispositivo, codigo, nombre, estado, ubicacion_id, mqtt_client_id, mqtt_topic, es_virtual
                 FROM dispositivos
                 WHERE codigo IS NOT NULL AND codigo <> ''
                 """
@@ -194,6 +195,7 @@ class MetadataCache:
                     ubicacion_id=row.get("ubicacion_id"),
                     mqtt_client_id=row.get("mqtt_client_id"),
                     mqtt_topic=row.get("mqtt_topic"),
+                    es_virtual=bool(row.get("es_virtual", 0)),
                 )
                 devices_by_id[dev.id_dispositivo] = dev
                 devices_by_code[dev.codigo] = dev
@@ -738,6 +740,13 @@ class MqttIngestionService:
                     pass
                 break
 
+        virtual_trusted = (
+            bool(device.es_virtual)
+            and bool(payload.get("simulado", False))
+            and str(payload.get("origen") or "").strip() == "sensor_virtual_nodered"
+            and device.mqtt_topic == f"simoa/dispositivos/{topic_code}/telemetria"
+        )
+
         event = NormalizedTelemetryEvent(
             event_id=f"evt-{uuid.uuid4().hex[:12]}",
             topic=topic,
@@ -753,7 +762,7 @@ class MqttIngestionService:
             processing_ms=elapsed_ms,
             magnitudes=magnitudes,
             unidades={k: enabled_vars[k] for k in magnitudes},
-            connectivity_evidence=trusted and not retained,
+            connectivity_evidence=(trusted or virtual_trusted) and not retained,
             rssi=ev_rssi,
             simulado=bool(payload.get("simulado", False)),
             origen=str(payload["origen"]).strip()[:64] if payload.get("origen") is not None else None,
