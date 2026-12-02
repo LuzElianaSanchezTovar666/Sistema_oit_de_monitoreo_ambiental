@@ -471,7 +471,7 @@ export const EnvironmentalLandingPage: React.FC<EnvironmentalLandingPageProps> =
                   </p>
                 </div>
 
-                <div className="pt-5 border-t border-white/25 grid grid-cols-1 sm:grid-cols-3 gap-4 text-xs sm:text-sm text-[#EBF2E4]/90 font-medium">
+                <div className="pt-5 border-t border-white/25 grid grid-cols-1 sm:grid-cols-3 gap-4 text-xs sm:text-sm text-[var(--text-on-photo-muted)] font-medium">
                   <div className="flex items-center gap-2.5">
                     <Thermometer className="size-4 text-[#CB8054] shrink-0" aria-hidden="true" />
                     <span>Consulta la temperatura y humedad de cada zona</span>
@@ -875,8 +875,8 @@ export const EnvironmentalLandingPage: React.FC<EnvironmentalLandingPageProps> =
                         <span>Temperatura</span>
                         <Thermometer className="size-4 text-[#CB8054]" aria-hidden="true" />
                       </div>
-                      <p className="mt-2 font-display text-3xl font-bold tabular-nums text-[#26332D] dark:text-[#EDF2E9]">
-                        {currentTemp.toFixed(1)} <span className="text-base font-semibold text-[#CB8054]">°C</span>
+                      <p className="mt-2 font-display text-3xl font-bold tabular-nums text-[var(--text-heading)]">
+                        {currentTemp.toFixed(1)} <span className="text-base font-semibold text-[#9F5328] dark:text-[#FDBA74]">°C</span>
                       </p>
                       <p className="mt-1 text-[11px] text-[#4F5D56] dark:text-[#B4C5B9]">Ideal: {activeDemoZone.rangeTemp}</p>
                     </div>
@@ -1030,7 +1030,7 @@ export const EnvironmentalLandingPage: React.FC<EnvironmentalLandingPageProps> =
                       ) : (
                         <span>Pasa el cursor sobre los puntos de la gráfica para consultar cada lectura simulada.</span>
                       )}
-                      <span className="text-[11px] text-[#738B59] dark:text-[#A8C58F]">Simulación ilustrativa</span>
+                      <span className="text-[11px] text-[var(--text-muted)]">Simulación ilustrativa</span>
                     </div>
                   </div>
                 </div>
@@ -1274,7 +1274,7 @@ export const EnvironmentalLandingPage: React.FC<EnvironmentalLandingPageProps> =
             </div>
           </div>
 
-          <div className="pt-6 border-t border-white/20 flex flex-col sm:flex-row items-center justify-between gap-3 text-[12px] text-[#EBF2E4]/85 font-medium">
+          <div className="pt-6 border-t border-white/20 flex flex-col sm:flex-row items-center justify-between gap-3 text-[12px] text-[var(--text-on-photo-muted)] font-medium">
             <div>
               © 2026 SIMOA · Sistema Inteligente de Monitoreo Ambiental.
             </div>

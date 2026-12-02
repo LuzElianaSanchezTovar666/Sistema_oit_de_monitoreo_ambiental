@@ -156,9 +156,9 @@ export const Navbar: React.FC<NavbarProps> = ({
             <span
               role="status"
               title="Entorno con dispositivos y lecturas simuladas para demostración académica"
-              className="hidden md:inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-amber-50 border border-amber-200 text-amber-800 text-[11px] font-semibold"
+              className="hidden md:inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-amber-50 dark:bg-[#FCD34D]/15 border border-amber-200 dark:border-[#FCD34D]/35 text-[var(--text-warning)] text-[11px] font-semibold"
             >
-              <Info className="w-3.5 h-3.5 text-amber-600 shrink-0" />
+              <Info className="w-3.5 h-3.5 shrink-0" />
               <span>Datos simulados</span>
             </span>
           )}
@@ -166,11 +166,11 @@ export const Navbar: React.FC<NavbarProps> = ({
             <button
               onClick={onToggleStreaming}
               title={isStreaming ? 'Pausar transmisión en vivo' : 'Reanudar transmisión en vivo'}
-              className="hidden sm:flex items-center gap-2 px-3 py-1.5 text-[12px] rounded-full border border-[#C8E6C9] bg-white text-[#1B5E20] hover:bg-[#E8F5E9] transition-colors cursor-pointer font-medium"
+              className="hidden sm:flex items-center gap-2 px-3 py-1.5 text-[12px] rounded-full border border-[#C8E6C9] dark:border-[#35483C] bg-white dark:bg-[#283A30] text-[var(--text-link)] hover:bg-[#E8F5E9] dark:hover:bg-[#31473B] transition-colors cursor-pointer font-medium"
             >
               <Radio
                 className={`w-3.5 h-3.5 ${
-                  isStreaming ? 'text-[#16A34A]' : 'text-[#94A3B8]'
+                  isStreaming ? 'text-[var(--text-success)]' : 'text-[var(--text-muted)]'
                 }`}
               />
               <span>{isStreaming ? 'En línea' : 'Pausado'}</span>

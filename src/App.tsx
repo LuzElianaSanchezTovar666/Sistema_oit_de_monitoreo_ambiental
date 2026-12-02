@@ -842,27 +842,27 @@ export default function App() {
       {liveAlertBanner && (
         <div
           role="alert"
-          className="fixed top-20 right-4 sm:right-6 z-50 max-w-md rounded-[20px] border border-[#d3b76b] bg-[#fffdf7]/95 text-[#123729] p-4 shadow-[0_12px_36px_rgba(18,55,41,0.16)] backdrop-blur-md transition-all font-sans simoa-module-enter"
+          className="fixed top-20 right-4 sm:right-6 z-50 max-w-md rounded-[20px] border border-[#d3b76b] dark:border-[#FCD34D]/40 bg-[#fffdf7]/95 dark:bg-[#1D2B23]/95 text-[var(--text-primary)] p-4 shadow-[0_12px_36px_rgba(18,55,41,0.16)] dark:shadow-[0_12px_36px_rgba(0,0,0,0.45)] backdrop-blur-md transition-all font-sans simoa-module-enter"
         >
           <div className="flex items-start gap-3">
-            <AlertOctagon className="w-5 h-5 text-[#a51e2c] shrink-0 mt-0.5" />
+            <AlertOctagon className="w-5 h-5 text-[var(--text-danger)] shrink-0 mt-0.5" />
             <div className="flex-1 min-w-0 space-y-1">
               <div className="flex items-center justify-between gap-2">
-                <span className="text-[11px] font-mono font-semibold uppercase tracking-wider px-2.5 py-0.5 rounded-full bg-[#fff3c9] text-[#634606] border border-[#d3b76b]">
+                <span className="text-[11px] font-mono font-semibold uppercase tracking-wider px-2.5 py-0.5 rounded-full bg-[#fff3c9] dark:bg-[#FCD34D]/15 text-[var(--text-warning)] border border-[#d3b76b] dark:border-[#FCD34D]/35">
                   {liveAlertBanner.nivel} · {liveAlertBanner.variable_alterada || 'AMBIENTAL'}
                 </span>
                 {liveAlertBanner.provisional && (
-                  <span className="text-[10px] font-semibold px-2 py-0.5 rounded-full bg-[#eaf4e7] text-[#194c34] border border-[#b3c9b8]">
+                  <span className="text-[10px] font-semibold px-2 py-0.5 rounded-full bg-[#eaf4e7] dark:bg-[#86EFAC]/15 text-[var(--text-success)] border border-[#b3c9b8] dark:border-[#86EFAC]/35">
                     Sensor IoT
                   </span>
                 )}
               </div>
-              <p className="text-xs font-semibold text-[#123729] leading-snug">
+              <p className="text-xs font-semibold text-[var(--text-heading)] leading-snug">
                 {liveAlertBanner.mensaje}
               </p>
-              <p className="text-[11px] text-[#405b4b]">
+              <p className="text-[11px] text-[var(--text-secondary)]">
                 {liveAlertBanner.ubicacion_nombre || liveAlertBanner.ubicacion_id} ·{' '}
-                <span className="text-[#194c34] font-mono font-medium">{liveAlertBanner.sensor_identificador || liveAlertBanner.sensor_id}</span>
+                <span className="text-[var(--text-link)] font-mono font-medium">{liveAlertBanner.sensor_identificador || liveAlertBanner.sensor_id}</span>
               </p>
               <div className="flex items-center gap-2 pt-1">
                 <button
@@ -871,7 +871,7 @@ export default function App() {
                     handleAuthorizedTabChange('alerts');
                     setLiveAlertBanner(null);
                   }}
-                  className="text-[11px] font-semibold text-[#194c34] hover:underline cursor-pointer"
+                  className="text-[11px] font-semibold text-[var(--text-link)] hover:underline cursor-pointer"
                 >
                   Ver en Alertas
                 </button>
@@ -879,7 +879,7 @@ export default function App() {
                   type="button"
                   onClick={() => setAlertSoundEnabled((v) => !v)}
                   title={alertSoundEnabled ? 'Silenciar aviso sonoro' : 'Activar aviso sonoro'}
-                  className="text-[11px] text-[#405b4b] hover:text-[#123729] inline-flex items-center gap-1 cursor-pointer ml-auto"
+                  className="text-[11px] text-[var(--text-secondary)] hover:text-[var(--text-heading)] inline-flex items-center gap-1 cursor-pointer ml-auto"
                 >
                   {alertSoundEnabled ? <Volume2 className="w-3.5 h-3.5" /> : <VolumeX className="w-3.5 h-3.5" />}
                   {alertSoundEnabled ? 'Sonido ON' : 'Sonido OFF'}
@@ -890,7 +890,7 @@ export default function App() {
               type="button"
               onClick={() => setLiveAlertBanner(null)}
               aria-label="Cerrar notificación de alerta"
-              className="text-[#405b4b] hover:text-[#123729] cursor-pointer"
+              className="text-[var(--text-secondary)] hover:text-[var(--text-heading)] cursor-pointer"
             >
               <X className="w-4 h-4" />
             </button>
@@ -902,18 +902,18 @@ export default function App() {
       {toastMessage && (
         <div
           role="status"
-          className={`fixed bottom-6 right-4 sm:right-6 z-50 flex items-center gap-3 px-5 py-3 rounded-2xl border text-[13px] font-medium shadow-[0_10px_28px_rgba(18,55,41,0.14)] simoa-module-enter font-sans ${
+          className={`fixed bottom-6 right-4 sm:right-6 z-50 flex items-center gap-3 px-5 py-3 rounded-2xl border text-[13px] font-medium shadow-[0_10px_28px_rgba(18,55,41,0.14)] dark:shadow-[0_10px_28px_rgba(0,0,0,0.45)] simoa-module-enter font-sans ${
             toastType === 'success'
-              ? 'bg-[#fafbf6] border-[#78987e] text-[#123729]'
-              : 'bg-[#fffafa] border-[#e2a6ac] text-[#7f1621]'
+              ? 'bg-[#fafbf6] dark:bg-[#1D2B23] border-[#78987e] dark:border-[#86EFAC]/40 text-[var(--text-primary)]'
+              : 'bg-[#fffafa] dark:bg-[#1D2B23] border-[#e2a6ac] dark:border-[#FCA5A5]/40 text-[var(--text-danger)]'
           }`}
         >
           {toastType === 'success' ? (
-            <span className="w-6 h-6 rounded-full bg-[#eaf4e7] text-[#194c34] flex items-center justify-center shrink-0">
+            <span className="w-6 h-6 rounded-full bg-[#eaf4e7] dark:bg-[#86EFAC]/15 text-[var(--text-success)] flex items-center justify-center shrink-0">
               <Check className="w-3.5 h-3.5" />
             </span>
           ) : (
-            <span className="w-6 h-6 rounded-full bg-[#fde4e7] text-[#a51e2c] flex items-center justify-center shrink-0">
+            <span className="w-6 h-6 rounded-full bg-[#fde4e7] dark:bg-[#FCA5A5]/15 text-[var(--text-danger)] flex items-center justify-center shrink-0">
               <AlertCircle className="w-3.5 h-3.5" />
             </span>
           )}

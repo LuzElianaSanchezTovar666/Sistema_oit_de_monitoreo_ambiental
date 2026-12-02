@@ -239,7 +239,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
                         } py-2.5 rounded-xl text-[13.5px] transition-colors duration-150 cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#A8C58F] ${
                           isActive
                             ? 'bg-[#F7F8F3] text-[#164734] font-bold'
-                            : 'text-[#EBF2E4]/90 font-medium hover:bg-white/10 hover:text-white'
+                            : 'text-[#EBF2E4] font-medium hover:bg-white/10 hover:text-white'
                         }`}
                       >
                         {isActive && !collapsed && (
