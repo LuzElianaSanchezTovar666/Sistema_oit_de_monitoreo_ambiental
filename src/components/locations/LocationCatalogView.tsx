@@ -33,6 +33,25 @@ interface LocationCatalogViewProps {
   onLocationsChanged?: () => void;
 }
 
+const ZONE_MEDIA: Record<string, { src: string; alt: string }> = {
+  'ubi-germ-01': {
+    src: '/assets/images/module-greenhouse-zones.webp',
+    alt: 'Zona de germinación y semilleros bajo cubierta',
+  },
+  'ubi-cult-02': {
+    src: '/assets/images/simoa-greenhouse.webp',
+    alt: 'Zona de cultivo hidropónico monitoreada con sensores IoT',
+  },
+  'ubi-clim-03': {
+    src: '/assets/images/module-greenhouse-climate.webp',
+    alt: 'Zona de ventilación y nebulización controlada',
+  },
+  'ubi-fert-04': {
+    src: '/assets/images/hero-iot-stage.webp',
+    alt: 'Área de fertirriego y nutrientes del invernadero',
+  },
+};
+
 export const LocationCatalogView: React.FC<LocationCatalogViewProps> = ({
   currentUserRole,
   onNotify,
@@ -301,53 +320,64 @@ export const LocationCatalogView: React.FC<LocationCatalogViewProps> = ({
           }
         />
       ) : (
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-          {items.map((u) => (
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
+          {items.map((u) => {
+            const media = ZONE_MEDIA[u.ubicacion_id] ?? {
+              src: '/assets/images/module-greenhouse-zones.webp',
+              alt: `Fotografía representativa de ${u.nombre}`,
+            };
+            return (
             <div
               key={u.ubicacion_id}
-              className="group relative overflow-hidden bg-white border border-slate-200/85 rounded-[22px] p-5 shadow-[0_8px_28px_rgba(15,23,42,0.05)] hover:shadow-[0_12px_32px_rgba(15,23,42,0.09)] hover:border-slate-300 transition-all duration-200 flex flex-col justify-between space-y-4"
+              className="group relative overflow-hidden bg-white border border-[#D5DDD0] rounded-2xl shadow-[0_1px_3px_rgba(22,71,52,0.04)] hover:border-[#738B59] transition-colors duration-200 flex flex-col justify-between"
             >
-              <div
-                className={`absolute top-0 left-0 right-0 h-1 ${
-                  u.estado === 'ACTIVA' ? 'bg-emerald-600' : 'bg-slate-400'
-                }`}
-              />
-              <div className="space-y-3">
-                <div className="flex items-start justify-between gap-3">
-                  <div className="flex items-center gap-3 min-w-0">
-                    <div className="w-10 h-10 rounded-2xl bg-emerald-50 border border-emerald-200 text-[#194c34] flex items-center justify-center shrink-0">
-                      <MapPin className="w-4 h-4" />
-                    </div>
-                    <div className="min-w-0">
-                      <h3 className="text-base font-bold text-slate-900 truncate">{u.nombre}</h3>
-                      <span className="inline-block text-[11px] font-mono font-semibold text-[#194c34] bg-slate-100 border border-slate-200 px-2 py-0.5 rounded-md mt-0.5">
-                        {u.codigo_area}
-                      </span>
-                    </div>
-                  </div>
+              <div className="relative h-32 w-full overflow-hidden bg-[#EBF2E4]">
+                <img
+                  src={media.src}
+                  alt={media.alt}
+                  loading="lazy"
+                  className="h-full w-full object-cover transition-transform duration-300 group-hover:scale-[1.03]"
+                />
+                <div className="absolute inset-0 bg-gradient-to-t from-[#164734]/80 via-[#164734]/20 to-transparent" aria-hidden="true" />
+                <div className="absolute top-3 left-3 right-3 flex items-center justify-between gap-2">
+                  <span className="inline-flex items-center gap-1.5 rounded-md bg-[#F7F8F3]/95 px-2 py-0.5 font-mono text-[11px] font-bold text-[#164734] border border-[#D5DDD0]">
+                    {u.codigo_area}
+                  </span>
                   <span
-                    className={`px-2.5 py-1 rounded-full text-[11px] font-semibold shrink-0 border ${
+                    className={`px-2.5 py-0.5 rounded-md text-[11px] font-semibold border ${
                       u.estado === 'ACTIVA'
-                        ? 'bg-emerald-50 text-emerald-700 border-emerald-200'
-                        : 'bg-slate-100 text-slate-600 border-slate-200'
+                        ? 'bg-[#EBF2E4]/95 text-[#164734] border-[#A8C58F]'
+                        : 'bg-[#F7F8F3]/95 text-[#4F5D56] border-[#D5DDD0]'
                     }`}
                   >
                     {u.estado === 'ACTIVA' ? 'Activa' : 'Inactiva'}
                   </span>
                 </div>
+                <div className="absolute bottom-2.5 left-4 right-4 flex items-center justify-between gap-2 text-white">
+                  <h3 className="font-display text-base font-bold truncate drop-shadow-xs">{u.nombre}</h3>
+                </div>
+              </div>
 
-                <div className="flex items-center gap-2 text-xs text-slate-600">
-                  <span className="font-semibold text-slate-800">Tipo de zona:</span>
-                  <span className="px-2.5 py-0.5 rounded-full bg-slate-50 border border-slate-200 text-slate-700 font-medium">
-                    {u.tipo}
+              <div className="p-5 flex-1 flex flex-col justify-between space-y-4">
+              <div className="space-y-3">
+                <div className="flex flex-wrap items-center justify-between gap-2 text-xs text-[#4F5D56]">
+                  <div className="flex items-center gap-2">
+                    <span className="font-semibold text-[#26332D]">Tipo de zona:</span>
+                    <span className="px-2.5 py-0.5 rounded-md bg-[#F7F8F3] border border-[#D5DDD0] text-[#26332D] font-medium">
+                      {u.tipo}
+                    </span>
+                  </div>
+                  <span className="inline-flex items-center gap-1.5 font-semibold text-[#164734]">
+                    <Cpu className="w-3.5 h-3.5 text-[#738B59]" aria-hidden="true" />
+                    {(u as UbicacionDTO & { total_dispositivos?: number }).total_dispositivos ?? 0} equipo(s)
                   </span>
                 </div>
                 {u.descripcion && (
-                  <p className="text-xs text-slate-500 leading-relaxed">{u.descripcion}</p>
+                  <p className="text-xs text-[#4F5D56] leading-relaxed">{u.descripcion}</p>
                 )}
               </div>
 
-              <div className="pt-3 border-t border-slate-100 flex flex-wrap items-center justify-between gap-2">
+              <div className="pt-3 border-t border-[#E6EBE1] flex flex-wrap items-center justify-between gap-2">
                 <button
                   type="button"
                   onClick={() => {
@@ -386,7 +416,9 @@ export const LocationCatalogView: React.FC<LocationCatalogViewProps> = ({
                 )}
               </div>
             </div>
-          ))}
+            </div>
+            );
+          })}
         </div>
       )}
 

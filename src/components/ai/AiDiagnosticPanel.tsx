@@ -143,7 +143,7 @@ export const AiDiagnosticPanel: React.FC<AiDiagnosticPanelProps> = React.memo(({
               className="simoa-btn-secondary px-4 py-2 text-xs disabled:opacity-50 cursor-pointer"
               title="Actualizar el modelo de análisis con los datos recientes"
             >
-              <RotateCcw className={`w-3.5 h-3.5 ${retraining ? 'animate-spin text-[#194c34]' : ''}`} />
+              <RotateCcw className={`w-3.5 h-3.5 ${retraining ? 'animate-spin text-[#164734]' : ''}`} />
               <span>Actualizar modelo</span>
             </button>
           </>
@@ -151,7 +151,7 @@ export const AiDiagnosticPanel: React.FC<AiDiagnosticPanelProps> = React.memo(({
       />
 
       {/* Selectores de Ubicación y Sensor */}
-      <div className="flex flex-wrap items-center justify-between gap-3 bg-white border border-slate-200/85 shadow-[0_6px_22px_rgba(15,23,42,0.04)] p-4 sm:p-5 rounded-[22px]">
+      <div className="flex flex-wrap items-center justify-between gap-3 bg-white border border-[#D5DDD0] shadow-[0_1px_3px_rgba(22,71,52,0.04)] p-4 sm:p-5 rounded-xl">
         <div className="flex flex-wrap items-center gap-3">
           <label htmlFor="ai-loc" className="text-xs text-slate font-medium">
             Ubicación:
@@ -223,10 +223,10 @@ export const AiDiagnosticPanel: React.FC<AiDiagnosticPanelProps> = React.memo(({
       {/* Tarjeta de Diagnóstico Principal */}
       {report && (
         <div
-          className={`rounded-[24px] bg-white p-6 space-y-5 border shadow-[0_8px_28px_rgba(15,23,42,0.05)] ${
+          className={`rounded-2xl bg-white p-6 space-y-5 border shadow-[0_1px_3px_rgba(22,71,52,0.04)] ${
             report.es_anomalia
               ? 'border-amber-200'
-              : 'border-slate-200/85'
+              : 'border-[#D5DDD0]'
           }`}
         >
           {/* Fila superior: Estado, Riesgo y Parámetros */}
@@ -257,7 +257,7 @@ export const AiDiagnosticPanel: React.FC<AiDiagnosticPanelProps> = React.memo(({
                     {report.sensor_identificador} ({report.ubicacion_nombre})
                   </span>
                 </div>
-                <h3 className="text-lg font-bold text-slate-900 mt-1">
+                <h3 className="text-lg font-bold text-[#26332D] mt-1">
                   {report.es_anomalia
                     ? 'Cambio Fuera de lo Normal Detectado'
                     : 'Comportamiento Ambiental Estable'}
@@ -268,7 +268,7 @@ export const AiDiagnosticPanel: React.FC<AiDiagnosticPanelProps> = React.memo(({
             {/* Métricas clave en chips con colores secundarios */}
             <div className="flex flex-wrap items-center gap-2 text-xs">
               <div className="px-3 py-1.5 rounded-xl bg-orange-50 border border-orange-200 text-orange-800 font-bold flex items-center gap-1.5 tabular-nums">
-                <Thermometer className="w-3.5 h-3.5 text-orange-600" />
+                <Thermometer className="w-3.5 h-3.5 text-[#CB8054]" />
                 <span>
                   {report.temperatura !== null && report.temperatura !== undefined
                     ? `${report.temperatura.toFixed(1)} °C`
@@ -277,7 +277,7 @@ export const AiDiagnosticPanel: React.FC<AiDiagnosticPanelProps> = React.memo(({
               </div>
 
               <div className="px-3 py-1.5 rounded-xl bg-sky-50 border border-sky-200 text-sky-800 font-bold flex items-center gap-1.5 tabular-nums">
-                <Droplets className="w-3.5 h-3.5 text-sky-600" />
+                <Droplets className="w-3.5 h-3.5 text-[#43869A]" />
                 <span>
                   {report.humedad !== null && report.humedad !== undefined
                     ? `${report.humedad.toFixed(1)} %`
@@ -301,7 +301,7 @@ export const AiDiagnosticPanel: React.FC<AiDiagnosticPanelProps> = React.memo(({
           {/* Explicación clara */}
           <div className="bg-slate-50 border border-slate-200/80 p-5 rounded-2xl space-y-2">
             <h4 className="text-xs font-bold text-slate-800 uppercase tracking-wider flex items-center gap-1.5">
-              <BrainCircuit className="w-4 h-4 text-[#194c34]" />
+              <BrainCircuit className="w-4 h-4 text-[#164734]" />
               Explicación del comportamiento detectado
             </h4>
             <p className="text-xs sm:text-sm text-slate-700 leading-relaxed font-sans">
@@ -313,7 +313,7 @@ export const AiDiagnosticPanel: React.FC<AiDiagnosticPanelProps> = React.memo(({
           <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
             {/* Posibles Causas */}
             <div className="bg-slate-50 border border-slate-200/80 rounded-2xl p-5 space-y-3">
-              <h4 className="text-xs font-bold text-slate-900 flex items-center gap-2">
+              <h4 className="text-xs font-bold text-[#26332D] flex items-center gap-2">
                 <AlertTriangle className="w-4 h-4 text-amber-600" />
                 <span>Posibles causas</span>
               </h4>
