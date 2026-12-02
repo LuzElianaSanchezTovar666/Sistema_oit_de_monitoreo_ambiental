@@ -823,11 +823,17 @@
 html.dark {
   --simoa-bg: #141D19;
   --simoa-surface: #1D2B23;
-  --simoa-surface-2: #24372C;
-  --simoa-text: #EDF2E9;
-  --simoa-text-muted: #B4C5B9;
+  --simoa-surface-2: #283A30;
+  --simoa-text: #F1F5EF;
+  --simoa-text-muted: #B8C9BE;
   --simoa-accent: #A8C58F;
   --simoa-border: #35483C;
+  --simoa-connected: #4ADE80;
+  --simoa-warning: #FBBF24;
+  --simoa-danger: #F87171;
+  --simoa-humidity: #60A5FA;
+  --simoa-temperature: #FB923C;
+  color-scheme: dark;
 }
 
 html,
@@ -839,48 +845,95 @@ body {
 
 html.dark select option {
   background-color: #1D2B23;
-  color: #EDF2E9;
+  color: #F1F5EF;
+}
+
+html.dark ::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
+
+html.dark ::-webkit-scrollbar-track {
+  background: #141D19;
+}
+
+html.dark ::-webkit-scrollbar-thumb {
+  background: #35483C;
+  border-radius: 9999px;
+}
+
+html.dark ::-webkit-scrollbar-thumb:hover {
+  background: #4B6655;
 }
 
 /* Modo oscuro integral para consola interna, tablas, formularios y modales */
 html.dark .console-content {
   background-color: #141D19;
-  color: #EDF2E9;
+  color: #F1F5EF;
 }
 
-html.dark .console-content :is(.bg-white, .bg-deep-abyss, .bg-sheet-white, .steep-card) {
+html.dark :is(.console-content, [role="dialog"], .fixed.inset-0 > div) :is(.bg-white, .bg-white\/90, .bg-white\/80, .bg-deep-abyss, .bg-sheet-white, .steep-card):not([class*="dark:bg-"]) {
   background-color: #1D2B23;
   border-color: #35483C;
-  color: #EDF2E9;
+  color: #F1F5EF;
 }
 
-html.dark .console-content :is(.bg-\[\#F7F8F3\], .bg-obsidian-shell, .bg-slate-50, .bg-slate-50\/80, .bg-slate-50\/70, .bg-slate-100, .bg-cream-paper) {
-  background-color: #24372C;
+html.dark :is(.console-content, [role="dialog"], .fixed.inset-0 > div) :is(.bg-\[\#F7F8F3\], .bg-obsidian-shell, .bg-slate-50, .bg-slate-50\/80, .bg-slate-50\/70, .bg-slate-100, .bg-slate-200, .bg-cream-paper, .bg-cream-paper\/95, .bg-cream-paper\/50, .bg-graphite-fill\/30, .bg-graphite-fill\/40):not([class*="dark:bg-"]) {
+  background-color: #283A30;
   border-color: #35483C;
 }
 
-html.dark .console-content :is(.text-\[\#26332D\], .text-slate-900, .text-slate-800, .text-slate-700, .text-garden-deep) {
-  color: #EDF2E9;
+html.dark :is(.console-content, [role="dialog"], .fixed.inset-0 > div) :is(.bg-gradient-to-br, .bg-gradient-to-r, .bg-gradient-to-b):not([class*="dark:bg-"]) {
+  background-image: none;
+  background-color: #1D2B23;
 }
 
-html.dark .console-content :is(.text-\[\#4F5D56\], .text-slate-600, .text-slate-500, .text-slate-400, .text-slate) {
-  color: #B4C5B9;
+html.dark :is(.console-content, [role="dialog"], .fixed.inset-0 > div) :is(.text-\[\#26332D\], .text-\[\#0D3B1E\], .text-\[\#14532D\], .text-\[\#17191c\], .text-slate-900, .text-slate-800, .text-slate-700, .text-garden-deep, .text-bark):not([class*="dark:text-"]) {
+  color: #F1F5EF;
 }
 
-html.dark .console-content :is(.text-\[\#164734\], .text-brand-forest) {
-  color: #A8C58F;
+html.dark :is(.console-content, [role="dialog"], .fixed.inset-0 > div) :is(.text-\[\#4F5D56\], .text-\[\#3B694C\], .text-slate-600, .text-slate-500, .text-slate-400, .text-slate, .text-slate-text):not([class*="dark:text-"]) {
+  color: #B8C9BE;
 }
 
-html.dark .console-content :is(.text-\[\#CB8054\], .text-\[\#9F5328\]) {
-  color: #E3A076;
+html.dark :is(.console-content, [role="dialog"], .fixed.inset-0 > div) :is(.text-\[\#164734\], .text-\[\#15803d\], .text-\[\#15803D\], .text-\[\#1B5E20\], .text-brand-forest, .text-canopy, .text-neon-pulse, .text-emerald-700, .text-emerald-800):not([class*="dark:text-"]) {
+  color: #4ADE80;
 }
 
-html.dark .console-content :is(.text-\[\#43869A\], .text-\[\#2D6070\]) {
-  color: #74B9CE;
+html.dark :is(.console-content, [role="dialog"], .fixed.inset-0 > div) :is(.text-amber-700, .text-amber-800, .text-signal-yellow):not([class*="dark:text-"]) {
+  color: #FBBF24;
 }
 
-html.dark .console-content :is(.border-\[\#D5DDD0\], .border-\[\#E6EBE1\], .border-slate-200, .border-slate-100, .border-graphite-fill, .border-graphite-fill\/50, .border-graphite-fill\/60) {
+html.dark :is(.console-content, [role="dialog"], .fixed.inset-0 > div) :is(.text-red-600, .text-red-700, .text-red-800):not([class*="dark:text-"]) {
+  color: #F87171;
+}
+
+html.dark :is(.console-content, [role="dialog"], .fixed.inset-0 > div) :is(.text-\[\#CB8054\], .text-\[\#9F5328\], .text-orange-700):not([class*="dark:text-"]) {
+  color: #FB923C;
+}
+
+html.dark :is(.console-content, [role="dialog"], .fixed.inset-0 > div) :is(.text-\[\#43869A\], .text-\[\#2D6070\], .text-sky-700):not([class*="dark:text-"]) {
+  color: #60A5FA;
+}
+
+html.dark :is(.console-content, [role="dialog"], .fixed.inset-0 > div) :is(.border-\[\#D5DDD0\], .border-\[\#E6EBE1\], .border-slate-200, .border-slate-100, .border-sage-mist, .border-garden-border, .border-graphite-fill, .border-graphite-fill\/50, .border-graphite-fill\/60):not([class*="dark:border-"]) {
   border-color: #35483C;
+}
+
+html.dark :is(.console-content, [role="dialog"], .fixed.inset-0 > div) :is(.border-emerald-200, .border-emerald-200\/80, .border-emerald-300):not([class*="dark:border-"]) {
+  border-color: rgba(74, 222, 128, 0.3);
+}
+
+html.dark :is(.console-content, [role="dialog"], .fixed.inset-0 > div) :is(.border-amber-200, .border-amber-300):not([class*="dark:border-"]) {
+  border-color: rgba(251, 191, 36, 0.32);
+}
+
+html.dark :is(.console-content, [role="dialog"], .fixed.inset-0 > div) :is(.border-red-200, .border-red-300):not([class*="dark:border-"]) {
+  border-color: rgba(248, 113, 113, 0.32);
+}
+
+html.dark :is(.console-content, [role="dialog"], .fixed.inset-0 > div) :is(.border-sky-200, .border-indigo-200):not([class*="dark:border-"]) {
+  border-color: rgba(96, 165, 250, 0.32);
 }
 
 html.dark .console-content .simoa-table-wrap {
@@ -889,18 +942,18 @@ html.dark .console-content .simoa-table-wrap {
 }
 
 html.dark .console-content .simoa-table-wrap thead th {
-  background-color: #24372C;
-  color: #B4C5B9;
+  background-color: #283A30;
+  color: #B8C9BE;
   border-bottom-color: #35483C;
 }
 
 html.dark .console-content .simoa-table-wrap tbody td {
-  color: #EDF2E9;
+  color: #F1F5EF;
   border-color: #35483C;
 }
 
 html.dark .console-content .simoa-table-wrap tbody tr:hover {
-  background-color: #24372C;
+  background-color: #283A30;
 }
 
 html.dark .console-content .simoa-btn-primary {
@@ -914,60 +967,70 @@ html.dark .console-content .simoa-btn-primary:hover:enabled {
 }
 
 html.dark .console-content .simoa-btn-secondary {
-  background-color: #24372C;
-  color: #EDF2E9;
+  background-color: #283A30;
+  color: #F1F5EF;
   border-color: #35483C;
 }
 
 html.dark .console-content .simoa-btn-secondary:hover:enabled {
-  background-color: #2D4336;
+  background-color: #31473B;
   border-color: #A8C58F;
   color: #A8C58F;
 }
 
 html.dark .console-content .simoa-btn-danger {
-  background-color: rgba(220, 38, 38, 0.16);
-  color: #FCA5A5;
+  background-color: rgba(248, 113, 113, 0.14);
+  color: #F87171;
   border-color: rgba(248, 113, 113, 0.35);
 }
 
-html.dark .console-content :is(.apple-pill-input, .apple-pill-select, input, select, textarea) {
+html.dark :is(.console-content, [role="dialog"], .fixed.inset-0 > div) :is(.apple-pill-input, .apple-pill-select, input, select, textarea):not([class*="dark:bg-"]) {
   background-color: #141D19;
   border-color: #35483C;
-  color: #EDF2E9;
+  color: #F1F5EF;
 }
 
-html.dark .console-content :is(.apple-pill-input, .apple-pill-select, input, select, textarea):focus {
+html.dark :is(.console-content, [role="dialog"], .fixed.inset-0 > div) :is(.apple-pill-input, .apple-pill-select, input, select, textarea):focus {
   border-color: #A8C58F;
   box-shadow: 0 0 0 3px rgba(168, 197, 143, 0.18);
 }
 
 /* Modo oscuro para la landing page editorial — colores explícitos en el componente */
 html.dark .simoa-landing svg text {
-  fill: #B4C5B9;
+  fill: #B8C9BE;
 }
 
 html.dark .simoa-landing svg line {
   stroke: #35483C;
 }
 
-html.dark .console-content :is(.bg-\[\#FDF4ED\], .bg-\[\#FDF4ED\]\/50, .bg-orange-50) {
-  background-color: rgba(203, 128, 84, 0.14);
-  border-color: rgba(203, 128, 84, 0.35);
+html.dark :is(.console-content, [role="dialog"], .fixed.inset-0 > div) :is(.bg-\[\#FDF4ED\], .bg-\[\#FDF4ED\]\/50, .bg-orange-50, .bg-orange-100):not([class*="dark:bg-"]) {
+  background-color: rgba(251, 146, 60, 0.14);
+  border-color: rgba(251, 146, 60, 0.35);
 }
 
-html.dark .console-content :is(.bg-\[\#EDF5F7\], .bg-\[\#EDF5F7\]\/60, .bg-sky-50) {
-  background-color: rgba(67, 134, 154, 0.14);
-  border-color: rgba(67, 134, 154, 0.35);
+html.dark :is(.console-content, [role="dialog"], .fixed.inset-0 > div) :is(.bg-\[\#EDF5F7\], .bg-\[\#EDF5F7\]\/60, .bg-sky-50, .bg-sky-100, .bg-indigo-50, .bg-indigo-100):not([class*="dark:bg-"]) {
+  background-color: rgba(96, 165, 250, 0.14);
+  border-color: rgba(96, 165, 250, 0.35);
 }
 
-html.dark .console-content :is(.bg-\[\#EBF2E4\], .bg-emerald-50, .bg-garden-mint) {
-  background-color: rgba(168, 197, 143, 0.14);
-  border-color: rgba(168, 197, 143, 0.32);
+html.dark :is(.console-content, [role="dialog"], .fixed.inset-0 > div) :is(.bg-\[\#EBF2E4\], .bg-emerald-50, .bg-emerald-100, .bg-garden-mint, .bg-garden-mint\/50):not([class*="dark:bg-"]) {
+  background-color: rgba(74, 222, 128, 0.14);
+  border-color: rgba(74, 222, 128, 0.32);
+}
+
+html.dark :is(.console-content, [role="dialog"], .fixed.inset-0 > div) :is(.bg-amber-50, .bg-amber-100):not([class*="dark:bg-"]) {
+  background-color: rgba(251, 191, 36, 0.14);
+  border-color: rgba(251, 191, 36, 0.32);
+}
+
+html.dark :is(.console-content, [role="dialog"], .fixed.inset-0 > div) :is(.bg-red-50, .bg-red-100):not([class*="dark:bg-"]) {
+  background-color: rgba(248, 113, 113, 0.14);
+  border-color: rgba(248, 113, 113, 0.32);
 }
 
 html.dark .console-content svg text {
-  fill: #B4C5B9;
+  fill: #B8C9BE;
 }
 
 @media (prefers-reduced-motion: reduce) {

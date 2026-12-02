@@ -189,7 +189,8 @@ const SingleSeriesSvgChart: React.FC<SingleSeriesSvgChartProps> = React.memo(
                       y1={y}
                       x2={width - pad.right}
                       y2={y}
-                      stroke="#CBD5E1"
+                      stroke="currentColor"
+                      className="text-[#CBD5E1] dark:text-[#35483C]"
                       strokeOpacity="0.6"
                       strokeWidth="1"
                     />
@@ -197,7 +198,7 @@ const SingleSeriesSvgChart: React.FC<SingleSeriesSvgChartProps> = React.memo(
                       x={pad.left - 8}
                       y={y + 3}
                       textAnchor="end"
-                      className="fill-slate text-[10px] font-mono"
+                      className="fill-slate-500 dark:fill-[#B8C9BE] text-[10px] font-mono"
                     >
                       {tv.toFixed(1)}
                     </text>
@@ -213,7 +214,8 @@ const SingleSeriesSvgChart: React.FC<SingleSeriesSvgChartProps> = React.memo(
                     y1={yToPx(limitMeta.max)}
                     x2={width - pad.right}
                     y2={yToPx(limitMeta.max)}
-                    stroke="#15803d"
+                    stroke="currentColor"
+                    className="text-[#15803d] dark:text-[#4ADE80]"
                     strokeWidth="1.3"
                     strokeDasharray="5 4"
                   />
@@ -221,7 +223,7 @@ const SingleSeriesSvgChart: React.FC<SingleSeriesSvgChartProps> = React.memo(
                     x={width - pad.right}
                     y={yToPx(limitMeta.max) - 4}
                     textAnchor="end"
-                    className="fill-[#15803d] text-[9px] font-mono font-semibold"
+                    className="fill-[#15803d] dark:fill-[#4ADE80] text-[9px] font-mono font-semibold"
                   >
                     Máx {limitMeta.max}
                     {unit}
@@ -235,7 +237,8 @@ const SingleSeriesSvgChart: React.FC<SingleSeriesSvgChartProps> = React.memo(
                     y1={yToPx(limitMeta.min)}
                     x2={width - pad.right}
                     y2={yToPx(limitMeta.min)}
-                    stroke="#D97706"
+                    stroke="currentColor"
+                    className="text-[#D97706] dark:text-[#FBBF24]"
                     strokeWidth="1.3"
                     strokeDasharray="5 4"
                   />
@@ -243,7 +246,7 @@ const SingleSeriesSvgChart: React.FC<SingleSeriesSvgChartProps> = React.memo(
                     x={width - pad.right}
                     y={yToPx(limitMeta.min) - 4}
                     textAnchor="end"
-                    className="fill-[#D97706] text-[9px] font-mono font-semibold"
+                    className="fill-[#D97706] dark:fill-[#FBBF24] text-[9px] font-mono font-semibold"
                   >
                     Mín {limitMeta.min}
                     {unit}
@@ -302,7 +305,8 @@ const SingleSeriesSvgChart: React.FC<SingleSeriesSvgChartProps> = React.memo(
                     y1={pad.top}
                     x2={activeCoord.x}
                     y2={height - pad.bottom}
-                    stroke="#475569"
+                    stroke="currentColor"
+                    className="text-[#475569] dark:text-[#B8C9BE]"
                     strokeDasharray="3 3"
                     strokeWidth="1"
                   />
