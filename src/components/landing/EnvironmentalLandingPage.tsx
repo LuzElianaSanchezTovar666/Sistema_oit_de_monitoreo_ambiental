@@ -448,7 +448,7 @@ export const EnvironmentalLandingPage: React.FC<EnvironmentalLandingPageProps> =
         <main className="relative z-10">
           {/* 1. HERO EDITORIAL DE ALTO IMPACTO */}
           <section aria-labelledby="simoa-hero-title" className="relative bg-[#164734] text-white overflow-hidden">
-            <div className="relative min-h-[540px] sm:min-h-[610px] lg:min-h-[640px] flex flex-col justify-between">
+            <div className="relative min-h-[480px] sm:min-h-[540px] lg:min-h-[580px] flex flex-col justify-between">
               <img
                 src="/assets/images/simoa-greenhouse.webp"
                 alt="Sensor ambiental instalado entre cultivos dentro de un invernadero"
@@ -459,37 +459,20 @@ export const EnvironmentalLandingPage: React.FC<EnvironmentalLandingPageProps> =
               />
               <div className="simoa-garden-hero-shade absolute inset-0" aria-hidden="true" />
 
-              <div className="relative max-w-7xl w-full mx-auto flex-1 flex flex-col justify-end px-4 sm:px-6 lg:px-8 pt-16 pb-12 sm:pb-16">
-                <div className="max-w-2xl space-y-6">
+              <div className="relative max-w-7xl w-full mx-auto flex-1 flex flex-col justify-between gap-10 px-4 sm:px-6 lg:px-8 pt-14 sm:pt-20 pb-10 sm:pb-14">
+                <div className="max-w-3xl space-y-5 my-auto">
                   <h1
                     id="simoa-hero-title"
-                    className="font-display text-[clamp(2.5rem,5.5vw,4.6rem)] font-bold leading-[1.04] tracking-[-0.03em] text-white"
+                    className="font-display text-[clamp(2.5rem,5.4vw,4.5rem)] font-bold leading-[1.04] tracking-[-0.03em] text-white"
                   >
                     Conoce las condiciones de tus cultivos en tiempo real.
                   </h1>
                   <p className="max-w-xl text-base sm:text-lg leading-relaxed text-[#EBF2E4]/95">
                     Consulta la temperatura y humedad de cada zona del invernadero, recibe avisos cuando las condiciones cambien y toma decisiones con información actualizada.
                   </p>
-                  <div className="flex flex-wrap items-center gap-3 pt-1">
-                    <button
-                      type="button"
-                      onClick={() => onEnterSystem('dashboard')}
-                      className="inline-flex cursor-pointer items-center gap-2 rounded-lg bg-[#A8C58F] px-6 py-3 text-sm font-bold text-[#164734] transition-colors duration-200 hover:bg-[#F7F8F3] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white"
-                    >
-                      Ingresar al Sistema
-                      <ArrowRight className="size-4" aria-hidden="true" />
-                    </button>
-                    <a
-                      href="#funcionamiento"
-                      onClick={(e) => handleSectionNavigate(e, 'funcionamiento', 'funcionamiento')}
-                      className="inline-flex items-center gap-2 rounded-lg border border-white/40 bg-[#164734]/55 px-5 py-3 text-sm font-semibold text-white backdrop-blur-xs transition-colors duration-200 hover:bg-[#164734]/85 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white"
-                    >
-                      Conocer cómo funciona
-                    </a>
-                  </div>
                 </div>
 
-                <div className="mt-10 pt-5 border-t border-white/25 grid grid-cols-1 sm:grid-cols-3 gap-4 text-xs sm:text-sm text-[#EBF2E4]/90 font-medium">
+                <div className="pt-5 border-t border-white/25 grid grid-cols-1 sm:grid-cols-3 gap-4 text-xs sm:text-sm text-[#EBF2E4]/90 font-medium">
                   <div className="flex items-center gap-2.5">
                     <Thermometer className="size-4 text-[#CB8054] shrink-0" aria-hidden="true" />
                     <span>Consulta la temperatura y humedad de cada zona</span>
