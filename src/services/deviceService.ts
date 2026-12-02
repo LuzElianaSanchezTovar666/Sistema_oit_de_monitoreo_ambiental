@@ -213,26 +213,32 @@ export function evaluateRssi(rssi?: number | null, isOffline = false): RssiEvalu
       text: 'Señal no disponible',
       isWeak: false,
       qualityLabel: 'No disponible',
-      qualityColor: 'text-slate-text bg-graphite-fill/40 border-graphite-fill',
+      qualityColor:
+        'text-slate-600 bg-slate-100 border-slate-200 dark:text-[#B8C9BE] dark:bg-[#283A30] dark:border-[#35483C]',
       isAvailable: false,
     };
   }
   const val = Math.round(Number(rssi));
   const isWeak = val < -80; // RN-21 / RF-19: Advertencia preventiva si RSSI < -80 dBm. >= -80 no es advertencia.
   let label = 'Excelente';
-  let color = 'text-emerald-400 bg-emerald-500/10 border-emerald-500/30';
+  let color =
+    'text-emerald-700 bg-emerald-50 border-emerald-200 dark:text-[#4ADE80] dark:bg-[#4ADE80]/15 dark:border-[#4ADE80]/35';
   if (val < -85) {
     label = 'Muy Débil';
-    color = 'text-red-400 bg-red-500/10 border-red-500/30';
+    color =
+      'text-red-700 bg-red-50 border-red-200 dark:text-[#F87171] dark:bg-[#F87171]/15 dark:border-[#F87171]/35';
   } else if (val < -80) {
     label = 'Débil (Preventiva)';
-    color = 'text-signal-yellow bg-signal-yellow/10 border-signal-yellow/30';
+    color =
+      'text-amber-800 bg-amber-50 border-amber-200 dark:text-[#FBBF24] dark:bg-[#FBBF24]/15 dark:border-[#FBBF24]/35';
   } else if (val < -70) {
     label = 'Aceptable';
-    color = 'text-sky-300 bg-sky-500/10 border-sky-500/30';
+    color =
+      'text-sky-700 bg-sky-50 border-sky-200 dark:text-[#60A5FA] dark:bg-[#60A5FA]/15 dark:border-[#60A5FA]/35';
   } else if (val < -60) {
     label = 'Buena';
-    color = 'text-emerald-300 bg-emerald-500/10 border-emerald-500/30';
+    color =
+      'text-emerald-700 bg-emerald-50 border-emerald-200 dark:text-[#4ADE80] dark:bg-[#4ADE80]/15 dark:border-[#4ADE80]/35';
   }
 
   const prefix = isOffline ? 'Última: ' : '';

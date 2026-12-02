@@ -27,24 +27,6 @@ export const USUARIOS_INICIALES: Usuario[] = [
     empresa: 'BioLab Pharma & Labs',
     fecha_registro: '2026-02-15T09:30:00Z',
   },
-  {
-    id_usuario: 'usr-tecnico-1',
-    nombre: 'Rodrigo Ramos',
-    correo: 'rodrigo.ramos@servicios-iot.com',
-    rol: 'tecnico',
-    cargo: 'Especialista de Campo & Calibración',
-    empresa: 'Soporte Técnico Especializado',
-    fecha_registro: '2026-03-01T10:15:00Z',
-  },
-  {
-    id_usuario: 'usr-super-1',
-    nombre: 'Lic. Mariana Vega',
-    correo: 'mariana.vega@operaciones-planta.com',
-    rol: 'supervisor',
-    cargo: 'Supervisora General de Operaciones',
-    empresa: 'EcoSense Systems HQ',
-    fecha_registro: '2026-01-20T11:00:00Z',
-  },
 ];
 
 export const UBICACIONES_INICIALES: Ubicacion[] = [

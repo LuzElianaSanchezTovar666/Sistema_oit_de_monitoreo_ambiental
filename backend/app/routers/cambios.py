@@ -10,7 +10,7 @@ router = APIRouter(prefix="/api/cambios", tags=["Sincronización de datos"])
 
 @router.get("", summary="Consulta las versiones del inventario y de las mediciones")
 def list_revisions(
-    user: dict[str, Any] = Depends(require_roles("Administrador", "Operador", "Técnico", "Supervisor")),
+    user: dict[str, Any] = Depends(require_roles("Administrador", "Operador")),
 ) -> dict[str, str]:
     with db_cursor() as cursor:
         cursor.execute(

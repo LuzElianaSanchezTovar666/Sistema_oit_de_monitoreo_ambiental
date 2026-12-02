@@ -249,7 +249,8 @@ export const TelemetryChart: React.FC<TelemetryChartProps> = ({
                   y1={y}
                   x2={width - padding.right}
                   y2={y}
-                  stroke="#C8E6C9"
+                  stroke="currentColor"
+                  className="text-[#C8E6C9] dark:text-[#35483C]"
                   strokeOpacity="0.8"
                   strokeDasharray="3 3"
                 />
@@ -257,7 +258,7 @@ export const TelemetryChart: React.FC<TelemetryChartProps> = ({
                   x={padding.left - 8}
                   y={y + 3}
                   textAnchor="end"
-                  className="fill-[#3B694C] text-[10px] font-mono tabular-nums"
+                  className="fill-[#3B694C] dark:fill-[#B8C9BE] text-[10px] font-mono tabular-nums"
                 >
                   {val.toFixed(1)}°
                 </text>
@@ -274,7 +275,8 @@ export const TelemetryChart: React.FC<TelemetryChartProps> = ({
                 y1={tempMaxY}
                 x2={width - padding.right}
                 y2={tempMaxY}
-                stroke="#DC2626"
+                stroke="currentColor"
+                className="text-[#DC2626] dark:text-[#F87171]"
                 strokeWidth="1.2"
                 strokeDasharray="4 4"
               />
@@ -282,7 +284,7 @@ export const TelemetryChart: React.FC<TelemetryChartProps> = ({
                 x={width - padding.right}
                 y={tempMaxY - 4}
                 textAnchor="end"
-                className="fill-[#DC2626] text-[9px] font-mono font-medium"
+                className="fill-[#DC2626] dark:fill-[#F87171] text-[9px] font-mono font-medium"
               >
                 Máx {limites.temp_max}°C
               </text>
@@ -315,7 +317,8 @@ export const TelemetryChart: React.FC<TelemetryChartProps> = ({
               <path
                 d={tempPath}
                 fill="none"
-                stroke="var(--color-garden-temperature)"
+                stroke="currentColor"
+                className="text-[#9F5328] dark:text-[#FB923C]"
                 strokeWidth="2.4"
                 strokeLinecap="round"
                 strokeLinejoin="round"
@@ -328,7 +331,8 @@ export const TelemetryChart: React.FC<TelemetryChartProps> = ({
             <path
               d={humPath}
               fill="none"
-              stroke="var(--color-garden-humidity)"
+              stroke="currentColor"
+              className="text-[#2D6070] dark:text-[#60A5FA]"
               strokeWidth="2.2"
               strokeDasharray={metricMode === 'dual' ? '2 2' : undefined}
               strokeLinecap="round"
@@ -388,7 +392,7 @@ export const TelemetryChart: React.FC<TelemetryChartProps> = ({
         {/* Tooltip flotante */}
         {activePoint && activeChartPoint && (
           <div
-            className="absolute top-3 pointer-events-none z-10 px-4 py-2.5 rounded-[16px] bg-cream-paper/95 text-bark text-xs space-y-1 font-mono"
+            className="absolute top-3 pointer-events-none z-10 px-4 py-2.5 rounded-[16px] bg-cream-paper/95 dark:bg-[#1D2B23]/95 border border-[#D5DDD0] dark:border-[#35483C] text-bark dark:text-[#F1F5EF] shadow-lg text-xs space-y-1 font-mono"
             style={{
               left: `${Math.min(75, Math.max(10, (activeChartPoint.x / width) * 100))}%`,
               transform: 'translateX(-50%)',

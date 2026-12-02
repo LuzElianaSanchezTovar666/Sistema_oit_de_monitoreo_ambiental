@@ -128,7 +128,8 @@ export const HumidityKpiCard: React.FC<HumidityKpiCardProps> = React.memo(
             <path
               d="M 17 82 A 68 68 0 0 1 153 82"
               fill="none"
-              stroke="#F1F5F9"
+              stroke="currentColor"
+              className="text-[#F1F5F9] dark:text-[#283A30]"
               strokeWidth="12"
               strokeLinecap="round"
             />

@@ -72,7 +72,7 @@ def list_mantenimientos(
     dispositivo_id: Optional[str] = Query(default=None),
     tipo: Optional[str] = Query(default=None),
     _current_user: Dict[str, Any] = Depends(
-        require_roles("Administrador", "Operador", "Técnico", "Supervisor")
+        require_roles("Administrador")
     ),
 ) -> Dict[str, Any]:
     """Consulta el historial de intervenciones técnicas en MySQL."""
@@ -118,7 +118,7 @@ def list_mantenimientos(
 def create_mantenimiento(
     payload: MantenimientoCreateRequest,
     current_user: Dict[str, Any] = Depends(
-        require_roles("Administrador", "Técnico")
+        require_roles("Administrador")
     ),
 ) -> Dict[str, Any]:
     """RN-22: Solo Administrador y Técnico pueden registrar mantenimientos."""
@@ -201,7 +201,7 @@ def create_mantenimiento(
 def get_mantenimiento(
     id_mantenimiento: str,
     _current_user: Dict[str, Any] = Depends(
-        require_roles("Administrador", "Operador", "Técnico", "Supervisor")
+        require_roles("Administrador")
     ),
 ) -> Dict[str, Any]:
     with db_cursor() as cursor:

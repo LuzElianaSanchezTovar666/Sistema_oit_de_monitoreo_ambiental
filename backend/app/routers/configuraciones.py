@@ -37,7 +37,7 @@ class ThresholdPostBody(ThresholdUpsertBody):
 @router.get("")
 def list_configuraciones(
     _current_user: Dict[str, Any] = Depends(
-        require_roles("Administrador", "Operador", "Técnico", "Supervisor")
+        require_roles("Administrador", "Operador")
     ),
 ) -> Dict[str, Any]:
     items = list_all_threshold_configs()
@@ -48,7 +48,7 @@ def list_configuraciones(
 def get_configuracion_sensor(
     sensor_id: str,
     _current_user: Dict[str, Any] = Depends(
-        require_roles("Administrador", "Operador", "Técnico", "Supervisor")
+        require_roles("Administrador", "Operador")
     ),
 ) -> Dict[str, Any]:
     return get_effective_sensor_thresholds(sensor_id)
@@ -58,7 +58,7 @@ def get_configuracion_sensor(
 def get_configuracion_efectiva_sensor(
     sensor_id: str,
     _current_user: Dict[str, Any] = Depends(
-        require_roles("Administrador", "Operador", "Técnico", "Supervisor")
+        require_roles("Administrador", "Operador")
     ),
 ) -> Dict[str, Any]:
     return get_effective_sensor_thresholds(sensor_id)
@@ -69,7 +69,7 @@ def get_historial_umbrales_sensor(
     sensor_id: str,
     limit: int = Query(default=50, ge=1, le=200),
     _current_user: Dict[str, Any] = Depends(
-        require_roles("Administrador", "Operador", "Técnico", "Supervisor")
+        require_roles("Administrador", "Operador")
     ),
 ) -> Dict[str, Any]:
     items = get_sensor_threshold_history(sensor_id, limit=limit)

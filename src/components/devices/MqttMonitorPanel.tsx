@@ -66,8 +66,8 @@ class MqttMonitorErrorBoundary extends React.Component<
 }
 
 const MqttMonitorPanelInner: React.FC<MqttMonitorPanelProps> = ({ userRole }) => {
-  const canViewDetails = userRole === 'admin' || userRole === 'tecnico' || userRole === 'supervisor';
-  const canInvalidate = userRole === 'admin' || userRole === 'tecnico';
+  const canViewDetails = userRole === 'admin';
+  const canInvalidate = userRole === 'admin';
 
   const [status, setStatus] = useState<MqttStatusDTO | null>(null);
   const [routed, setRouted] = useState<MqttRoutedEventDTO[]>([]);

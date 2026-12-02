@@ -35,7 +35,7 @@ export const VirtualSimulatorPanel: React.FC<VirtualSimulatorPanelProps> = ({
   locations,
   onNotify,
 }) => {
-  const canControl = userRole === 'admin' || userRole === 'tecnico';
+  const canControl = userRole === 'admin';
   const [simStatus, setSimStatus] = useState<SimulatorStatusDTO | null>(null);
   const [metadata, setMetadata] = useState<HardwareMetadataDTO[]>([]);
   const [loading, setLoading] = useState(true);

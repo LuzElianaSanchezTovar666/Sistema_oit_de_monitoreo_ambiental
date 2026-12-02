@@ -82,6 +82,50 @@ test('RNF-01: Accesibilidad - Ratios de contraste WCAG 2.1 AA (>= 4.5:1 para tex
   }
 });
 
+test('RNF-01: Accesibilidad - Tokens semánticos tipográficos claro y oscuro cumplen WCAG 2.1 AA (>= 4.5:1)', () => {
+  const css = readFileSync(new URL('../src/index.css', import.meta.url), 'utf8');
+  const rootMatch = css.match(/:root\s*\{([\s\S]*?)\}/g)?.pop() ?? '';
+  const darkMatch = css.match(/html\.dark\s*\{([\s\S]*?)\}/)?.[1] ?? '';
+
+  const parseTokens = (block: string) =>
+    new Map(Array.from(block.matchAll(/(--(?:text|simoa)-[\w-]+):\s*(#[\da-f]{6});/gi), ([, name, hex]) => [name, hex]));
+
+  const lightTokens = parseTokens(rootMatch);
+  const darkTokens = parseTokens(darkMatch);
+  const semanticKeys = [
+    '--text-heading',
+    '--text-primary',
+    '--text-secondary',
+    '--text-muted',
+    '--text-link',
+    '--text-success',
+    '--text-warning',
+    '--text-danger',
+  ];
+
+  const lightSurface = lightTokens.get('--simoa-surface')!;
+  const lightBg = lightTokens.get('--simoa-bg')!;
+  const darkSurface = darkTokens.get('--simoa-surface')!;
+  const darkSurface2 = darkTokens.get('--simoa-surface-2')!;
+  const darkBg = darkTokens.get('--simoa-bg')!;
+
+  assert.ok(lightSurface && lightBg && darkSurface && darkSurface2 && darkBg, 'Superficies claro/oscuro definidas');
+
+  for (const key of semanticKeys) {
+    const lFg = lightTokens.get(key);
+    const dFg = darkTokens.get(key);
+    assert.ok(lFg && dFg, `Token ${key} definido en ambos temas`);
+
+    const lRatio = getContrastRatio(lFg, lightBg);
+    assert.ok(lRatio >= 4.5, `Modo claro ${key} (${lFg}) sobre ${lightBg}: ${lRatio.toFixed(2)}:1 debe ser >= 4.5:1`);
+
+    const dRatioSurface = getContrastRatio(dFg, darkSurface);
+    const dRatioSurface2 = getContrastRatio(dFg, darkSurface2);
+    assert.ok(dRatioSurface >= 4.5, `Modo oscuro ${key} (${dFg}) sobre ${darkSurface}: ${dRatioSurface.toFixed(2)}:1 debe ser >= 4.5:1`);
+    assert.ok(dRatioSurface2 >= 4.5, `Modo oscuro ${key} (${dFg}) sobre ${darkSurface2}: ${dRatioSurface2.toFixed(2)}:1 debe ser >= 4.5:1`);
+  }
+});
+
 test('RNF-12: Formateador en frontend convierte explícitamente a America/Bogota (UTC-5)', () => {
   // 2026-11-21T17:30:00Z en UTC equivale a 12:30:00 p. m. en Colombia (UTC-5)
   const utcIso = '2026-11-21T17:30:00Z';

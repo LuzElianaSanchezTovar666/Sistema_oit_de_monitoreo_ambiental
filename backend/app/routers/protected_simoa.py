@@ -30,7 +30,7 @@ class AlertConfigPayload(BaseModel):
 @router.get("/dashboard/summary")
 def get_dashboard_summary(
     current_user: Dict[str, Any] = Depends(
-        require_roles("Administrador", "Operador", "Técnico", "Supervisor")
+        require_roles("Administrador", "Operador")
     ),
 ) -> Dict[str, Any]:
     with db_cursor() as cursor:
@@ -53,7 +53,7 @@ def get_dashboard_summary(
 @router.get("/devices")
 def list_devices(
     current_user: Dict[str, Any] = Depends(
-        require_roles("Administrador", "Operador", "Técnico", "Supervisor")
+        require_roles("Administrador", "Operador")
     ),
 ) -> Dict[str, Any]:
     with db_cursor() as cursor:
@@ -107,7 +107,7 @@ def create_device(
 def update_device_technical(
     device_id: str,
     payload: DeviceTechnicalUpdatePayload,
-    current_user: Dict[str, Any] = Depends(require_roles("Administrador", "Técnico")),
+    current_user: Dict[str, Any] = Depends(require_roles("Administrador")),
 ) -> Dict[str, Any]:
     with db_cursor() as cursor:
         cursor.execute(
@@ -130,7 +130,7 @@ def update_device_technical(
 @router.get("/measurements")
 def list_measurements(
     current_user: Dict[str, Any] = Depends(
-        require_roles("Administrador", "Operador", "Técnico", "Supervisor")
+        require_roles("Administrador", "Operador")
     ),
 ) -> Dict[str, Any]:
     return {"rol": current_user["rol"], "permiso": "consulta_mediciones"}
@@ -139,7 +139,7 @@ def list_measurements(
 @router.get("/alerts")
 def list_alerts(
     current_user: Dict[str, Any] = Depends(
-        require_roles("Administrador", "Operador", "Supervisor")
+        require_roles("Administrador", "Operador")
     ),
 ) -> Dict[str, Any]:
     return {"rol": current_user["rol"], "permiso": "consulta_alertas"}
@@ -176,7 +176,7 @@ def configure_alerts(
 
 @router.get("/reports/summary")
 def get_reports_summary(
-    current_user: Dict[str, Any] = Depends(require_roles("Administrador", "Supervisor")),
+    current_user: Dict[str, Any] = Depends(require_roles("Administrador")),
 ) -> Dict[str, Any]:
     return {
         "rol": current_user["rol"],

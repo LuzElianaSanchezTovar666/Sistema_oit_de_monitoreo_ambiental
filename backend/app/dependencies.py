@@ -104,7 +104,7 @@ def get_current_user(
 
         cursor.execute(
             """
-            SELECT id_usuario, nombre, correo, rol, estado, fecha_creacion, fecha_actualizacion
+            SELECT id_usuario, nombre, correo, rol, estado, token_version, fecha_creacion, fecha_actualizacion
             FROM usuarios
             WHERE id_usuario = %s
             LIMIT 1
@@ -118,6 +118,13 @@ def get_current_user(
         raise HTTPException(
             status_code=status.HTTP_401_UNAUTHORIZED,
             detail="Usuario no encontrado.",
+            headers={"WWW-Authenticate": "Bearer"},
+        )
+
+    if int(payload.get("ver", 1)) != int(user.get("token_version", 1)) or payload.get("rol") != user["rol"]:
+        raise HTTPException(
+            status_code=status.HTTP_401_UNAUTHORIZED,
+            detail="La sesión fue invalidada por un cambio de rol o permisos. Inicia sesión nuevamente.",
             headers={"WWW-Authenticate": "Bearer"},
         )
 

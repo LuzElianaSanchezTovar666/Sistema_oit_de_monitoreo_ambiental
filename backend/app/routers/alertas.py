@@ -43,7 +43,7 @@ def get_alertas(
     page_size: int = Query(default=10, ge=1, le=100),
     limit: Optional[int] = Query(default=None, ge=1, le=500),
     _current_user: Dict[str, Any] = Depends(
-        require_roles("Administrador", "Operador", "Supervisor")
+        require_roles("Administrador", "Operador")
     ),
 ) -> Dict[str, Any]:
     effective_page_size = limit if limit is not None else page_size
@@ -65,7 +65,7 @@ def get_alertas(
 @router.get("/estado-servicio")
 def get_alertas_service_status(
     _current_user: Dict[str, Any] = Depends(
-        require_roles("Administrador", "Operador", "Supervisor")
+        require_roles("Administrador", "Operador")
     ),
 ) -> Dict[str, Any]:
     return alerts_service.get_stats()
@@ -75,7 +75,7 @@ def get_alertas_service_status(
 async def stream_alertas(
     request: Request,
     _current_user: Dict[str, Any] = Depends(
-        require_roles("Administrador", "Operador", "Supervisor")
+        require_roles("Administrador", "Operador")
     ),
 ) -> StreamingResponse:
     """Canal SSE autenticado para alertas automáticas RF-13 y actualizaciones de estado RF-14."""
@@ -113,7 +113,7 @@ async def stream_alertas(
 def get_alerta_detalle(
     alerta_id: str,
     _current_user: Dict[str, Any] = Depends(
-        require_roles("Administrador", "Operador", "Supervisor")
+        require_roles("Administrador", "Operador")
     ),
 ) -> Dict[str, Any]:
     return {"alerta": get_alerta_by_id(alerta_id)}
@@ -123,7 +123,7 @@ def get_alerta_detalle(
 def get_alerta_audit_historial(
     alerta_id: str,
     _current_user: Dict[str, Any] = Depends(
-        require_roles("Administrador", "Operador", "Supervisor")
+        require_roles("Administrador", "Operador")
     ),
 ) -> Dict[str, Any]:
     items = get_alerta_historial(alerta_id)
@@ -135,7 +135,7 @@ def patch_alerta_estado(
     alerta_id: str,
     payload: AlertEstadoUpdateBody,
     current_user: Dict[str, Any] = Depends(
-        require_roles("Administrador", "Operador", "Supervisor")
+        require_roles("Administrador", "Operador")
     ),
 ) -> Dict[str, Any]:
     updated = transition_alerta_estado(

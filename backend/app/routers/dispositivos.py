@@ -257,7 +257,7 @@ class PingSimulatorRequest(BaseModel):
 @router.get("/resumen-conectividad")
 def resumen_conectividad(
     _current_user: Dict[str, Any] = Depends(
-        require_roles("Administrador", "Operador", "Técnico", "Supervisor")
+        require_roles("Administrador", "Operador")
     ),
 ) -> Dict[str, Any]:
     """RF-19: Resumen global de conectividad de nodos IoT en tiempo real."""
@@ -326,7 +326,7 @@ def list_dispositivos(
     tipo: Optional[str] = Query(default=None),
     ubicacion_id: Optional[str] = Query(default=None),
     _current_user: Dict[str, Any] = Depends(
-        require_roles("Administrador", "Operador", "Técnico", "Supervisor")
+        require_roles("Administrador", "Operador")
     ),
 ) -> Dict[str, Any]:
     conditions: List[str] = []
@@ -372,7 +372,7 @@ def list_dispositivos(
 def get_dispositivo(
     id_dispositivo: str,
     _current_user: Dict[str, Any] = Depends(
-        require_roles("Administrador", "Operador", "Técnico", "Supervisor")
+        require_roles("Administrador", "Operador")
     ),
 ) -> Dict[str, Any]:
     with db_cursor() as cursor:
@@ -404,7 +404,7 @@ def simular_ping_dispositivo(
     id_dispositivo: str,
     payload: PingSimulatorRequest,
     _current_user: Dict[str, Any] = Depends(
-        require_roles("Administrador", "Técnico")
+        require_roles("Administrador")
     ),
 ) -> Dict[str, Any]:
     """RF-19: Registro manual / simulación de contacto y nivel de señal RSSI."""
@@ -688,7 +688,7 @@ def assign_dispositivo_ubicacion(
 def get_dispositivo_historial_ubicaciones(
     id_dispositivo: str,
     _current_user: Dict[str, Any] = Depends(
-        require_roles("Administrador", "Operador", "Técnico", "Supervisor")
+        require_roles("Administrador", "Operador")
     ),
 ) -> Dict[str, Any]:
     with db_cursor() as cursor:
@@ -807,7 +807,7 @@ def delete_dispositivo_rn03(
 def get_ficha_tecnica(
     id_dispositivo: str,
     current_user: Dict[str, Any] = Depends(
-        require_roles("Administrador", "Operador", "Técnico", "Supervisor")
+        require_roles("Administrador")
     ),
 ) -> Dict[str, Any]:
     """RF-20: Consulta consolidada de la ficha técnica, hardware, conectividad, sensores y mantenimientos."""
@@ -914,7 +914,7 @@ def get_ficha_tecnica(
 def list_dispositivo_mantenimientos(
     id_dispositivo: str,
     _current_user: Dict[str, Any] = Depends(
-        require_roles("Administrador", "Operador", "Técnico", "Supervisor")
+        require_roles("Administrador")
     ),
 ) -> Dict[str, Any]:
     """Consulta el historial de intervenciones técnicas específico de un dispositivo."""
@@ -954,7 +954,7 @@ def create_dispositivo_mantenimiento(
     id_dispositivo: str,
     payload: MantenimientoCreateRequest,
     current_user: Dict[str, Any] = Depends(
-        require_roles("Administrador", "Técnico")
+        require_roles("Administrador")
     ),
 ) -> Dict[str, Any]:
     """RN-22: Solo Administrador y Técnico pueden registrar mantenimientos para este nodo."""
@@ -1038,7 +1038,7 @@ def patch_dispositivo_tecnico(
     id_dispositivo: str,
     payload: DispositivoPatchTechnicalRequest,
     current_user: Dict[str, Any] = Depends(
-        require_roles("Administrador", "Técnico")
+        require_roles("Administrador")
     ),
 ) -> Dict[str, Any]:
     """RN-22: Modificación de parámetros técnicos restringida a Administrador y Técnico.

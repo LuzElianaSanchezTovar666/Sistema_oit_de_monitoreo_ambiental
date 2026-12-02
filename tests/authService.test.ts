@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { canAccessTab, getDefaultTabForRole, mapBackendUser, ROLE_ALLOWED_TABS } from '../src/services/authService';
 
-test('mapBackendUser mapea correctamente los 4 roles de RF-01', () => {
+test('mapBackendUser mapea correctamente los 2 perfiles definitivos de RF-01', () => {
   const admin = mapBackendUser({
     id_usuario: 1,
     nombre: 'Admin',
@@ -17,49 +17,33 @@ test('mapBackendUser mapea correctamente los 4 roles de RF-01', () => {
     rol: 'Operador',
     estado: 'activo',
   });
-  const tecnico = mapBackendUser({
-    id_usuario: 3,
-    nombre: 'Técnico',
-    correo: 'tec@simoa-ejemplo.org',
-    rol: 'Técnico',
-    estado: 'activo',
-  });
-  const supervisor = mapBackendUser({
-    id_usuario: 4,
-    nombre: 'Supervisor',
-    correo: 'sup@simoa-ejemplo.org',
-    rol: 'Supervisor',
-    estado: 'activo',
-  });
 
   assert.equal(admin.rol, 'admin');
   assert.equal(operador.rol, 'cliente');
-  assert.equal(tecnico.rol, 'tecnico');
-  assert.equal(supervisor.rol, 'supervisor');
 });
 
 test('getDefaultTabForRole redirige al módulo inicial correspondiente', () => {
   assert.equal(getDefaultTabForRole('admin'), 'dashboard');
   assert.equal(getDefaultTabForRole('cliente'), 'dashboard');
-  assert.equal(getDefaultTabForRole('supervisor'), 'dashboard');
-  assert.equal(getDefaultTabForRole('tecnico'), 'devices');
 });
 
-test('canAccessTab y ROLE_ALLOWED_TABS mantienen matriz RBAC consistente para los 4 perfiles', () => {
+test('canAccessTab y ROLE_ALLOWED_TABS mantienen matriz RBAC consistente para Administrador y Operador', () => {
   assert.equal(canAccessTab('admin', 'maintenance'), true);
   assert.equal(canAccessTab('admin', 'ai'), true);
   assert.equal(canAccessTab('admin', 'users'), true);
-  assert.equal(canAccessTab('cliente', 'devices'), true);
-  assert.equal(canAccessTab('cliente', 'ai'), true);
+  assert.equal(canAccessTab('admin', 'simulator'), true);
+
+  assert.equal(canAccessTab('cliente', 'dashboard'), true);
+  assert.equal(canAccessTab('cliente', 'alerts'), true);
+  assert.equal(canAccessTab('cliente', 'analytics'), true);
+  assert.equal(canAccessTab('cliente', 'reports'), true);
+
+  assert.equal(canAccessTab('cliente', 'devices'), false);
+  assert.equal(canAccessTab('cliente', 'sensors'), false);
+  assert.equal(canAccessTab('cliente', 'locations'), false);
+  assert.equal(canAccessTab('cliente', 'ai'), false);
   assert.equal(canAccessTab('cliente', 'users'), false);
   assert.equal(canAccessTab('cliente', 'maintenance'), false);
-  assert.equal(canAccessTab('tecnico', 'alerts'), false);
-  assert.equal(canAccessTab('tecnico', 'ai'), false);
-  assert.equal(canAccessTab('tecnico', 'users'), false);
-  assert.equal(canAccessTab('tecnico', 'maintenance'), true);
-  assert.equal(canAccessTab('supervisor', 'alerts'), true);
-  assert.equal(canAccessTab('supervisor', 'ai'), true);
-  assert.equal(canAccessTab('supervisor', 'users'), false);
-  assert.equal(canAccessTab('supervisor', 'maintenance'), true);
-  assert.ok(ROLE_ALLOWED_TABS.admin.length >= ROLE_ALLOWED_TABS.supervisor.length);
+  assert.equal(canAccessTab('cliente', 'simulator'), false);
+  assert.deepEqual(ROLE_ALLOWED_TABS.cliente, ['dashboard', 'alerts', 'analytics', 'reports']);
 });

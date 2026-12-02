@@ -34,10 +34,10 @@ interface UserManagementViewProps {
   onNotify?: (msg: string, type?: 'success' | 'alert') => void;
 }
 
-const ROLE_OPTIONS: BackendRole[] = ['Administrador', 'Operador', 'Técnico', 'Supervisor'];
+const ROLE_OPTIONS: BackendRole[] = ['Administrador', 'Operador'];
 
 function formatRoleLabel(rol: BackendRole): string {
-  return rol === 'Operador' ? 'Usuario (Operador)' : rol;
+  return rol;
 }
 
 export const UserManagementView: React.FC<UserManagementViewProps> = ({
