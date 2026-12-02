@@ -61,7 +61,7 @@ const DEMO_ZONES: DemoZoneSample[] = [
     tempAlert: 31.8,
     humAlert: 58.2,
     rangeTemp: '20 – 26 °C',
-    rangeHum: '70 – 85 %RH',
+    rangeHum: '70 – 85 %',
     seriesNormal: [
       { time: '08:00', temp: 22.8, hum: 79.1 },
       { time: '10:00', temp: 23.6, hum: 77.8 },
@@ -88,7 +88,7 @@ const DEMO_ZONES: DemoZoneSample[] = [
     tempAlert: 29.4,
     humAlert: 49.5,
     rangeTemp: '18 – 25 °C',
-    rangeHum: '58 – 74 %RH',
+    rangeHum: '58 – 74 %',
     seriesNormal: [
       { time: '08:00', temp: 20.9, hum: 69.2 },
       { time: '10:00', temp: 21.8, hum: 68.0 },
@@ -115,7 +115,7 @@ const DEMO_ZONES: DemoZoneSample[] = [
     tempAlert: 30.5,
     humAlert: 86.2,
     rangeTemp: '19 – 27 °C',
-    rangeHum: '55 – 75 %RH',
+    rangeHum: '55 – 75 %',
     seriesNormal: [
       { time: '08:00', temp: 21.4, hum: 68.0 },
       { time: '10:00', temp: 22.7, hum: 66.2 },
@@ -142,7 +142,7 @@ const DEMO_ZONES: DemoZoneSample[] = [
     tempAlert: 28.1,
     humAlert: 41.8,
     rangeTemp: '17 – 24 °C',
-    rangeHum: '50 – 68 %RH',
+    rangeHum: '50 – 68 %',
     seriesNormal: [
       { time: '08:00', temp: 19.8, hum: 62.1 },
       { time: '10:00', temp: 20.6, hum: 60.8 },
@@ -166,37 +166,37 @@ const PIPELINE_STAGES = [
   {
     step: '01',
     id: 'sensores',
-    title: 'Sensores ambientales',
-    short: 'Capturan el clima del cultivo',
+    title: 'Lectura en el invernadero',
+    short: 'Mide el ambiente de cada zona',
     detail:
-      'Los sensores DHT22, BME280 y SHT31 miden temperatura y humedad relativa dentro de cada zona del invernadero en intervalos regulares.',
+      'Los equipos ubicados en cada área del invernadero miden de forma continua la temperatura y la humedad del aire alrededor de tus cultivos.',
     icon: Thermometer,
   },
   {
     step: '02',
     id: 'mqtt',
-    title: 'Comunicación MQTT',
-    short: 'Envían lecturas sin congestión',
+    title: 'Envío automático',
+    short: 'Transmite los datos sin interrupciones',
     detail:
-      'Cada lectura viaja por el protocolo ligero Mosquitto MQTT hacia el servidor central, manteniendo la entrega ordenada incluso con múltiples zonas activas.',
+      'Cada lectura se envía automáticamente hacia la plataforma para que no tengas que revisar manualmente cada espacio.',
     icon: Radio,
   },
   {
     step: '03',
     id: 'procesamiento',
-    title: 'Procesamiento e IA',
-    short: 'Validan, guardan y analizan',
+    title: 'Revisión y resguardo',
+    short: 'Organiza el historial y detecta cambios',
     detail:
-      'FastAPI verifica que cada dato sea físicamente válido, lo almacena en MariaDB y evalúa patrones inusuales con Isolation Forest y Z-Score.',
+      'La plataforma verifica que la información sea correcta, la guarda en el historial e identifica variaciones fuera de lo normal.',
     icon: BrainCircuit,
   },
   {
     step: '04',
     id: 'monitoreo',
-    title: 'Monitoreo y alertas',
-    short: 'Visualización y avisos al instante',
+    title: 'Panel y avisos',
+    short: 'Muestra el estado y genera alertas',
     detail:
-      'La consola muestra gráficas en tiempo real y genera alertas claras sin duplicados (ventana de 5 minutos) cuando se supera un umbral configurado.',
+      'Puedes consultar la temperatura y humedad en vivo desde cualquier pantalla y recibir un aviso cuando las condiciones cambien.',
     icon: AlertTriangle,
   },
 ] as const;
@@ -223,7 +223,7 @@ export const EnvironmentalLandingPage: React.FC<EnvironmentalLandingPageProps> =
     { id: 'acerca', label: 'Nosotros' },
     { id: 'funcionalidades', label: 'Funcionalidades' },
     { id: 'funcionamiento', label: 'Cómo funciona' },
-    { id: 'tecnologias', label: 'Tecnología' },
+    { id: 'tecnologias', label: 'Beneficios' },
   ];
 
   const handleSectionNavigate = (
@@ -463,10 +463,10 @@ export const EnvironmentalLandingPage: React.FC<EnvironmentalLandingPageProps> =
                     id="simoa-hero-title"
                     className="font-display text-[clamp(2.5rem,5.5vw,4.6rem)] font-bold leading-[1.04] tracking-[-0.03em] text-white"
                   >
-                    Control ambiental preciso para cada zona de tu invernadero.
+                    Conoce las condiciones de tus cultivos en tiempo real.
                   </h1>
                   <p className="max-w-xl text-base sm:text-lg leading-relaxed text-[#EBF2E4]/95">
-                    SIMOA reúne en tiempo real las lecturas de temperatura y humedad, detecta variaciones fuera de rango y conserva el historial completo de tus cultivos.
+                    Consulta la temperatura y humedad de cada zona del invernadero, recibe avisos cuando las condiciones cambien y toma decisiones con información actualizada.
                   </p>
                   <div className="flex flex-wrap items-center gap-3 pt-1">
                     <button
@@ -490,15 +490,15 @@ export const EnvironmentalLandingPage: React.FC<EnvironmentalLandingPageProps> =
                 <div className="mt-10 pt-5 border-t border-white/25 grid grid-cols-1 sm:grid-cols-3 gap-4 text-xs sm:text-sm text-[#EBF2E4]/90 font-medium">
                   <div className="flex items-center gap-2.5">
                     <Thermometer className="size-4 text-[#CB8054] shrink-0" aria-hidden="true" />
-                    <span>Supervisión continua de temperatura y humedad</span>
+                    <span>Consulta la temperatura y humedad de cada zona</span>
                   </div>
                   <div className="flex items-center gap-2.5">
                     <AlertTriangle className="size-4 text-[#A8C58F] shrink-0" aria-hidden="true" />
-                    <span>Alertas automáticas ante excursiones climáticas</span>
+                    <span>Recibe avisos cuando las condiciones cambien</span>
                   </div>
                   <div className="flex items-center gap-2.5">
                     <BrainCircuit className="size-4 text-[#43869A] shrink-0" aria-hidden="true" />
-                    <span>Diagnóstico inteligente y reportes exportables</span>
+                    <span>Identifica cambios fuera de lo normal</span>
                   </div>
                 </div>
               </div>
@@ -517,18 +517,14 @@ export const EnvironmentalLandingPage: React.FC<EnvironmentalLandingPageProps> =
                     className="w-full h-[320px] sm:h-[430px] object-cover transition-transform duration-500 hover:scale-[1.02]"
                   />
                 </div>
-                <p className="text-xs text-[#4F5D56] flex items-center justify-between gap-4 border-b border-[#D5DDD0] pb-3">
-                  <span>Zonas activas: Germinación y Semilleros, Cultivo Hidropónico, Ventilación y Nebulización, Fertirriego.</span>
-                  <span className="font-mono text-[#164734] font-semibold shrink-0">4 ZONAS</span>
+                <p className="text-xs text-[#4F5D56] border-b border-[#D5DDD0] pb-3">
+                  Espacios monitoreados: germinación y semilleros, cultivo hidropónico, ventilación y nebulización, y área de fertirriego.
                 </p>
               </ScrollReveal>
 
-              {/* Columna editorial con líneas divisorias (5 columnas, sin tarjetas) */}
+              {/* Columna editorial con líneas divisorias (5 columnas, sin tarjetas ni etiquetas técnicas) */}
               <ScrollReveal animation="slide-up" delay={80} className="lg:col-span-5 space-y-6">
                 <div className="space-y-3">
-                  <p className="text-xs font-bold uppercase tracking-[0.1em] text-[#738B59]">
-                    Alcance exclusivo en invernaderos
-                  </p>
                   <h2
                     id="simoa-about-title"
                     className="font-display text-3xl sm:text-4xl font-bold leading-[1.12] tracking-tight text-[#26332D]"
@@ -536,88 +532,64 @@ export const EnvironmentalLandingPage: React.FC<EnvironmentalLandingPageProps> =
                     Conoce las condiciones de cada espacio.
                   </h2>
                   <p className="text-base leading-relaxed text-[#4F5D56]">
-                    Cada etapa del cultivo exige rangos térmicos e higrométricos propios. SIMOA centraliza los datos de cada zona para que el equipo técnico tome decisiones a tiempo.
+                    Cada etapa del cultivo necesita condiciones propias. SIMOA reúne la información de tus invernaderos en un solo lugar para que puedas actuar a tiempo.
                   </p>
                 </div>
 
                 <dl className="divide-y divide-[#D5DDD0] border-y border-[#D5DDD0]">
-                  <div className="py-4 flex items-baseline justify-between gap-4">
-                    <div>
-                      <dt className="font-display text-sm font-bold text-[#26332D]">Sensores ambientales compatibles</dt>
-                      <dd className="text-xs text-[#4F5D56] mt-0.5">
-                        Lecturas calibradas de temperatura y humedad relativa (0–100 %RH).
-                      </dd>
-                    </div>
-                    <span className="font-mono text-xs font-semibold text-[#164734] shrink-0">
-                      DHT22 · BME280 · SHT31
-                    </span>
+                  <div className="py-4">
+                    <dt className="font-display text-sm font-bold text-[#26332D]">Temperatura y humedad por zona</dt>
+                    <dd className="text-xs sm:text-sm text-[#4F5D56] mt-1">
+                      Consulta el estado actual de cada sector del invernadero desde cualquier pantalla.
+                    </dd>
                   </div>
 
-                  <div className="py-4 flex items-baseline justify-between gap-4">
-                    <div>
-                      <dt className="font-display text-sm font-bold text-[#26332D]">Ciclo continuo de telemetría</dt>
-                      <dd className="text-xs text-[#4F5D56] mt-0.5">
-                        Transmisión periódica configurable vía MQTT; ciclo activo base cada 15 segundos.
-                      </dd>
-                    </div>
-                    <span className="font-mono text-xs font-semibold text-[#43869A] shrink-0">
-                      Cada 15 s
-                    </span>
+                  <div className="py-4">
+                    <dt className="font-display text-sm font-bold text-[#26332D]">Avisos cuando las condiciones cambien</dt>
+                    <dd className="text-xs sm:text-sm text-[#4F5D56] mt-1">
+                      Recibe alertas claras cuando una lectura salga del rango recomendado para tus plantas.
+                    </dd>
                   </div>
 
-                  <div className="py-4 flex items-baseline justify-between gap-4">
-                    <div>
-                      <dt className="font-display text-sm font-bold text-[#26332D]">Control de alertas sin ruido</dt>
-                      <dd className="text-xs text-[#4F5D56] mt-0.5">
-                        Ventana de agrupación (debouncing) para evitar avisos repetidos ante una misma incidencia.
-                      </dd>
-                    </div>
-                    <span className="font-mono text-xs font-semibold text-[#CB8054] shrink-0">
-                      Ventana 5 min
-                    </span>
+                  <div className="py-4">
+                    <dt className="font-display text-sm font-bold text-[#26332D]">Cambios fuera de lo normal</dt>
+                    <dd className="text-xs sm:text-sm text-[#4F5D56] mt-1">
+                      Identifica comportamientos inusuales antes de que afecten el desarrollo del cultivo.
+                    </dd>
                   </div>
 
-                  <div className="py-4 flex items-baseline justify-between gap-4">
-                    <div>
-                      <dt className="font-display text-sm font-bold text-[#26332D]">Detección estadística e IA</dt>
-                      <dd className="text-xs text-[#4F5D56] mt-0.5">
-                        Evaluación multivariada de anomalías mediante Isolation Forest y Z-Score 3σ.
-                      </dd>
-                    </div>
-                    <span className="font-mono text-xs font-semibold text-[#164734] shrink-0">
-                      IF + Z-Score
-                    </span>
+                  <div className="py-4">
+                    <dt className="font-display text-sm font-bold text-[#26332D]">Historial ambiental y reportes</dt>
+                    <dd className="text-xs sm:text-sm text-[#4F5D56] mt-1">
+                      Revisa cómo han variado las condiciones a lo largo del tiempo y descarga reportes para compartir.
+                    </dd>
                   </div>
                 </dl>
               </ScrollReveal>
             </div>
           </section>
 
-          {/* 3. PRESENTACIÓN DE FUNCIONALIDADES (COMPOSICIONES VARIADAS, SIN 6 TARJETAS IGUALES) */}
+          {/* 3. PRESENTACIÓN DE FUNCIONALIDADES (COMPOSICIONES VARIADAS EN LENGUAJE CLARO) */}
           <section id="funcionalidades" className="scroll-mt-24 border-y border-[#D5DDD0] bg-white py-16 sm:py-24 px-4 sm:px-6 lg:px-8">
             <div className="max-w-7xl mx-auto space-y-16 sm:space-y-20">
               <ScrollReveal animation="slide-up" className="max-w-2xl space-y-3">
-                <p className="text-xs font-bold uppercase tracking-[0.1em] text-[#738B59]">
-                  Capacidades de la plataforma
-                </p>
                 <h2 className="font-display text-3xl sm:text-4xl font-bold text-[#26332D] tracking-tight leading-tight">
-                  Del campo al análisis, en un flujo continuo.
+                  Todo lo que necesitas para cuidar tus cultivos.
                 </h2>
                 <p className="text-base text-[#4F5D56] leading-relaxed">
-                  Cada módulo responde a una tarea real dentro del invernadero: observar en vivo, prevenir pérdidas, diagnosticar anomalías y documentar resultados.
+                  Observa en vivo el estado de cada zona, atiende avisos a tiempo, revisa cambios fuera de lo normal y consulta el historial ambiental de tus invernaderos.
                 </p>
               </ScrollReveal>
 
-              {/* Banda A: Monitoreo en tiempo real + Control de temperatura y humedad */}
+              {/* Banda A: Monitoreo y control de temperatura y humedad */}
               <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12 items-center">
                 <ScrollReveal animation="slide-up" className="lg:col-span-6 space-y-6">
                   <div className="space-y-2">
-                    <span className="font-mono text-xs font-semibold text-[#43869A]">01 · MONITOREO Y CONTROL CLIMÁTICO</span>
                     <h3 className="font-display text-2xl sm:text-3xl font-bold text-[#26332D]">
-                      Monitoreo en tiempo real de temperatura y humedad
+                      Consulta la temperatura y humedad de cada zona
                     </h3>
                     <p className="text-sm sm:text-base text-[#4F5D56] leading-relaxed">
-                      Visualiza al instante las lecturas entrantes mediante Server-Sent Events (SSE) sin recargar la página y compara cada zona frente a sus límites óptimos y críticos.
+                      Mira cómo cambian las condiciones durante el día sin necesidad de recargar la página y compara cada lectura con los rangos recomendados para tus plantas.
                     </p>
                   </div>
 
@@ -625,19 +597,19 @@ export const EnvironmentalLandingPage: React.FC<EnvironmentalLandingPageProps> =
                     <div>
                       <div className="flex items-center gap-2 text-sm font-bold text-[#26332D]">
                         <Thermometer className="size-4 text-[#CB8054]" aria-hidden="true" />
-                        <span>Control térmico</span>
+                        <span>Temperatura</span>
                       </div>
                       <p className="mt-1.5 text-xs sm:text-sm text-[#4F5D56] leading-relaxed">
-                        Umbrales mínimos, óptimos y críticos ajustables por sensor y tipo de cultivo.
+                        Define límites mínimos y máximos según la etapa de crecimiento de cada cultivo.
                       </p>
                     </div>
                     <div>
                       <div className="flex items-center gap-2 text-sm font-bold text-[#26332D]">
                         <Droplets className="size-4 text-[#43869A]" aria-hidden="true" />
-                        <span>Humedad relativa</span>
+                        <span>Humedad del aire</span>
                       </div>
                       <p className="mt-1.5 text-xs sm:text-sm text-[#4F5D56] leading-relaxed">
-                        Validación física estricta de 0 a 100 %RH para prevenir condensación o estrés hídrico.
+                        Controla la humedad relativa para evitar exceso de condensación o ambiente demasiado seco.
                       </p>
                     </div>
                   </div>
@@ -654,20 +626,20 @@ export const EnvironmentalLandingPage: React.FC<EnvironmentalLandingPageProps> =
                   <div className="overflow-hidden rounded-xl bg-[#F7F8F3] mt-6">
                     <OptimizedImage
                       baseName="module-sensors-dht22"
-                      alt="Sensores ambientales de temperatura y humedad relativa"
+                      alt="Medición de temperatura y humedad relativa en invernadero"
                       className="w-full h-56 sm:h-72 object-cover transition-transform duration-500 hover:scale-[1.03]"
                     />
                   </div>
                 </ScrollReveal>
               </div>
 
-              {/* Banda B: Alertas automáticas + Análisis inteligente */}
+              {/* Banda B: Avisos y cambios fuera de lo normal */}
               <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12 items-center pt-10 border-t border-[#E6EBE1]">
                 <ScrollReveal animation="slide-up" className="lg:col-span-5 order-2 lg:order-1">
                   <div className="overflow-hidden rounded-xl bg-[#164734]">
                     <OptimizedImage
                       baseName="module-ai-anomaly"
-                      alt="Detección de anomalías ambientales con inteligencia artificial"
+                      alt="Revisión de cambios fuera de lo normal en el ambiente del invernadero"
                       className="w-full h-64 sm:h-80 object-cover transition-transform duration-500 hover:scale-[1.02]"
                     />
                   </div>
@@ -675,12 +647,11 @@ export const EnvironmentalLandingPage: React.FC<EnvironmentalLandingPageProps> =
 
                 <ScrollReveal animation="slide-up" delay={80} className="lg:col-span-7 order-1 lg:order-2 space-y-6">
                   <div className="space-y-2">
-                    <span className="font-mono text-xs font-semibold text-[#CB8054]">02 · PREVENCIÓN E INTELIGENCIA ARTIFICIAL</span>
                     <h3 className="font-display text-2xl sm:text-3xl font-bold text-[#26332D]">
-                      Alertas automáticas y diagnóstico temprano
+                      Recibe avisos e identifica cambios fuera de lo normal
                     </h3>
                     <p className="text-sm sm:text-base text-[#4F5D56] leading-relaxed">
-                      Cuando una variable supera los límites configurados o muestra un comportamiento atípico, SIMOA registra el evento, evita duplicados y guía al equipo en su atención.
+                      Cuando una zona supera los límites definidos o presenta una variación poco habitual, SIMOA te avisa de inmediato y guarda el registro de quién atendió la novedad.
                     </p>
                   </div>
 
@@ -688,18 +659,18 @@ export const EnvironmentalLandingPage: React.FC<EnvironmentalLandingPageProps> =
                     <div className="py-4 flex items-start gap-4">
                       <AlertTriangle className="size-5 text-[#CB8054] shrink-0 mt-0.5" aria-hidden="true" />
                       <div>
-                        <h4 className="font-display text-sm font-bold text-[#26332D]">Alertas con trazabilidad completa</h4>
+                        <h4 className="font-display text-sm font-bold text-[#26332D]">Alertas claras y ordenadas</h4>
                         <p className="text-xs sm:text-sm text-[#4F5D56] mt-1 leading-relaxed">
-                          Estados Pendiente, Atendida y Resuelta con registro inmutable de acciones correctivas y responsable.
+                          Registra qué ocurrió, qué acción se tomó y cuándo quedó resuelta cada incidencia en el invernadero.
                         </p>
                       </div>
                     </div>
                     <div className="py-4 flex items-start gap-4">
                       <BrainCircuit className="size-5 text-[#43869A] shrink-0 mt-0.5" aria-hidden="true" />
                       <div>
-                        <h4 className="font-display text-sm font-bold text-[#26332D]">Análisis inteligente (Isolation Forest + Z-Score)</h4>
+                        <h4 className="font-display text-sm font-bold text-[#26332D]">Explicación sencilla de variaciones</h4>
                         <p className="text-xs sm:text-sm text-[#4F5D56] mt-1 leading-relaxed">
-                          Explica por qué una lectura es atípica, enumera posibles causas y sugiere acciones preventivas comprensibles.
+                          El sistema resume en palabras claras por qué una lectura se salió de lo habitual y qué revisar primero.
                         </p>
                       </div>
                     </div>
@@ -707,16 +678,15 @@ export const EnvironmentalLandingPage: React.FC<EnvironmentalLandingPageProps> =
                 </ScrollReveal>
               </div>
 
-              {/* Banda C: Gestión de dispositivos y sensores + Historial y reportes */}
+              {/* Banda C: Estado de equipos + Historial y reportes */}
               <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12 items-center pt-10 border-t border-[#E6EBE1]">
                 <ScrollReveal animation="slide-up" className="lg:col-span-6 space-y-6">
                   <div className="space-y-2">
-                    <span className="font-mono text-xs font-semibold text-[#164734]">03 · INVENTARIO, HISTORIAL Y REPORTES</span>
                     <h3 className="font-display text-2xl sm:text-3xl font-bold text-[#26332D]">
-                      Equipos organizados y reportes listos para auditoría
+                      Conoce el estado de tus equipos y su historial
                     </h3>
                     <p className="text-sm sm:text-base text-[#4F5D56] leading-relaxed">
-                      Administra nodos ESP32, fichas técnicas, intensidad de señal WiFi (RSSI) y mantenimientos técnicos junto con el historial completo por zona.
+                      Verifica qué dispositivos están conectados en cada zona, anota revisiones de mantenimiento y descarga reportes para compartir con tu equipo.
                     </p>
                   </div>
 
@@ -724,13 +694,13 @@ export const EnvironmentalLandingPage: React.FC<EnvironmentalLandingPageProps> =
                     <li className="flex items-start gap-2.5">
                       <Cpu className="size-4 text-[#164734] shrink-0 mt-1" aria-hidden="true" />
                       <span>
-                        <strong>Dispositivos y sensores:</strong> distinción clara entre nodos físicos y sensores virtuales de simulación, con estado en línea y advertencia por señal débil (&lt; -80 dBm).
+                        <strong>Equipos siempre supervisados:</strong> identifica al instante si algún equipo perdió conexión o necesita revisión.
                       </span>
                     </li>
                     <li className="flex items-start gap-2.5">
                       <FileSpreadsheet className="size-4 text-[#738B59] shrink-0 mt-1" aria-hidden="true" />
                       <span>
-                        <strong>Historial y reportes:</strong> filtros por rango de fechas, gráficas comparativas y exportación directa a PDF, Excel y CSV.
+                        <strong>Historial ambiental de tus invernaderos:</strong> filtra por fechas, compara días y exporta reportes en PDF, Excel o CSV.
                       </span>
                     </li>
                   </ul>
@@ -740,14 +710,14 @@ export const EnvironmentalLandingPage: React.FC<EnvironmentalLandingPageProps> =
                   <div className="overflow-hidden rounded-xl bg-[#F7F8F3]">
                     <OptimizedImage
                       baseName="module-esp32-node"
-                      alt="Nodo microcontrolador ESP32 para monitoreo de invernadero"
+                      alt="Equipo de medición ambiental para invernaderos"
                       className="w-full h-52 sm:h-60 object-cover transition-transform duration-500 hover:scale-[1.03]"
                     />
                   </div>
                   <div className="overflow-hidden rounded-xl bg-[#F7F8F3]">
                     <OptimizedImage
                       baseName="module-mqtt-broker"
-                      alt="Flujo de mensajería MQTT y telemetría ambiental"
+                      alt="Envío continuo de lecturas ambientales en la plataforma"
                       className="w-full h-52 sm:h-60 object-cover transition-transform duration-500 hover:scale-[1.03]"
                     />
                   </div>
@@ -756,29 +726,25 @@ export const EnvironmentalLandingPage: React.FC<EnvironmentalLandingPageProps> =
             </div>
           </section>
 
-          {/* 4. SECCIÓN «CÓMO FUNCIONA SIMOA» (RECORRIDO VISUAL CONECTADO + VIRTUAL VS FÍSICO) */}
+          {/* 4. SECCIÓN «CÓMO FUNCIONA SIMOA» */}
           <section id="funcionamiento" className="scroll-mt-24 py-16 sm:py-24 px-4 sm:px-6 lg:px-8 bg-[#F7F8F3]">
             <div className="max-w-7xl mx-auto space-y-12">
               <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-6">
                 <div className="max-w-2xl space-y-3">
-                  <p className="text-xs font-bold uppercase tracking-[0.1em] text-[#738B59]">
-                    Arquitectura comprensible
-                  </p>
                   <h2 className="font-display text-3xl sm:text-4xl font-bold text-[#26332D] tracking-tight">
-                    Cómo viaja cada medición en SIMOA
+                    Cómo funciona SIMOA paso a paso
                   </h2>
                   <p className="text-base text-[#4F5D56] leading-relaxed">
-                    Selecciona cada etapa del recorrido para entender qué ocurre desde que se toma una lectura en el invernadero hasta que aparece en pantalla.
+                    Selecciona cada paso para conocer qué ocurre desde que se toma una lectura en el invernadero hasta que aparece en tu pantalla.
                   </p>
                 </div>
-                <span className="font-mono text-xs text-[#4F5D56]">
-                  Haz clic en cualquier etapa para explorar
+                <span className="text-xs font-medium text-[#4F5D56]">
+                  Haz clic en cualquier paso para ver el detalle
                 </span>
               </div>
 
               {/* Línea conectora interactiva (4 etapas) */}
               <div className="relative">
-                {/* Línea horizontal animada en escritorio */}
                 <div className="hidden lg:block absolute top-7 left-10 right-10 h-[2px] bg-[#D5DDD0]" aria-hidden="true">
                   <div
                     className="h-full bg-[#164734] transition-all duration-300"
@@ -810,8 +776,8 @@ export const EnvironmentalLandingPage: React.FC<EnvironmentalLandingPageProps> =
                           >
                             <Icon className="size-5" aria-hidden="true" />
                           </span>
-                          <span className="font-mono text-xs font-bold text-[#738B59]">
-                            ETAPA {stage.step}
+                          <span className="text-xs font-bold text-[#738B59]">
+                            Paso {stage.step}
                           </span>
                         </div>
                         <h3
@@ -831,9 +797,6 @@ export const EnvironmentalLandingPage: React.FC<EnvironmentalLandingPageProps> =
               {/* Panel explicativo de la etapa seleccionada + distinción virtual vs físico */}
               <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 pt-6 border-t border-[#D5DDD0]">
                 <div className="lg:col-span-7 space-y-2">
-                  <span className="font-mono text-xs font-bold text-[#164734]">
-                    DETALLE · ETAPA {activeStage.step}
-                  </span>
                   <h3 className="font-display text-xl sm:text-2xl font-bold text-[#26332D]">
                     {activeStage.title}
                   </h3>
@@ -844,10 +807,10 @@ export const EnvironmentalLandingPage: React.FC<EnvironmentalLandingPageProps> =
 
                 <div className="lg:col-span-5 border-l-2 border-[#738B59] pl-5 space-y-2">
                   <p className="font-display text-sm font-bold text-[#164734]">
-                    Sensores virtuales hoy · Hardware ESP32 mañana
+                    Equipos virtuales hoy · Equipos físicos mañana
                   </p>
                   <p className="text-xs sm:text-sm text-[#4F5D56] leading-relaxed">
-                    Actualmente SIMOA opera con <strong>16 sensores virtuales</strong> distribuidos en 8 nodos simulados mediante Node-RED y Mosquitto MQTT. Toda lectura simulada se etiqueta de forma explícita, y la misma arquitectura admite conectar nodos ESP32 físicos sin cambiar el sistema.
+                    Actualmente SIMOA funciona con equipos simulados que reproducen el comportamiento de un invernadero real para pruebas y demostraciones. Cuando se instalen equipos físicos en campo, se conectarán de la misma manera sin modificar el sistema.
                   </p>
                 </div>
               </div>
@@ -859,14 +822,14 @@ export const EnvironmentalLandingPage: React.FC<EnvironmentalLandingPageProps> =
             <div className="max-w-7xl mx-auto space-y-8">
               <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-4">
                 <div className="space-y-2 max-w-2xl">
-                  <span className="inline-flex items-center gap-2 font-mono text-[11px] font-semibold uppercase tracking-wider text-[#9F5328] bg-[#FDF4ED] border border-[#EBD5C5] px-2.5 py-1 rounded-md">
+                  <span className="inline-flex items-center gap-2 text-xs font-semibold text-[#9F5328] bg-[#FDF4ED] border border-[#EBD5C5] px-2.5 py-1 rounded-md">
                     Demostración simulada ilustrativa · Sin datos privados
                   </span>
                   <h2 id="simoa-demo-title" className="font-display text-3xl sm:text-4xl font-bold text-[#26332D] tracking-tight">
                     Explora cómo responde el monitoreo
                   </h2>
                   <p className="text-sm sm:text-base text-[#4F5D56]">
-                    Selecciona una zona del invernadero y alterna entre operación estable y una alerta térmica simulada para observar el comportamiento de los indicadores.
+                    Selecciona una zona del invernadero y alterna entre operación estable y un ejemplo de aviso por temperatura elevada.
                   </p>
                 </div>
 
@@ -983,7 +946,7 @@ export const EnvironmentalLandingPage: React.FC<EnvironmentalLandingPageProps> =
                         <span className="w-2.5 h-2.5 rounded-full bg-[#CB8054]" /> Temperatura (°C)
                       </span>
                       <span className="inline-flex items-center gap-1.5 text-[#2D6070]">
-                        <span className="w-2.5 h-2.5 rounded-full bg-[#43869A]" /> Humedad (%RH)
+                        <span className="w-2.5 h-2.5 rounded-full bg-[#43869A]" /> Humedad (%)
                       </span>
                     </div>
                   </div>
@@ -1078,15 +1041,15 @@ export const EnvironmentalLandingPage: React.FC<EnvironmentalLandingPageProps> =
 
                     <div className="mt-2 min-h-[24px] flex items-center justify-between text-xs text-[#4F5D56] border-t border-[#E6EBE1] pt-2">
                       {hoveredPointIdx !== null ? (
-                        <span className="font-mono text-[#26332D]">
+                        <span className="font-medium text-[#26332D]">
                           Hora {activeSeries[hoveredPointIdx].time} ·{' '}
                           <strong className="text-[#9F5328]">{activeSeries[hoveredPointIdx].temp.toFixed(1)} °C</strong> ·{' '}
-                          <strong className="text-[#2D6070]">{activeSeries[hoveredPointIdx].hum.toFixed(1)} %RH</strong>
+                          <strong className="text-[#2D6070]">{activeSeries[hoveredPointIdx].hum.toFixed(1)} %</strong>
                         </span>
                       ) : (
                         <span>Pasa el cursor sobre los puntos de la gráfica para consultar cada lectura simulada.</span>
                       )}
-                      <span className="font-mono text-[11px] text-[#738B59]">Simulación ilustrativa</span>
+                      <span className="text-[11px] text-[#738B59]">Simulación ilustrativa</span>
                     </div>
                   </div>
                 </div>
@@ -1094,15 +1057,12 @@ export const EnvironmentalLandingPage: React.FC<EnvironmentalLandingPageProps> =
             </div>
           </section>
 
-          {/* 6. TECNOLOGÍAS UTILIZADAS (DISEÑO EDITORIAL ABIERTO SIN TARJETAS REPETITIVAS) */}
+          {/* 6. BENEFICIOS CLAVE (DISEÑO EDITORIAL ABIERTO EN LENGUAJE SENCILLO) */}
           <section id="tecnologias" className="scroll-mt-24 py-16 sm:py-20 px-4 sm:px-6 lg:px-8 bg-[#F7F8F3]">
             <div className="max-w-7xl mx-auto space-y-10">
               <div className="max-w-2xl space-y-2">
-                <p className="text-xs font-bold uppercase tracking-[0.1em] text-[#738B59]">
-                  Base tecnológica
-                </p>
                 <h2 className="font-display text-3xl sm:text-4xl font-bold text-[#26332D] tracking-tight">
-                  Arquitectura abierta y confiable
+                  Pensado para el trabajo diario en invernaderos
                 </h2>
               </div>
 
@@ -1110,40 +1070,40 @@ export const EnvironmentalLandingPage: React.FC<EnvironmentalLandingPageProps> =
                 <div className="space-y-2">
                   <div className="flex items-center gap-2 text-[#164734] font-display font-bold text-base">
                     <Radio className="size-4 text-[#738B59]" aria-hidden="true" />
-                    <span>Mosquitto MQTT & Node-RED</span>
+                    <span>Información actualizada</span>
                   </div>
                   <p className="text-xs sm:text-sm text-[#4F5D56] leading-relaxed">
-                    Ingesta continua con autenticación y control de acceso por dispositivo para los flujos virtuales y físicos.
+                    Consulta los cambios de temperatura y humedad al instante sin recargar la pantalla.
                   </p>
                 </div>
 
                 <div className="space-y-2">
                   <div className="flex items-center gap-2 text-[#164734] font-display font-bold text-base">
                     <Database className="size-4 text-[#43869A]" aria-hidden="true" />
-                    <span>FastAPI & MariaDB</span>
+                    <span>Historial resguardado</span>
                   </div>
                   <p className="text-xs sm:text-sm text-[#4F5D56] leading-relaxed">
-                    API REST con autenticación JWT, control por roles (RBAC), persistencia relacional e historial trazable.
+                    Cada lectura queda guardada para comparar temporadas y generar reportes cuando los necesites.
                   </p>
                 </div>
 
                 <div className="space-y-2">
                   <div className="flex items-center gap-2 text-[#164734] font-display font-bold text-base">
                     <BrainCircuit className="size-4 text-[#CB8054]" aria-hidden="true" />
-                    <span>Isolation Forest & Z-Score</span>
+                    <span>Detección temprana</span>
                   </div>
                   <p className="text-xs sm:text-sm text-[#4F5D56] leading-relaxed">
-                    Detección automática de anomalías climáticas con explicaciones claras para el equipo del invernadero.
+                    Identifica variaciones fuera de lo normal con explicaciones claras para actuar a tiempo.
                   </p>
                 </div>
 
                 <div className="space-y-2">
                   <div className="flex items-center gap-2 text-[#164734] font-display font-bold text-base">
                     <Activity className="size-4 text-[#164734]" aria-hidden="true" />
-                    <span>React, SSE & Docker</span>
+                    <span>Acceso por perfil</span>
                   </div>
                   <p className="text-xs sm:text-sm text-[#4F5D56] leading-relaxed">
-                    Interfaz responsiva con actualización en vivo y despliegue reproducible mediante contenedores Docker Compose.
+                    Cada integrante del equipo accede de forma segura a las herramientas que corresponden a su labor.
                   </p>
                 </div>
               </div>
@@ -1315,12 +1275,12 @@ export const EnvironmentalLandingPage: React.FC<EnvironmentalLandingPageProps> =
 
             <div className="space-y-2.5">
               <span className="font-display font-bold text-white text-xs block uppercase tracking-wider">
-                Tecnologías y contacto
+                Qué ofrece SIMOA
               </span>
               <ul className="space-y-1.5 text-[#EBF2E4]/90 font-medium">
-                <li>React · FastAPI · MariaDB</li>
-                <li>Mosquitto MQTT · Node-RED</li>
-                <li>Isolation Forest · Z-Score 3σ</li>
+                <li>Monitoreo continuo por zona</li>
+                <li>Avisos ante cambios fuera de rango</li>
+                <li>Historial y reportes ambientales</li>
                 <li className="pt-1">
                   <a
                     href="#contacto"
