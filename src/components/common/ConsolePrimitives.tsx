@@ -39,24 +39,24 @@ export const ModuleHeader: React.FC<ModuleHeaderProps> = ({
   onSelectSubTab,
 }) => {
   return (
-    <section className="rounded-2xl bg-white border border-[#D5DDD0] shadow-[0_1px_3px_rgba(22,71,52,0.04)] p-5 sm:p-6 space-y-4 font-sans">
+    <section className="rounded-2xl bg-white dark:bg-[#1D2B23] border border-[#D5DDD0] dark:border-[#35483C] shadow-[0_1px_3px_rgba(22,71,52,0.04)] p-5 sm:p-6 space-y-4 font-sans transition-colors duration-200">
       <div className="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4">
         <div className="flex items-start gap-3.5 min-w-0">
           {icon && (
-            <div className="w-10 h-10 rounded-xl bg-[#164734] text-white flex items-center justify-center shrink-0">
+            <div className="w-10 h-10 rounded-xl bg-[#164734] dark:bg-[#A8C58F] text-white dark:text-[#141D19] flex items-center justify-center shrink-0">
               {icon}
             </div>
           )}
           <div className="min-w-0 space-y-1">
             {eyebrow && (
-              <span className="inline-flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-[0.08em] text-[#738B59]">
+              <span className="inline-flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-[0.08em] text-[#738B59] dark:text-[#A8C58F]">
                 {eyebrow}
               </span>
             )}
-            <h2 className="font-display text-xl sm:text-2xl font-bold text-[#26332D] tracking-tight leading-snug">
+            <h2 className="font-display text-xl sm:text-2xl font-bold text-[#26332D] dark:text-[#F1F5EF] tracking-tight leading-snug">
               {title}
             </h2>
-            <p className="text-xs sm:text-sm text-[#4F5D56] max-w-3xl leading-relaxed">
+            <p className="text-xs sm:text-sm text-[#4F5D56] dark:text-[#B8C9BE] max-w-3xl leading-relaxed">
               {description}
             </p>
           </div>
@@ -72,7 +72,7 @@ export const ModuleHeader: React.FC<ModuleHeaderProps> = ({
       {subTabs && subTabs.length > 0 && onSelectSubTab && (
         <nav
           aria-label={`Opciones de ${title}`}
-          className="pt-3 border-t border-[#E6EBE1] flex items-center gap-1.5 overflow-x-auto pb-0.5"
+          className="pt-3 border-t border-[#E6EBE1] dark:border-[#35483C] flex items-center gap-1.5 overflow-x-auto pb-0.5"
         >
           {subTabs.map((tab) => {
             const isActive = activeSubTab === tab.id;
@@ -83,8 +83,8 @@ export const ModuleHeader: React.FC<ModuleHeaderProps> = ({
                 onClick={() => onSelectSubTab(tab.id)}
                 className={`inline-flex items-center gap-2 px-3.5 py-2 rounded-lg text-xs font-semibold whitespace-nowrap transition-colors duration-150 cursor-pointer ${
                   isActive
-                    ? 'bg-[#164734] text-white'
-                    : 'bg-[#F7F8F3] text-[#26332D] border border-[#D5DDD0] hover:bg-[#EBF2E4] hover:border-[#A8C58F]'
+                    ? 'bg-[#164734] text-white dark:bg-[#A8C58F] dark:text-[#141D19]'
+                    : 'bg-[#F7F8F3] text-[#26332D] border border-[#D5DDD0] hover:bg-[#EBF2E4] hover:border-[#A8C58F] dark:bg-[#283A30] dark:text-[#F1F5EF] dark:border-[#35483C] dark:hover:bg-[#31473B]'
                 }`}
               >
                 {tab.icon}
@@ -93,8 +93,8 @@ export const ModuleHeader: React.FC<ModuleHeaderProps> = ({
                   <span
                     className={`px-1.5 py-0.5 rounded-md text-[10px] font-bold tabular-nums ${
                       isActive
-                        ? 'bg-white/15 text-white'
-                        : 'bg-white text-[#164734] border border-[#D5DDD0]'
+                        ? 'bg-white/15 text-white dark:bg-[#141D19]/15 dark:text-[#141D19]'
+                        : 'bg-white text-[#164734] border border-[#D5DDD0] dark:bg-[#1D2B23] dark:text-[#A8C58F] dark:border-[#35483C]'
                     }`}
                   >
                     {tab.badge}
@@ -114,60 +114,60 @@ const TONE_MAP: Record<
   { card: string; iconBg: string; value: string; accentBar: string; badge: string }
 > = {
   forest: {
-    card: 'bg-white border-[#D5DDD0]',
-    iconBg: 'bg-[#EBF2E4] text-[#164734] border border-[#C7D9B7]',
-    value: 'text-[#164734]',
-    accentBar: 'bg-[#164734]',
-    badge: 'bg-[#EBF2E4] text-[#164734] border-[#C7D9B7]',
+    card: 'bg-white border-[#D5DDD0] dark:bg-[#1D2B23] dark:border-[#35483C]',
+    iconBg: 'bg-[#EBF2E4] text-[#164734] border border-[#C7D9B7] dark:bg-[#283A30] dark:text-[#A8C58F] dark:border-[#35483C]',
+    value: 'text-[#164734] dark:text-[#A8C58F]',
+    accentBar: 'bg-[#164734] dark:bg-[#A8C58F]',
+    badge: 'bg-[#EBF2E4] text-[#164734] border-[#C7D9B7] dark:bg-[#283A30] dark:text-[#A8C58F] dark:border-[#35483C]',
   },
   temperature: {
-    card: 'bg-white border-[#EBD5C5]',
-    iconBg: 'bg-[#FDF4ED] text-[#B56537] border border-[#EBD5C5]',
-    value: 'text-[#9F5328]',
-    accentBar: 'bg-[#CB8054]',
-    badge: 'bg-[#FDF4ED] text-[#9F5328] border-[#EBD5C5]',
+    card: 'bg-white border-[#EBD5C5] dark:bg-[#1D2B23] dark:border-[#5C4435]',
+    iconBg: 'bg-[#FDF4ED] text-[#B56537] border border-[#EBD5C5] dark:bg-[#FB923C]/15 dark:text-[#FB923C] dark:border-[#FB923C]/30',
+    value: 'text-[#9F5328] dark:text-[#FB923C]',
+    accentBar: 'bg-[#CB8054] dark:bg-[#FB923C]',
+    badge: 'bg-[#FDF4ED] text-[#9F5328] border-[#EBD5C5] dark:bg-[#FB923C]/15 dark:text-[#FB923C] dark:border-[#FB923C]/30',
   },
   humidity: {
-    card: 'bg-white border-[#C8DDE3]',
-    iconBg: 'bg-[#EDF5F7] text-[#356D7E] border border-[#C8DDE3]',
-    value: 'text-[#2D6070]',
-    accentBar: 'bg-[#43869A]',
-    badge: 'bg-[#EDF5F7] text-[#2D6070] border-[#C8DDE3]',
+    card: 'bg-white border-[#C8DDE3] dark:bg-[#1D2B23] dark:border-[#35525C]',
+    iconBg: 'bg-[#EDF5F7] text-[#356D7E] border border-[#C8DDE3] dark:bg-[#60A5FA]/15 dark:text-[#60A5FA] dark:border-[#60A5FA]/30',
+    value: 'text-[#2D6070] dark:text-[#60A5FA]',
+    accentBar: 'bg-[#43869A] dark:bg-[#60A5FA]',
+    badge: 'bg-[#EDF5F7] text-[#2D6070] border-[#C8DDE3] dark:bg-[#60A5FA]/15 dark:text-[#60A5FA] dark:border-[#60A5FA]/30',
   },
   connectivity: {
-    card: 'bg-white border-[#C7D9B7]',
-    iconBg: 'bg-[#EBF2E4] text-[#164734] border border-[#A8C58F]',
-    value: 'text-[#164734]',
-    accentBar: 'bg-[#738B59]',
-    badge: 'bg-[#EBF2E4] text-[#164734] border-[#A8C58F]',
+    card: 'bg-white border-[#C7D9B7] dark:bg-[#1D2B23] dark:border-[#35483C]',
+    iconBg: 'bg-[#EBF2E4] text-[#164734] border border-[#A8C58F] dark:bg-[#4ADE80]/15 dark:text-[#4ADE80] dark:border-[#4ADE80]/30',
+    value: 'text-[#164734] dark:text-[#4ADE80]',
+    accentBar: 'bg-[#738B59] dark:bg-[#4ADE80]',
+    badge: 'bg-[#EBF2E4] text-[#164734] border-[#A8C58F] dark:bg-[#4ADE80]/15 dark:text-[#4ADE80] dark:border-[#4ADE80]/30',
   },
   warning: {
-    card: 'bg-white border-[#EBD5C5]',
-    iconBg: 'bg-[#FDF4ED] text-[#B56537] border border-[#EBD5C5]',
-    value: 'text-[#9F5328]',
-    accentBar: 'bg-[#CB8054]',
-    badge: 'bg-[#FDF4ED] text-[#9F5328] border-[#EBD5C5]',
+    card: 'bg-white border-[#EBD5C5] dark:bg-[#1D2B23] dark:border-[#FBBF24]/35',
+    iconBg: 'bg-[#FDF4ED] text-[#B56537] border border-[#EBD5C5] dark:bg-[#FBBF24]/15 dark:text-[#FBBF24] dark:border-[#FBBF24]/30',
+    value: 'text-[#9F5328] dark:text-[#FBBF24]',
+    accentBar: 'bg-[#CB8054] dark:bg-[#FBBF24]',
+    badge: 'bg-[#FDF4ED] text-[#9F5328] border-[#EBD5C5] dark:bg-[#FBBF24]/15 dark:text-[#FBBF24] dark:border-[#FBBF24]/30',
   },
   danger: {
-    card: 'bg-white border-red-200',
-    iconBg: 'bg-red-50 text-red-700 border border-red-200',
-    value: 'text-red-700',
-    accentBar: 'bg-red-600',
-    badge: 'bg-red-50 text-red-700 border-red-200',
+    card: 'bg-white border-red-200 dark:bg-[#1D2B23] dark:border-[#F87171]/35',
+    iconBg: 'bg-red-50 text-red-700 border border-red-200 dark:bg-[#F87171]/15 dark:text-[#F87171] dark:border-[#F87171]/30',
+    value: 'text-red-700 dark:text-[#F87171]',
+    accentBar: 'bg-red-600 dark:bg-[#F87171]',
+    badge: 'bg-red-50 text-red-700 border-red-200 dark:bg-[#F87171]/15 dark:text-[#F87171] dark:border-[#F87171]/30',
   },
   ai: {
-    card: 'bg-white border-[#C8DDE3]',
-    iconBg: 'bg-[#EDF5F7] text-[#356D7E] border border-[#C8DDE3]',
-    value: 'text-[#2D6070]',
-    accentBar: 'bg-[#43869A]',
-    badge: 'bg-[#EDF5F7] text-[#2D6070] border-[#C8DDE3]',
+    card: 'bg-white border-[#C8DDE3] dark:bg-[#1D2B23] dark:border-[#35525C]',
+    iconBg: 'bg-[#EDF5F7] text-[#356D7E] border border-[#C8DDE3] dark:bg-[#60A5FA]/15 dark:text-[#60A5FA] dark:border-[#60A5FA]/30',
+    value: 'text-[#2D6070] dark:text-[#60A5FA]',
+    accentBar: 'bg-[#43869A] dark:bg-[#60A5FA]',
+    badge: 'bg-[#EDF5F7] text-[#2D6070] border-[#C8DDE3] dark:bg-[#60A5FA]/15 dark:text-[#60A5FA] dark:border-[#60A5FA]/30',
   },
   neutral: {
-    card: 'bg-white border-[#D5DDD0]',
-    iconBg: 'bg-[#F7F8F3] text-[#4F5D56] border border-[#D5DDD0]',
-    value: 'text-[#26332D]',
-    accentBar: 'bg-[#738B59]',
-    badge: 'bg-[#F7F8F3] text-[#4F5D56] border-[#D5DDD0]',
+    card: 'bg-white border-[#D5DDD0] dark:bg-[#1D2B23] dark:border-[#35483C]',
+    iconBg: 'bg-[#F7F8F3] text-[#4F5D56] border border-[#D5DDD0] dark:bg-[#283A30] dark:text-[#B8C9BE] dark:border-[#35483C]',
+    value: 'text-[#26332D] dark:text-[#F1F5EF]',
+    accentBar: 'bg-[#738B59] dark:bg-[#A8C58F]',
+    badge: 'bg-[#F7F8F3] text-[#4F5D56] border-[#D5DDD0] dark:bg-[#283A30] dark:text-[#B8C9BE] dark:border-[#35483C]',
   },
 };
 
@@ -254,28 +254,31 @@ export const SectionCard: React.FC<SectionCardProps> = ({
   className = '',
   tone = 'default',
 }) => {
-  const bg = tone === 'tinted' ? 'bg-[#F7F8F3]' : 'bg-white';
+  const bg =
+    tone === 'tinted'
+      ? 'bg-[#F7F8F3] dark:bg-[#283A30]'
+      : 'bg-white dark:bg-[#1D2B23]';
 
   return (
     <section
-      className={`h-full rounded-2xl ${bg} border border-[#D5DDD0] shadow-[0_1px_3px_rgba(22,71,52,0.04)] p-5 sm:p-6 font-sans ${className}`}
+      className={`h-full rounded-2xl ${bg} border border-[#D5DDD0] dark:border-[#35483C] shadow-[0_1px_3px_rgba(22,71,52,0.04)] dark:shadow-none p-5 sm:p-6 font-sans ${className}`}
     >
       {(title || description || headerActions) && (
-        <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 pb-4 mb-4 border-b border-[#E6EBE1]">
+        <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 pb-4 mb-4 border-b border-[#E6EBE1] dark:border-[#35483C]">
           <div className="flex items-start gap-3 min-w-0">
             {icon && (
-              <div className="w-8 h-8 rounded-lg bg-[#EBF2E4] border border-[#C7D9B7] text-[#164734] flex items-center justify-center shrink-0 mt-0.5">
+              <div className="w-8 h-8 rounded-lg bg-[#EBF2E4] dark:bg-[#283A30] border border-[#C7D9B7] dark:border-[#35483C] text-[#164734] dark:text-[#A8C58F] flex items-center justify-center shrink-0 mt-0.5">
                 {icon}
               </div>
             )}
             <div className="min-w-0">
               {title && (
-                <h3 className="font-display text-base font-bold text-[#26332D] leading-snug">
+                <h3 className="font-display text-base font-bold text-[#26332D] dark:text-[#F1F5EF] leading-snug">
                   {title}
                 </h3>
               )}
               {description && (
-                <p className="text-xs text-[#4F5D56] mt-0.5 leading-relaxed">
+                <p className="text-xs text-[#4F5D56] dark:text-[#B8C9BE] mt-0.5 leading-relaxed">
                   {description}
                 </p>
               )}
@@ -307,13 +310,13 @@ export const EmptyStateCard: React.FC<EmptyStateCardProps> = ({
   action,
 }) => {
   return (
-    <div className="rounded-xl border border-dashed border-[#A8C58F] bg-[#F7F8F3] p-8 sm:p-10 text-center flex flex-col items-center justify-center gap-3 font-sans">
-      <div className="w-11 h-11 rounded-xl bg-white border border-[#D5DDD0] text-[#164734] flex items-center justify-center">
+    <div className="rounded-xl border border-dashed border-[#A8C58F] dark:border-[#35483C] bg-[#F7F8F3] dark:bg-[#283A30] p-8 sm:p-10 text-center flex flex-col items-center justify-center gap-3 font-sans">
+      <div className="w-11 h-11 rounded-xl bg-white dark:bg-[#1D2B23] border border-[#D5DDD0] dark:border-[#35483C] text-[#164734] dark:text-[#A8C58F] flex items-center justify-center">
         {icon}
       </div>
       <div className="space-y-1 max-w-md">
-        <h4 className="font-display text-sm sm:text-base font-bold text-[#26332D]">{title}</h4>
-        <p className="text-xs sm:text-sm text-[#4F5D56] leading-relaxed">{description}</p>
+        <h4 className="font-display text-sm sm:text-base font-bold text-[#26332D] dark:text-[#F1F5EF]">{title}</h4>
+        <p className="text-xs sm:text-sm text-[#4F5D56] dark:text-[#B8C9BE] leading-relaxed">{description}</p>
       </div>
       {action && <div className="pt-1">{action}</div>}
     </div>

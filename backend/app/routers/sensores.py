@@ -360,7 +360,7 @@ def list_sensores(
     estado: Optional[str] = Query(default=None),
     search: Optional[str] = Query(default=None),
     _current_user: Dict[str, Any] = Depends(
-        require_roles("Administrador", "Operador", "Técnico", "Supervisor")
+        require_roles("Administrador", "Operador")
     ),
 ) -> Dict[str, Any]:
     conditions: List[str] = []
@@ -405,7 +405,7 @@ def list_sensores(
 def get_sensor(
     id_sensor: str,
     _current_user: Dict[str, Any] = Depends(
-        require_roles("Administrador", "Operador", "Técnico", "Supervisor")
+        require_roles("Administrador", "Operador")
     ),
 ) -> Dict[str, Any]:
     with db_cursor() as cursor:
@@ -425,7 +425,7 @@ def get_sensor(
 def list_sensores_by_dispositivo(
     id_dispositivo: str,
     _current_user: Dict[str, Any] = Depends(
-        require_roles("Administrador", "Operador", "Técnico", "Supervisor")
+        require_roles("Administrador", "Operador")
     ),
 ) -> Dict[str, Any]:
     with db_cursor() as cursor:
@@ -670,7 +670,7 @@ def update_sensor_estado(
 def get_sensor_configuraciones(
     id_sensor: str,
     _current_user: Dict[str, Any] = Depends(
-        require_roles("Administrador", "Operador", "Técnico", "Supervisor")
+        require_roles("Administrador", "Operador")
     ),
 ) -> Dict[str, Any]:
     with db_cursor() as cursor:
@@ -732,7 +732,7 @@ def get_sensor_configuraciones(
 def validate_and_record_telemetry_rn05(
     payload: TelemetryIngestValidationRequest,
     _current_user: Dict[str, Any] = Depends(
-        require_roles("Administrador", "Técnico")
+        require_roles("Administrador")
     ),
 ) -> Dict[str, Any]:
     """Valida relación dispositivo-sensor-variable-unidad y aplica RN-05 (sin alertas en FALLA/CALIBRACION)."""
@@ -842,7 +842,7 @@ def validate_and_record_telemetry_rn05(
 def get_sensor_variables_config(
     id_sensor: str,
     current_user: Dict[str, Any] = Depends(
-        require_roles("Administrador", "Operador", "Técnico", "Supervisor")
+        require_roles("Administrador", "Operador")
     ),
 ) -> Dict[str, Any]:
     with db_cursor() as cursor:
@@ -993,7 +993,7 @@ def update_sensor_variables_config(
 def get_sensor_variables_history(
     id_sensor: str,
     _current_user: Dict[str, Any] = Depends(
-        require_roles("Administrador", "Operador", "Técnico", "Supervisor")
+        require_roles("Administrador", "Operador")
     ),
 ) -> Dict[str, Any]:
     with db_cursor() as cursor:
@@ -1046,7 +1046,7 @@ def get_sensor_variables_history(
 def ingest_telemetry_by_sensor_config(
     payload: TelemetryPayloadRequest,
     current_user: Dict[str, Any] = Depends(
-        require_roles("Administrador", "Técnico", "Operador")
+        require_roles("Administrador", "Operador")
     ),
 ) -> Dict[str, Any]:
     """Procesa telemetría real consultando las variables habilitadas del sensor en RF-05."""
@@ -1205,7 +1205,7 @@ def get_dashboard_telemetria(
     sensor_id: Optional[str] = Query(default=None),
     limit: int = Query(default=60, ge=1, le=500),
     current_user: Dict[str, Any] = Depends(
-        require_roles("Administrador", "Operador", "Técnico", "Supervisor")
+        require_roles("Administrador", "Operador")
     ),
 ) -> Dict[str, Any]:
     """Devuelve mediciones reales en MySQL y configuración de variables activas por sensor para el Dashboard."""

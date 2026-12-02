@@ -125,7 +125,7 @@ def _serialize_medicion(row: Dict[str, Any]) -> Dict[str, Any]:
 @router.get("/rf07/status")
 def get_rf07_status(
     _current_user: Dict[str, Any] = Depends(
-        require_roles("Administrador", "Operador", "Técnico", "Supervisor")
+        require_roles("Administrador", "Operador")
     ),
 ) -> Dict[str, Any]:
     return measurement_persister.get_status()
@@ -140,7 +140,7 @@ def list_mediciones(
     hasta: Optional[str] = Query(default=None),
     limit: int = Query(default=100, ge=1, le=500),
     _current_user: Dict[str, Any] = Depends(
-        require_roles("Administrador", "Operador", "Técnico", "Supervisor")
+        require_roles("Administrador", "Operador")
     ),
 ) -> Dict[str, Any]:
     """Consulta mediciones almacenadas en UTC (compatible con RF-10, RF-11, RF-16 y RF-18).
@@ -201,7 +201,7 @@ def get_historico_mediciones(
     page: int = Query(default=1, ge=1),
     page_size: int = Query(default=20, ge=1, le=100),
     _current_user: Dict[str, Any] = Depends(
-        require_roles("Administrador", "Operador", "Técnico", "Supervisor")
+        require_roles("Administrador", "Operador")
     ),
 ) -> Dict[str, Any]:
     """RF-10: Consulta y filtrado histórico paginado en MySQL con estadísticas consolidadas y cumplimiento RF-07."""
@@ -440,7 +440,7 @@ def get_tendencias_mediciones(
     sensor_id: Optional[str] = Query(default=None, max_length=64),
     max_points: int = Query(default=300, ge=20, le=1000),
     _current_user: Dict[str, Any] = Depends(
-        require_roles("Administrador", "Operador", "Técnico", "Supervisor")
+        require_roles("Administrador", "Operador")
     ),
 ) -> Dict[str, Any]:
     """RF-11: Serie temporal cronológica real (SVG) integrada con filtros RF-10, límites reales y anomalías RF-18."""
@@ -658,7 +658,7 @@ def get_tendencias_mediciones(
 def get_medicion_by_id(
     id_medicion: int,
     _current_user: Dict[str, Any] = Depends(
-        require_roles("Administrador", "Operador", "Técnico", "Supervisor")
+        require_roles("Administrador", "Operador")
     ),
 ) -> Dict[str, Any]:
     with db_cursor() as cursor:
@@ -686,7 +686,7 @@ def get_ubicacion_temperatura_actual(
     ubicacion_id: str,
     freshness_seconds: int = Query(default=FRESHNESS_MAX_SECONDS, ge=5, le=300),
     _current_user: Dict[str, Any] = Depends(
-        require_roles("Administrador", "Operador", "Técnico", "Supervisor")
+        require_roles("Administrador", "Operador")
     ),
 ) -> Dict[str, Any]:
     """RF-08: Consulta la temperatura actual (°C), límites reales y Z-Score estadístico de la ubicación."""
@@ -701,7 +701,7 @@ def get_ubicacion_humedad_actual(
     ubicacion_id: str,
     freshness_seconds: int = Query(default=FRESHNESS_MAX_SECONDS, ge=5, le=300),
     _current_user: Dict[str, Any] = Depends(
-        require_roles("Administrador", "Operador", "Técnico", "Supervisor")
+        require_roles("Administrador", "Operador")
     ),
 ) -> Dict[str, Any]:
     """RF-09: Consulta la humedad relativa actual (%RH), banda óptima real y Z-Score higrométrico de la ubicación."""
@@ -744,7 +744,7 @@ async def stream_ubicacion_temperatura(
     ubicacion_id: Optional[str] = Query(default=None, min_length=1, max_length=64),
     conectividad: bool = Query(default=False),
     _current_user: Dict[str, Any] = Depends(
-        require_roles("Administrador", "Operador", "Técnico", "Supervisor")
+        require_roles("Administrador", "Operador")
     ),
 ) -> StreamingResponse:
     """RF-08 & RF-09: Canal SSE único autenticado en tiempo real conectado post-COMMIT de RF-07."""
@@ -984,7 +984,7 @@ def exportar_mediciones_csv_get(
     dispositivo_id: Optional[str] = Query(default=None, max_length=64),
     sensor_id: Optional[str] = Query(default=None, max_length=64),
     _current_user: Dict[str, Any] = Depends(
-        require_roles("Administrador", "Operador", "Técnico", "Supervisor")
+        require_roles("Administrador", "Operador")
     ),
 ) -> StreamingResponse:
     """RF-17: Exportación de mediciones históricas filtradas a CSV estándar (GET)."""
@@ -1002,7 +1002,7 @@ def exportar_mediciones_csv_get(
 def exportar_mediciones_csv_post(
     request_data: Dict[str, Any],
     _current_user: Dict[str, Any] = Depends(
-        require_roles("Administrador", "Operador", "Técnico", "Supervisor")
+        require_roles("Administrador", "Operador")
     ),
 ) -> StreamingResponse:
     """RF-17: Exportación de mediciones históricas filtradas a CSV estándar (POST)."""

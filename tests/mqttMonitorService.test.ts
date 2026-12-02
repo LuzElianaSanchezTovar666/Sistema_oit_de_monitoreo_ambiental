@@ -54,8 +54,8 @@ test('normalizeMqttStatus tolera respuestas vacías, null o undefined sin lanzar
   }
 });
 
-test('MqttMonitorPanel renderiza sin errores para los 4 perfiles antes de la carga asíncrona', () => {
-  for (const role of ['admin', 'cliente', 'tecnico', 'supervisor'] as const) {
+test('MqttMonitorPanel renderiza sin errores para los 2 perfiles antes de la carga asíncrona', () => {
+  for (const role of ['admin', 'cliente'] as const) {
     const html = renderToStaticMarkup(React.createElement(MqttMonitorPanel, { userRole: role }));
     assert.ok(html.includes('Monitor de Comunicación y Registros Rechazados'));
   }

@@ -174,10 +174,10 @@ SIMOA es un sistema híbrido ciberfísico autónomo compuesto por tres subsistem
 
 | Perfil de Usuario | Nivel Técnico | Responsabilidades en SIMOA |
 | :--- | :--- | :--- |
-| **Administrador del Sistema** | Alto | Gestión de cuentas de usuario y asignación de permisos/roles, registro de nuevos nodos ESP32, gestión de dispositivos y sensores, configuración de parámetros del sistema y umbrales críticos de temperatura/humedad, auditoría y parametrización de backups. |
-| **Usuario (Operador Ambiental)** | Medio / Básico | Inicio de sesión seguro, monitoreo visual de temperatura y humedad en tiempo real, visualización de gráficas de tendencia, consulta de alertas, historiales y análisis de anomalías, y descarga de reportes. |
-| **Técnico de Mantenimiento** | Medio / Alto | Inicio de sesión seguro, consulta del estado operativo de los equipos, verificación de conexiones Wi-Fi/MQTT (en línea/desconectado) y ejecución de las funciones de mantenimiento, calibración y actualización de estado técnico establecidas en el SRS. |
-| **Supervisor** | Medio | Inicio de sesión seguro, lectura de paneles de monitoreo ambiental en tiempo real, consulta de históricos, gráficas y anomalías IA, supervisión/gestión del estado de alertas y exportación de reportes consolidados. |
+| **Administrador** | Alto | Gestión completa del sistema: administración de usuarios y roles, zonas, dispositivos físicos/virtuales, sensores, configuración de umbrales críticos, control de simuladores y MQTT, gestión de mantenimiento técnico (RF-20), alertas, análisis inteligente (incluido reentrenamiento IA), historial y reportes. |
+| **Operador** | Medio / Básico | Interfaz agrícola simplificada enfocada en el cultivo: consulta en tiempo real de temperatura y humedad en *Mi invernadero*, interpretación sencilla del análisis inteligente integrado, visualización y atención de *Mis alertas*, consulta del *Historial ambiental* (CSV) y generación/descarga de *Reportes* ambientales (RF-16). |
+
+> **Nota de consolidación RBAC (MySQL 8.4 — Migraciones `020` y `021`):** Los perfiles previos *Técnico de Mantenimiento* y *Supervisor* fueron consolidados en los dos perfiles definitivos (**Administrador** y **Operador**) manteniendo íntegros los 20 Requerimientos Funcionales (`RF-01` a `RF-20`), las Historias de Usuario (`HU-01` a `HU-13`) y los Casos de Uso (`CU-01` a `CU-13`). Se incorporó además la tabla `preferencias_usuario` (`id_usuario`, `tema`, `zona_preferida_id`, `preferencias_visualizacion`, `fecha_actualizacion`) en el DER y Diccionario de Datos para persistencia multidispositivo de apariencia y zona preferida, así como `usuarios.token_version` para invalidación inmediata de sesiones tras cambios de permisos.
 
 ### 2.3 Restricciones Técnicas y Operativas
 - **Tiempo de entrega:** 4 semanas estrictas según cronograma Scrum.

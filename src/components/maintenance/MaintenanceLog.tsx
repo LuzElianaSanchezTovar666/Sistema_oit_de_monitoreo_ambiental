@@ -38,7 +38,7 @@ export const MaintenanceLog: React.FC<MaintenanceLogProps> = ({
   const [submitting, setSubmitting] = useState(false);
   const [formError, setFormError] = useState('');
 
-  const isAdminOrTecnico = currentUser.rol === 'admin' || currentUser.rol === 'tecnico';
+  const isAdminOrTecnico = currentUser.rol === 'admin';
   const devices = connectivity ?? [];
 
   const loadData = async () => {

@@ -29,50 +29,50 @@ export const CONNECTIVITY_STATES_CONFIG: Record<
 > = {
   ONLINE: {
     icon: Wifi,
-    color: 'bg-emerald-500/15 text-emerald-300',
-    border: 'border-emerald-500/30',
+    color: 'bg-emerald-50 text-emerald-800 dark:bg-[#4ADE80]/15 dark:text-[#4ADE80]',
+    border: 'border-emerald-200 dark:border-[#4ADE80]/35',
     label: 'ONLINE',
     detail: 'Conexión confirmada',
   },
   ADVERTENCIA: {
     icon: AlertTriangle,
-    color: 'bg-signal-yellow/15 text-signal-yellow',
-    border: 'border-signal-yellow/40',
+    color: 'bg-amber-50 text-amber-800 dark:bg-[#FBBF24]/15 dark:text-[#FBBF24]',
+    border: 'border-amber-200 dark:border-[#FBBF24]/35',
     label: 'ADVERTENCIA',
     detail: 'Retraso en la comunicación',
   },
   OFFLINE: {
     icon: WifiOff,
-    color: 'bg-emerald-500/15 text-emerald-300',
-    border: 'border-emerald-500/30',
+    color: 'bg-red-50 text-red-700 dark:bg-[#F87171]/15 dark:text-[#F87171]',
+    border: 'border-red-200 dark:border-[#F87171]/35',
     label: 'OFFLINE',
     detail: 'Comunicación interrumpida',
   },
   ERROR: {
     icon: AlertOctagon,
-    color: 'bg-rose-500/20 text-rose-200',
-    border: 'border-rose-500/40',
+    color: 'bg-red-100 text-red-800 dark:bg-[#F87171]/20 dark:text-[#F87171]',
+    border: 'border-red-300 dark:border-[#F87171]/40',
     label: 'ERROR',
     detail: 'Error reportado',
   },
   PENDIENTE: {
     icon: Clock,
-    color: 'bg-slate-500/15 text-slate-300',
-    border: 'border-slate-500/30',
+    color: 'bg-slate-100 text-slate-700 dark:bg-[#283A30] dark:text-[#B8C9BE]',
+    border: 'border-slate-200 dark:border-[#35483C]',
     label: 'PENDIENTE',
     detail: 'Esperando la primera comunicación válida',
   },
   INACTIVO: {
     icon: PowerOff,
-    color: 'bg-graphite-fill/40 text-slate-400',
-    border: 'border-graphite-fill',
+    color: 'bg-slate-100 text-slate-600 dark:bg-[#283A30] dark:text-[#B8C9BE]',
+    border: 'border-slate-200 dark:border-[#35483C]',
     label: 'INACTIVO',
     detail: 'Desactivado administrativamente',
   },
   UNKNOWN: {
     icon: Clock,
-    color: 'bg-graphite-fill/40 text-slate-400',
-    border: 'border-graphite-fill',
+    color: 'bg-slate-100 text-slate-600 dark:bg-[#283A30] dark:text-[#B8C9BE]',
+    border: 'border-slate-200 dark:border-[#35483C]',
     label: 'SIN ESTADO',
     detail: 'Estado sin verificar',
   },
@@ -132,9 +132,9 @@ export function DeviceRssiBadge({
         aria-label="Intensidad de señal WiFi: No disponible"
         title="Nivel de señal WiFi no disponible para este dispositivo"
         tabIndex={0}
-        className={`inline-flex items-center gap-1.5 rounded-md px-2 py-0.5 text-[11px] font-mono bg-graphite-fill/30 border border-graphite-fill text-slate-400 focus:outline-none focus:ring-1 focus:ring-neon-pulse ${className}`}
+        className={`inline-flex items-center gap-1.5 rounded-md px-2 py-0.5 text-[11px] font-mono bg-slate-100 dark:bg-[#283A30] border border-slate-200 dark:border-[#35483C] text-slate-600 dark:text-[#B8C9BE] focus:outline-none focus:ring-1 focus:ring-neon-pulse ${className}`}
       >
-        <WifiOff aria-hidden="true" className="h-3 w-3 shrink-0 text-slate-500" />
+        <WifiOff aria-hidden="true" className="h-3 w-3 shrink-0 text-slate-500 dark:text-[#B8C9BE]" />
         <span>Señal no disponible</span>
       </span>
     );
@@ -272,10 +272,10 @@ export function DeviceConnectivityPanel({
           <button
             type="button"
             onClick={() => setFilterMode('ALL')}
-            className={`px-3 py-1 rounded-full font-semibold transition-colors cursor-pointer ${
+            className={`px-3 py-1 rounded-full font-semibold transition-colors cursor-pointer border ${
               filterMode === 'ALL'
-                ? 'bg-[#164734] text-white'
-                : 'bg-slate-100 text-slate-600 hover:bg-slate-200'
+                ? 'bg-[#164734] dark:bg-[#A8C58F] text-white dark:text-[#141D19] border-[#164734] dark:border-[#A8C58F]'
+                : 'bg-slate-100 dark:bg-[#283A30] text-slate-700 dark:text-[#B8C9BE] border-slate-200 dark:border-[#35483C] hover:bg-slate-200 dark:hover:bg-[#31473B]'
             }`}
           >
             Todos ({devices?.length ?? 0})
@@ -283,10 +283,10 @@ export function DeviceConnectivityPanel({
           <button
             type="button"
             onClick={() => setFilterMode('ONLINE')}
-            className={`px-3 py-1 rounded-full font-semibold transition-colors cursor-pointer ${
+            className={`px-3 py-1 rounded-full font-semibold transition-colors cursor-pointer border ${
               filterMode === 'ONLINE'
-                ? 'bg-emerald-600 text-white'
-                : 'bg-slate-100 text-slate-600 hover:bg-slate-200'
+                ? 'bg-emerald-600 dark:bg-[#4ADE80] text-white dark:text-[#141D19] border-emerald-600 dark:border-[#4ADE80]'
+                : 'bg-slate-100 dark:bg-[#283A30] text-slate-700 dark:text-[#B8C9BE] border-slate-200 dark:border-[#35483C] hover:bg-slate-200 dark:hover:bg-[#31473B]'
             }`}
           >
             Conectados ({stats.online})
@@ -294,10 +294,10 @@ export function DeviceConnectivityPanel({
           <button
             type="button"
             onClick={() => setFilterMode('OFFLINE')}
-            className={`px-3 py-1 rounded-full font-medium transition-colors cursor-pointer ${
+            className={`px-3 py-1 rounded-full font-semibold transition-colors cursor-pointer border ${
               filterMode === 'OFFLINE'
-                ? 'bg-emerald-600 text-sheet-white'
-                : 'bg-emerald-50 text-emerald-700 border border-emerald-200 hover:bg-emerald-100'
+                ? 'bg-red-600 dark:bg-[#F87171] text-white dark:text-[#141D19] border-red-600 dark:border-[#F87171]'
+                : 'bg-red-50 dark:bg-[#F87171]/15 text-red-700 dark:text-[#F87171] border-red-200 dark:border-[#F87171]/30 hover:bg-red-100 dark:hover:bg-[#F87171]/25'
             }`}
           >
             Desconectados ({stats.offline})
@@ -305,10 +305,10 @@ export function DeviceConnectivityPanel({
           <button
             type="button"
             onClick={() => setFilterMode('WARNING')}
-            className={`px-3 py-1 rounded-full font-medium transition-colors cursor-pointer ${
+            className={`px-3 py-1 rounded-full font-semibold transition-colors cursor-pointer border ${
               filterMode === 'WARNING'
-                ? 'bg-signal-yellow text-bark'
-                : 'bg-green-50 text-green-800 border border-green-200 hover:bg-green-100'
+                ? 'bg-amber-500 dark:bg-[#FBBF24] text-white dark:text-[#141D19] border-amber-500 dark:border-[#FBBF24]'
+                : 'bg-amber-50 dark:bg-[#FBBF24]/15 text-amber-800 dark:text-[#FBBF24] border-amber-200 dark:border-[#FBBF24]/30 hover:bg-amber-100 dark:hover:bg-[#FBBF24]/25'
             }`}
           >
             Advertencia / Error ({stats.warning + stats.errorCnt})
@@ -316,10 +316,10 @@ export function DeviceConnectivityPanel({
           <button
             type="button"
             onClick={() => setFilterMode('WEAK_SIGNAL')}
-            className={`px-3 py-1 rounded-full font-medium transition-colors cursor-pointer ${
+            className={`px-3 py-1 rounded-full font-semibold transition-colors cursor-pointer border ${
               filterMode === 'WEAK_SIGNAL'
-                ? 'bg-emerald-600 text-sheet-white'
-                : 'bg-emerald-50 text-emerald-800 border border-emerald-200 hover:bg-emerald-100'
+                ? 'bg-amber-600 dark:bg-[#FBBF24] text-white dark:text-[#141D19] border-amber-600 dark:border-[#FBBF24]'
+                : 'bg-slate-100 dark:bg-[#283A30] text-slate-700 dark:text-[#B8C9BE] border-slate-200 dark:border-[#35483C] hover:bg-slate-200 dark:hover:bg-[#31473B]'
             }`}
           >
             Señal Débil &lt; -80 dBm ({stats.weakSignal})
@@ -339,22 +339,22 @@ export function DeviceConnectivityPanel({
           No hay dispositivos que cumplan el filtro seleccionado ({filterMode}).
         </div>
       ) : (
-        <ul className="divide-y divide-sage-mist/60 max-h-[420px] overflow-y-auto pr-1">
+        <ul className="divide-y divide-slate-200 dark:divide-[#35483C] max-h-[420px] overflow-y-auto pr-1">
           {filteredDevices.map((device) => {
             const isOffline = device.estado === 'OFFLINE';
             return (
               <li
                 key={device.id_dispositivo}
-                className="flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 py-3 hover:bg-cream-paper/40 rounded-lg px-2 transition-colors"
+                className="flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 py-3 hover:bg-slate-50 dark:hover:bg-[#283A30] rounded-lg px-2 transition-colors"
               >
                 <div className="space-y-0.5">
                   <div className="flex items-center gap-2">
-                    <p className="font-semibold text-bark text-sm">{device.nombre}</p>
-                    <span className="text-[11px] font-mono text-neon-pulse bg-graphite-fill/40 px-1.5 py-0.5 rounded">
+                    <p className="font-semibold text-[#26332D] dark:text-[#F1F5EF] text-sm">{device.nombre}</p>
+                    <span className="text-[11px] font-mono font-semibold text-[#164734] dark:text-[#A8C58F] bg-[#EBF2E4] dark:bg-[#283A30] border border-[#C7D9B7] dark:border-[#35483C] px-1.5 py-0.5 rounded">
                       {device.codigo || device.id_dispositivo}
                     </span>
                   </div>
-                  <p className="text-xs text-slate">
+                  <p className="text-xs text-slate-500 dark:text-[#B8C9BE]">
                     {device.ubicacion || 'Sin ubicación física asignada'}
                   </p>
                 </div>
@@ -371,10 +371,10 @@ export function DeviceConnectivityPanel({
 
                   {/* Último contacto relativo + fecha completa */}
                   <div
-                    className="text-[11px] text-slate font-mono flex items-center gap-1"
+                    className="text-[11px] text-slate-500 dark:text-[#B8C9BE] font-mono flex items-center gap-1"
                     title={`Último ping registrado: ${formatLastContact(device.ultimo_ping)}`}
                   >
-                    <Clock className="w-3 h-3 text-slate-400" aria-hidden="true" />
+                    <Clock className="w-3 h-3 text-slate-400 dark:text-[#B8C9BE]" aria-hidden="true" />
                     <span>Último contacto · {formatRelativeTime(device.ultimo_ping)}</span>
                   </div>
 

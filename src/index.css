@@ -810,6 +810,343 @@
   box-shadow: 0 0 0 3px rgba(22, 71, 52, 0.12);
 }
 
+:root {
+  --simoa-bg: #F7F8F3;
+  --simoa-surface: #FFFFFF;
+  --simoa-surface-2: #EBF2E4;
+  --simoa-text: #26332D;
+  --simoa-text-muted: #526359;
+  --simoa-accent: #164734;
+  --simoa-border: #D5DFD2;
+
+  /* Centralized Semantic Typography & Color Tokens (Light Mode) */
+  --text-heading: #17251D;
+  --text-primary: #26332D;
+  --text-secondary: #526359;
+  --text-muted: #64736A;
+  --text-link: #164734;
+  --text-success: #166534;
+  --text-warning: #92400E;
+  --text-danger: #B91C1C;
+  --text-on-primary: #FFFFFF;
+  --text-on-secondary: #26332D;
+  --text-on-danger: #FFFFFF;
+  --text-on-success-bg: #166534;
+  --text-on-warning-bg: #92400E;
+  --text-on-danger-bg: #B91C1C;
+  --text-on-info-bg: #1E40AF;
+  --text-on-photo: #FFFFFF;
+  --text-on-photo-muted: #E2EAE4;
+  --text-placeholder: #64736A;
+}
+
+html.dark {
+  --simoa-bg: #141D19;
+  --simoa-surface: #1D2B23;
+  --simoa-surface-2: #283A30;
+  --simoa-text: #E2EAE4;
+  --simoa-text-muted: #C1CDC5;
+  --simoa-accent: #B9D99F;
+  --simoa-border: #35483C;
+  --simoa-connected: #86EFAC;
+  --simoa-warning: #FCD34D;
+  --simoa-danger: #FCA5A5;
+  --simoa-humidity: #93C5FD;
+  --simoa-temperature: #FDBA74;
+
+  /* Centralized Semantic Typography & Color Tokens (Dark Mode) */
+  --text-heading: #F1F5EF;
+  --text-primary: #E2EAE4;
+  --text-secondary: #C1CDC5;
+  --text-muted: #A7B8AD;
+  --text-link: #B9D99F;
+  --text-success: #86EFAC;
+  --text-warning: #FCD34D;
+  --text-danger: #FCA5A5;
+  --text-on-primary: #141D19;
+  --text-on-secondary: #F1F5EF;
+  --text-on-danger: #FFFFFF;
+  --text-on-success-bg: #86EFAC;
+  --text-on-warning-bg: #FCD34D;
+  --text-on-danger-bg: #FCA5A5;
+  --text-on-info-bg: #93C5FD;
+  --text-on-photo: #FFFFFF;
+  --text-on-photo-muted: #E2EAE4;
+  --text-placeholder: #A7B8AD;
+  color-scheme: dark;
+}
+
+html,
+body {
+  background-color: var(--simoa-bg);
+  color: var(--text-primary);
+  transition: background-color 200ms ease, color 200ms ease;
+}
+
+input::placeholder,
+textarea::placeholder {
+  color: var(--text-placeholder);
+  opacity: 1;
+}
+
+/* Semantic typography utility classes */
+.simoa-text-heading { color: var(--text-heading); }
+.simoa-text-primary { color: var(--text-primary); }
+.simoa-text-secondary { color: var(--text-secondary); }
+.simoa-text-muted { color: var(--text-muted); }
+.simoa-text-link { color: var(--text-link); }
+.simoa-text-success { color: var(--text-success); }
+.simoa-text-warning { color: var(--text-warning); }
+.simoa-text-danger { color: var(--text-danger); }
+.simoa-text-on-photo { color: var(--text-on-photo); }
+.simoa-text-on-photo-muted { color: var(--text-on-photo-muted); }
+
+/* Unified Typography Hierarchy */
+.simoa-page-title {
+  font-family: var(--font-sf-pro-display);
+  font-size: clamp(26px, 2.2vw, 32px);
+  font-weight: 700;
+  line-height: 1.2;
+  color: var(--text-heading);
+}
+
+.simoa-section-title {
+  font-family: var(--font-sf-pro-display);
+  font-size: clamp(20px, 1.8vw, 24px);
+  font-weight: 600;
+  line-height: 1.25;
+  color: var(--text-heading);
+}
+
+.simoa-card-title {
+  font-family: var(--font-sf-pro-display);
+  font-size: clamp(16px, 1.3vw, 18px);
+  font-weight: 600;
+  line-height: 1.3;
+  color: var(--text-heading);
+}
+
+.simoa-body {
+  font-size: clamp(14px, 1vw, 16px);
+  font-weight: 400;
+  line-height: 1.55;
+  color: var(--text-primary);
+}
+
+.simoa-body-secondary {
+  font-size: clamp(13px, 0.95vw, 14px);
+  line-height: 1.5;
+  color: var(--text-secondary);
+}
+
+.simoa-caption {
+  font-size: clamp(12px, 0.85vw, 13px);
+  line-height: 1.4;
+  color: var(--text-muted);
+}
+
+html.dark select option {
+  background-color: #1D2B23;
+  color: var(--text-primary);
+}
+
+html.dark ::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
+
+html.dark ::-webkit-scrollbar-track {
+  background: #141D19;
+}
+
+html.dark ::-webkit-scrollbar-thumb {
+  background: #35483C;
+  border-radius: 9999px;
+}
+
+html.dark ::-webkit-scrollbar-thumb:hover {
+  background: #4B6655;
+}
+
+/* Modo oscuro integral para consola interna, landing page, tablas, formularios y modales */
+html.dark .console-content {
+  background-color: #141D19;
+  color: var(--text-primary);
+}
+
+html.dark :is(.console-content, .simoa-landing, [role="dialog"], .fixed.inset-0 > div) :is(.bg-white, .bg-white\/90, .bg-white\/80, .bg-deep-abyss, .bg-sheet-white, .steep-card):not([class*="dark:bg-"]) {
+  background-color: #1D2B23;
+  border-color: #35483C;
+  color: var(--text-primary);
+}
+
+html.dark :is(.console-content, .simoa-landing, [role="dialog"], .fixed.inset-0 > div) :is(.bg-\[\#F7F8F3\], .bg-obsidian-shell, .bg-slate-50, .bg-slate-50\/80, .bg-slate-50\/70, .bg-slate-100, .bg-slate-200, .bg-cream-paper, .bg-cream-paper\/95, .bg-cream-paper\/50, .bg-graphite-fill\/30, .bg-graphite-fill\/40):not([class*="dark:bg-"]) {
+  background-color: #283A30;
+  border-color: #35483C;
+}
+
+html.dark :is(.console-content, .simoa-landing, [role="dialog"], .fixed.inset-0 > div) :is(.bg-gradient-to-br, .bg-gradient-to-r, .bg-gradient-to-b):not([class*="dark:bg-"]) {
+  background-image: none;
+  background-color: #1D2B23;
+}
+
+html.dark :is(.console-content, .simoa-landing, [role="dialog"], .fixed.inset-0 > div) :is(h1, h2, h3, h4, h5, h6):not([class*="dark:text-"]):not(.text-white):not([class*="text-\[#EBF2E4"]) {
+  color: var(--text-heading);
+}
+
+html.dark :is(.console-content, .simoa-landing, [role="dialog"], .fixed.inset-0 > div) :is(.text-\[\#26332D\], .text-\[\#17251D\], .text-\[\#0D3B1E\], .text-\[\#14532D\], .text-\[\#17191c\], .text-slate-900, .text-slate-800, .text-slate-700, .text-gray-900, .text-gray-800, .text-gray-700, .text-zinc-900, .text-zinc-800, .text-garden-deep, .text-bark, .text-porcelain, .text-ink):not([class*="dark:text-"]) {
+  color: var(--text-primary);
+}
+
+html.dark :is(.console-content, .simoa-landing, [role="dialog"], .fixed.inset-0 > div) :is(.text-\[\#4F5D56\], .text-\[\#526359\], .text-\[\#3B694C\], .text-slate-600, .text-gray-600, .text-slate, .text-slate-text, .text-steel):not([class*="dark:text-"]) {
+  color: var(--text-secondary);
+}
+
+html.dark :is(.console-content, .simoa-landing, [role="dialog"], .fixed.inset-0 > div) :is(.text-\[\#64736A\], .text-\[\#738B59\], .text-slate-500, .text-slate-400, .text-gray-500, .text-gray-400):not([class*="dark:text-"]) {
+  color: var(--text-muted);
+}
+
+html.dark :is(.console-content, .simoa-landing, [role="dialog"], .fixed.inset-0 > div) :is(.text-\[\#164734\], .text-\[\#15803d\], .text-\[\#15803D\], .text-\[\#1B5E20\], .text-brand-forest, .text-canopy):not([class*="dark:text-"]) {
+  color: var(--text-link);
+}
+
+html.dark :is(.console-content, .simoa-landing, [role="dialog"], .fixed.inset-0 > div) :is(.text-neon-pulse, .text-emerald-700, .text-emerald-800, .text-emerald-900, .text-green-700, .text-green-800):not([class*="dark:text-"]) {
+  color: var(--text-success);
+}
+
+html.dark :is(.console-content, .simoa-landing, [role="dialog"], .fixed.inset-0 > div) :is(.text-amber-700, .text-amber-800, .text-amber-900, .text-amber-950, .text-yellow-700, .text-yellow-800, .text-signal-yellow, .text-\[\#D97706\]):not([class*="dark:text-"]) {
+  color: var(--text-warning);
+}
+
+html.dark :is(.console-content, .simoa-landing, [role="dialog"], .fixed.inset-0 > div) :is(.text-red-600, .text-red-700, .text-red-800, .text-red-900, .text-red-950, .text-rose-700, .text-rose-800):not([class*="dark:text-"]) {
+  color: var(--text-danger);
+}
+
+html.dark :is(.console-content, .simoa-landing, [role="dialog"], .fixed.inset-0 > div) :is(.text-\[\#CB8054\], .text-\[\#9F5328\], .text-orange-700):not([class*="dark:text-"]) {
+  color: var(--simoa-temperature);
+}
+
+html.dark :is(.console-content, .simoa-landing, [role="dialog"], .fixed.inset-0 > div) :is(.text-\[\#43869A\], .text-\[\#2D6070\], .text-sky-700, .text-sky-800, .text-blue-700, .text-indigo-700):not([class*="dark:text-"]) {
+  color: var(--simoa-humidity);
+}
+
+html.dark :is(.console-content, .simoa-landing, [role="dialog"], .fixed.inset-0 > div) :is(.border-\[\#D5DDD0\], .border-\[\#E6EBE1\], .border-slate-200, .border-slate-100, .border-sage-mist, .border-garden-border, .border-graphite-fill, .border-graphite-fill\/50, .border-graphite-fill\/60):not([class*="dark:border-"]) {
+  border-color: #35483C;
+}
+
+html.dark :is(.console-content, [role="dialog"], .fixed.inset-0 > div) :is(.border-emerald-200, .border-emerald-200\/80, .border-emerald-300):not([class*="dark:border-"]) {
+  border-color: rgba(74, 222, 128, 0.3);
+}
+
+html.dark :is(.console-content, [role="dialog"], .fixed.inset-0 > div) :is(.border-amber-200, .border-amber-300):not([class*="dark:border-"]) {
+  border-color: rgba(251, 191, 36, 0.32);
+}
+
+html.dark :is(.console-content, [role="dialog"], .fixed.inset-0 > div) :is(.border-red-200, .border-red-300):not([class*="dark:border-"]) {
+  border-color: rgba(248, 113, 113, 0.32);
+}
+
+html.dark :is(.console-content, [role="dialog"], .fixed.inset-0 > div) :is(.border-sky-200, .border-indigo-200):not([class*="dark:border-"]) {
+  border-color: rgba(96, 165, 250, 0.32);
+}
+
+html.dark .console-content .simoa-table-wrap {
+  background-color: #1D2B23;
+  border-color: #35483C;
+}
+
+html.dark .console-content .simoa-table-wrap thead th {
+  background-color: #283A30;
+  color: #B8C9BE;
+  border-bottom-color: #35483C;
+}
+
+html.dark .console-content .simoa-table-wrap tbody td {
+  color: #F1F5EF;
+  border-color: #35483C;
+}
+
+html.dark .console-content .simoa-table-wrap tbody tr:hover {
+  background-color: #283A30;
+}
+
+html.dark .console-content .simoa-btn-primary {
+  background-color: #A8C58F;
+  color: #141D19;
+  box-shadow: none;
+}
+
+html.dark .console-content .simoa-btn-primary:hover:enabled {
+  background-color: #BDE0A4;
+}
+
+html.dark .console-content .simoa-btn-secondary {
+  background-color: #283A30;
+  color: #F1F5EF;
+  border-color: #35483C;
+}
+
+html.dark .console-content .simoa-btn-secondary:hover:enabled {
+  background-color: #31473B;
+  border-color: #A8C58F;
+  color: #A8C58F;
+}
+
+html.dark .console-content .simoa-btn-danger {
+  background-color: rgba(248, 113, 113, 0.14);
+  color: #F87171;
+  border-color: rgba(248, 113, 113, 0.35);
+}
+
+html.dark :is(.console-content, [role="dialog"], .fixed.inset-0 > div) :is(.apple-pill-input, .apple-pill-select, input, select, textarea):not([class*="dark:bg-"]) {
+  background-color: #141D19;
+  border-color: #35483C;
+  color: #F1F5EF;
+}
+
+html.dark :is(.console-content, [role="dialog"], .fixed.inset-0 > div) :is(.apple-pill-input, .apple-pill-select, input, select, textarea):focus {
+  border-color: #A8C58F;
+  box-shadow: 0 0 0 3px rgba(168, 197, 143, 0.18);
+}
+
+/* Modo oscuro para la landing page editorial — colores explícitos en el componente */
+html.dark .simoa-landing svg text {
+  fill: #B8C9BE;
+}
+
+html.dark .simoa-landing svg line {
+  stroke: #35483C;
+}
+
+html.dark :is(.console-content, [role="dialog"], .fixed.inset-0 > div) :is(.bg-\[\#FDF4ED\], .bg-\[\#FDF4ED\]\/50, .bg-orange-50, .bg-orange-100):not([class*="dark:bg-"]) {
+  background-color: rgba(251, 146, 60, 0.14);
+  border-color: rgba(251, 146, 60, 0.35);
+}
+
+html.dark :is(.console-content, [role="dialog"], .fixed.inset-0 > div) :is(.bg-\[\#EDF5F7\], .bg-\[\#EDF5F7\]\/60, .bg-sky-50, .bg-sky-100, .bg-indigo-50, .bg-indigo-100):not([class*="dark:bg-"]) {
+  background-color: rgba(96, 165, 250, 0.14);
+  border-color: rgba(96, 165, 250, 0.35);
+}
+
+html.dark :is(.console-content, [role="dialog"], .fixed.inset-0 > div) :is(.bg-\[\#EBF2E4\], .bg-emerald-50, .bg-emerald-100, .bg-garden-mint, .bg-garden-mint\/50):not([class*="dark:bg-"]) {
+  background-color: rgba(74, 222, 128, 0.14);
+  border-color: rgba(74, 222, 128, 0.32);
+}
+
+html.dark :is(.console-content, [role="dialog"], .fixed.inset-0 > div) :is(.bg-amber-50, .bg-amber-100):not([class*="dark:bg-"]) {
+  background-color: rgba(251, 191, 36, 0.14);
+  border-color: rgba(251, 191, 36, 0.32);
+}
+
+html.dark :is(.console-content, [role="dialog"], .fixed.inset-0 > div) :is(.bg-red-50, .bg-red-100):not([class*="dark:bg-"]) {
+  background-color: rgba(248, 113, 113, 0.14);
+  border-color: rgba(248, 113, 113, 0.32);
+}
+
+html.dark .console-content svg text {
+  fill: #B8C9BE;
+}
+
 @media (prefers-reduced-motion: reduce) {
   html {
     scroll-behavior: auto;

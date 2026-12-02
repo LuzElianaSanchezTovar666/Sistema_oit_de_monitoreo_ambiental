@@ -1,4 +1,4 @@
-"""Registra las cuentas de demostración de Técnico, Operador y Supervisor."""
+"""Registra la cuenta de demostración del perfil Operador."""
 
 from pathlib import Path
 import sys
@@ -12,29 +12,17 @@ from app.security import hash_password
 
 DEMO_USERS = [
     {
-        "nombre": "Técnico de Mantenimiento",
-        "correo": "tecnico@simoa.org",
-        "password": "TecnicoPassword123!",
-        "rol": "Técnico",
-    },
-    {
         "nombre": "Operador de Monitoreo",
         "correo": "operador@simoa.org",
         "password": "OperadorPassword123!",
         "rol": "Operador",
-    },
-    {
-        "nombre": "Supervisor de Operaciones",
-        "correo": "supervisor@simoa.org",
-        "password": "SupervisorPassword123!",
-        "rol": "Supervisor",
     },
 ]
 
 
 def seed_demo_users() -> None:
     run_migrations()
-    print("[SEED] Sembrando usuarios demo de Técnico, Operador y Supervisor...")
+    print("[SEED] Sembrando usuario demo Operador...")
 
     with db_cursor() as cursor:
         for u in DEMO_USERS:

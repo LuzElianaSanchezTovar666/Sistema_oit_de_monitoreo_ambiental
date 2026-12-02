@@ -26,7 +26,7 @@ class SimulatorControlRequest(BaseModel):
 )
 def get_hardware_metadata(
     _current_user: Dict[str, Any] = Depends(
-        require_roles("Administrador", "Operador", "Técnico", "Supervisor")
+        require_roles("Administrador", "Operador")
     ),
 ):
     return {"items": virtual_simulator_service.get_hardware_metadata()}
@@ -38,7 +38,7 @@ def get_hardware_metadata(
 )
 def get_simulator_status(
     _current_user: Dict[str, Any] = Depends(
-        require_roles("Administrador", "Operador", "Técnico", "Supervisor")
+        require_roles("Administrador", "Operador")
     ),
 ):
     return virtual_simulator_service.get_status()
@@ -50,7 +50,7 @@ def get_simulator_status(
 )
 def control_simulator(
     payload: SimulatorControlRequest,
-    _current_user: Dict[str, Any] = Depends(require_roles("Administrador", "Técnico")),
+    _current_user: Dict[str, Any] = Depends(require_roles("Administrador")),
 ):
     return virtual_simulator_service.control(
         action=payload.action,
