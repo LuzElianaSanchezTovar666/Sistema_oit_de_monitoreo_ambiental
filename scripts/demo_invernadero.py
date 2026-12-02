@@ -233,13 +233,13 @@ def cmd_seed(target: str, confirm_main: bool, days: int) -> None:
                     ubicacion_id, ubicacion, estado, estado_conectividad, firmware_version,
                     observacion_tecnica, mqtt_client_id, mqtt_topic, creado_por,
                     fecha_registro, ultimo_ping, rssi_dbm, ultima_evidencia_origen,
-                    fecha_cambio_conectividad, lecturas_desde_utc, activo_administrativamente
+                    fecha_cambio_conectividad, lecturas_desde_utc, activo_administrativamente, es_virtual
                 ) VALUES (
                     %s, %s, %s, %s, %s, 'ESP32',
                     %s, %s, %s, %s, %s,
                     %s, %s, %s, %s,
                     %s, %s, %s, %s,
-                    %s, %s, 1
+                    %s, %s, 1, 1
                 )
                 ON DUPLICATE KEY UPDATE
                     ubicacion_id = VALUES(ubicacion_id),
@@ -249,7 +249,8 @@ def cmd_seed(target: str, confirm_main: bool, days: int) -> None:
                     firmware_version = VALUES(firmware_version),
                     observacion_tecnica = VALUES(observacion_tecnica),
                     ultimo_ping = VALUES(ultimo_ping),
-                    rssi_dbm = VALUES(rssi_dbm)
+                    rssi_dbm = VALUES(rssi_dbm),
+                    es_virtual = 1
                 """,
                 (
                     dev_id, admin_user[0], codigo, nombre, mac,
@@ -276,10 +277,11 @@ def cmd_seed(target: str, confirm_main: bool, days: int) -> None:
                 """
                 INSERT INTO sensores (
                     id_sensor, dispositivo_id, identificador, modelo, variables_medidas,
-                    fecha_instalacion, ultima_calibracion, estado, descripcion
-                ) VALUES (%s, %s, %s, %s, %s, %s, %s, %s, %s)
+                    fecha_instalacion, ultima_calibracion, estado, es_virtual, descripcion
+                ) VALUES (%s, %s, %s, %s, %s, %s, %s, %s, 1, %s)
                 ON DUPLICATE KEY UPDATE
                     estado = VALUES(estado),
+                    es_virtual = 1,
                     ultima_calibracion = VALUES(ultima_calibracion),
                     descripcion = VALUES(descripcion)
                 """,
@@ -404,8 +406,9 @@ def cmd_seed(target: str, confirm_main: bool, days: int) -> None:
                         """
                         INSERT IGNORE INTO mediciones (
                             dispositivo_id, sensor_id, ubicacion_id, temperatura, humedad, presion,
-                            es_fuera_de_umbral, alerta_generada, clave_idempotencia, fecha_hora
-                        ) VALUES (%s, %s, %s, %s, %s, %s, %s, %s, %s, %s)
+                            es_simulada, origen_dato, es_fuera_de_umbral, alerta_generada,
+                            clave_idempotencia, fecha_hora
+                        ) VALUES (%s, %s, %s, %s, %s, %s, 1, 'SIMULACION_HISTORICA', %s, %s, %s, %s)
                         """,
                         batch_rows,
                     )
@@ -416,8 +419,9 @@ def cmd_seed(target: str, confirm_main: bool, days: int) -> None:
                 """
                 INSERT IGNORE INTO mediciones (
                     dispositivo_id, sensor_id, ubicacion_id, temperatura, humedad, presion,
-                    es_fuera_de_umbral, alerta_generada, clave_idempotencia, fecha_hora
-                ) VALUES (%s, %s, %s, %s, %s, %s, %s, %s, %s, %s)
+                    es_simulada, origen_dato, es_fuera_de_umbral, alerta_generada,
+                    clave_idempotencia, fecha_hora
+                ) VALUES (%s, %s, %s, %s, %s, %s, 1, 'SIMULACION_HISTORICA', %s, %s, %s, %s)
                 """,
                 batch_rows,
             )
@@ -444,9 +448,9 @@ def cmd_seed(target: str, confirm_main: bool, days: int) -> None:
                     """
                     INSERT INTO mediciones (
                         dispositivo_id, sensor_id, ubicacion_id, temperatura, humedad, presion,
-                        es_fuera_de_umbral, alerta_generada, valor_anomalo, score_anomalia_ia,
-                        clave_idempotencia, fecha_hora
-                    ) VALUES (%s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s)
+                        es_simulada, origen_dato, es_fuera_de_umbral, alerta_generada,
+                        valor_anomalo, score_anomalia_ia, clave_idempotencia, fecha_hora
+                    ) VALUES (%s, %s, %s, %s, %s, %s, 1, 'SIMULACION_HISTORICA', %s, %s, %s, %s, %s, %s)
                     """,
                     (
                         pt["dispositivo_id"], pt["sensor_id"], pt["ubicacion_id"],

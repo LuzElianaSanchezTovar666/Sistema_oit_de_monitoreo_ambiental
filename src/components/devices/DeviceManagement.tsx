@@ -24,6 +24,7 @@ import { Dispositivo, Sensor, Ubicacion, Usuario, UserRole } from '../../types/i
 import { useDebounce } from '../../hooks/useDebounce';
 import { DeviceFichaTecnicaModal } from './DeviceFichaTecnicaModal';
 import { MqttMonitorPanel } from './MqttMonitorPanel';
+import { VirtualSimulatorPanel } from './VirtualSimulatorPanel';
 import {
   createDispositivo,
   deactivateDispositivo,
@@ -78,7 +79,7 @@ export const DeviceManagement: React.FC<DeviceManagementProps> = React.memo(
     const [brokerMensaje, setBrokerMensaje] = useState('');
 
     // Filtros y sub-sección
-    const [activeSection, setActiveSection] = useState<'inventory' | 'mqtt'>('inventory');
+    const [activeSection, setActiveSection] = useState<'inventory' | 'mqtt' | 'simulator'>('inventory');
     const [searchTerm, setSearchTerm] = useState('');
     const debouncedSearch = useDebounce(searchTerm, 280);
     const [estadoFilter, setEstadoFilter] = useState<string>('ALL');
@@ -409,9 +410,14 @@ export const DeviceManagement: React.FC<DeviceManagementProps> = React.memo(
               label: 'Servicio de comunicación',
               icon: <Radio className="w-3.5 h-3.5" />,
             },
+            {
+              id: 'simulator',
+              label: 'Simulador IoT y Metadatos',
+              icon: <Radio className="w-3.5 h-3.5" />,
+            },
           ]}
           activeSubTab={activeSection}
-          onSelectSubTab={(id) => setActiveSection(id as 'inventory' | 'mqtt')}
+          onSelectSubTab={(id) => setActiveSection(id as 'inventory' | 'mqtt' | 'simulator')}
         />
 
         {/* Estado real del Broker MQTT (sin simulación) */}
@@ -435,7 +441,13 @@ export const DeviceManagement: React.FC<DeviceManagementProps> = React.memo(
           </div>
         )}
 
-        {activeSection === 'mqtt' ? (
+        {activeSection === 'simulator' ? (
+          <VirtualSimulatorPanel
+            userRole={currentUserRole}
+            locations={locations}
+            onNotify={onNotify}
+          />
+        ) : activeSection === 'mqtt' ? (
           <MqttMonitorPanel userRole={currentUserRole} />
         ) : (
           <>
