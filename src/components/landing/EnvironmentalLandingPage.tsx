@@ -623,7 +623,7 @@ export const EnvironmentalLandingPage: React.FC<EnvironmentalLandingPageProps> =
                       className="w-full h-56 sm:h-72 object-cover transition-transform duration-500 hover:scale-[1.03]"
                     />
                   </div>
-                  <div className="overflow-hidden rounded-xl bg-[#F7F8F3] mt-6">
+                  <div className="overflow-hidden rounded-xl bg-[#F7F8F3] sm:mt-6">
                     <OptimizedImage
                       baseName="module-sensors-dht22"
                       alt="Medición de temperatura y humedad relativa en invernadero"
@@ -743,55 +743,52 @@ export const EnvironmentalLandingPage: React.FC<EnvironmentalLandingPageProps> =
                 </span>
               </div>
 
-              {/* Línea conectora interactiva (4 etapas) */}
-              <div className="relative">
-                <div className="hidden lg:block absolute top-7 left-10 right-10 h-[2px] bg-[#D5DDD0]" aria-hidden="true">
-                  <div
-                    className="h-full bg-[#164734] transition-all duration-300"
-                    style={{ width: `${(activeFlowIndex / (PIPELINE_STAGES.length - 1)) * 100}%` }}
-                  />
-                </div>
-
-                <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6 relative">
-                  {PIPELINE_STAGES.map((stage, idx) => {
-                    const Icon = stage.icon;
-                    const isSelected = idx === activeFlowIndex;
-                    const isPassed = idx <= activeFlowIndex;
-                    return (
-                      <button
-                        key={stage.id}
-                        type="button"
-                        onClick={() => setActiveFlowIndex(idx)}
-                        className="text-left group cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#164734]"
-                      >
-                        <div className="flex items-center gap-3 mb-3">
-                          <span
-                            className={`relative z-10 w-14 h-14 rounded-full flex items-center justify-center border-2 transition-all duration-200 ${
-                              isSelected
-                                ? 'bg-[#164734] border-[#164734] text-white scale-105'
-                                : isPassed
-                                ? 'bg-[#EBF2E4] border-[#164734] text-[#164734]'
-                                : 'bg-white border-[#D5DDD0] text-[#4F5D56] group-hover:border-[#738B59]'
-                            }`}
-                          >
-                            <Icon className="size-5" aria-hidden="true" />
-                          </span>
-                          <span className="text-xs font-bold text-[#738B59]">
-                            Paso {stage.step}
-                          </span>
-                        </div>
-                        <h3
-                          className={`font-display text-base font-bold transition-colors ${
-                            isSelected ? 'text-[#164734]' : 'text-[#26332D]'
+              {/* Recorrido interactivo conectado estructuralmente sin superposiciones */}
+              <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6 lg:gap-4">
+                {PIPELINE_STAGES.map((stage, idx) => {
+                  const Icon = stage.icon;
+                  const isSelected = idx === activeFlowIndex;
+                  const isPassed = idx <= activeFlowIndex;
+                  const isConnectorFilled = idx < activeFlowIndex;
+                  return (
+                    <button
+                      key={stage.id}
+                      type="button"
+                      onClick={() => setActiveFlowIndex(idx)}
+                      className="text-left group cursor-pointer rounded-xl p-2 -m-2 transition-colors hover:bg-white/60 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#164734]"
+                    >
+                      <div className="flex items-center gap-3 mb-3.5">
+                        <span
+                          className={`w-12 h-12 rounded-full shrink-0 flex items-center justify-center border-2 transition-colors duration-200 ${
+                            isSelected
+                              ? 'bg-[#164734] border-[#164734] text-white'
+                              : isPassed
+                              ? 'bg-[#EBF2E4] border-[#164734] text-[#164734]'
+                              : 'bg-white border-[#D5DDD0] text-[#4F5D56] group-hover:border-[#738B59]'
                           }`}
                         >
-                          {stage.title}
-                        </h3>
-                        <p className="text-xs text-[#4F5D56] mt-1">{stage.short}</p>
-                      </button>
-                    );
-                  })}
-                </div>
+                          <Icon className="size-5" aria-hidden="true" />
+                        </span>
+                        {idx < PIPELINE_STAGES.length - 1 && (
+                          <span
+                            aria-hidden="true"
+                            className={`hidden lg:block flex-1 h-[2px] rounded-full transition-colors duration-300 ${
+                              isConnectorFilled ? 'bg-[#164734]' : 'bg-[#D5DDD0]'
+                            }`}
+                          />
+                        )}
+                      </div>
+                      <h3
+                        className={`font-display text-base font-bold transition-colors ${
+                          isSelected ? 'text-[#164734]' : 'text-[#26332D]'
+                        }`}
+                      >
+                        {stage.title}
+                      </h3>
+                      <p className="text-xs text-[#4F5D56] mt-1 leading-relaxed">{stage.short}</p>
+                    </button>
+                  );
+                })}
               </div>
 
               {/* Panel explicativo de la etapa seleccionada + distinción virtual vs físico */}
