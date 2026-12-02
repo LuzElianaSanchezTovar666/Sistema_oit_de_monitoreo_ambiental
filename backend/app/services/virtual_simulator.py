@@ -3,6 +3,7 @@ from datetime import datetime, timedelta, timezone
 import json
 import logging
 import math
+import os
 import random
 import threading
 import urllib.request
@@ -11,6 +12,9 @@ from typing import Any, Dict, List, Optional
 from ..database import db_cursor
 
 logger = logging.getLogger("simoa.virtual_simulator")
+
+NODERED_BASE_URL = os.getenv("SIMOA_NODERED_URL", "http://127.0.0.1:1880").rstrip("/")
+SIMULATOR_SHARED_TOKEN = os.getenv("SIMOA_SIMULATOR_TOKEN", "").strip()
 
 SCENARIOS_CATALOG: List[Dict[str, str]] = [
     {"id": "NORMAL", "label": "Condiciones normales", "description": "Ciclo día/noche estable dentro del rango ideal de la zona."},
@@ -42,6 +46,7 @@ MODEL_PHYSICS: Dict[str, Dict[str, Any]] = {
 @dataclass
 class SimulatorState:
     status: str = "STOPPED"  # RUNNING | PAUSED | STOPPED
+    scope: str = "ALL"  # ALL | ZONE | DEVICE | SENSOR
     ubicacion_id: str = "ubi-germ-01"
     dispositivo_id: str = ""
     dispositivo_codigo: str = "ESP32-INV-01"
@@ -53,6 +58,7 @@ class SimulatorState:
     step_counter: int = 0
     last_transmitted: Optional[Dict[str, Any]] = None
     last_transmission_utc: Optional[str] = None
+    transmitting_sensor_ids: List[str] = field(default_factory=list)
     nodered_synced: bool = False
     nodered_error: Optional[str] = None
     _rng: random.Random = field(default_factory=lambda: random.Random(2026))
@@ -272,22 +278,80 @@ class VirtualSimulatorService:
             self._state.last_transmission_utc = now_utc.isoformat()
             return payload
 
+    def _resolve_targets_for_scope(self) -> List[Dict[str, Any]]:
+        """Resuelve todos los sensores activos dentro del alcance seleccionado (ALL, ZONE, DEVICE, SENSOR)."""
+        with db_cursor() as cursor:
+            base_sql = """
+                SELECT s.id_sensor, s.identificador, s.modelo, s.estado AS sensor_estado,
+                       s.es_virtual AS sensor_virtual,
+                       d.id_dispositivo, d.codigo, d.nombre AS dispositivo_nombre,
+                       d.ubicacion_id, d.es_virtual AS dispositivo_virtual,
+                       u.temp_min, u.temp_max, u.hum_min, u.hum_max
+                FROM sensores s
+                INNER JOIN dispositivos d ON d.id_dispositivo = s.dispositivo_id
+                LEFT JOIN umbrales_alerta u ON u.sensor_id = s.id_sensor
+                WHERE d.activo_administrativamente = 1
+                  AND s.estado = 'ACTIVO'
+            """
+            params: List[Any] = []
+            if self._state.scope == "SENSOR" and self._state.sensor_id:
+                base_sql += " AND s.id_sensor = %s"
+                params.append(self._state.sensor_id)
+            elif self._state.scope == "DEVICE" and self._state.dispositivo_id:
+                base_sql += " AND d.id_dispositivo = %s"
+                params.append(self._state.dispositivo_id)
+            elif self._state.scope == "ZONE" and self._state.ubicacion_id:
+                base_sql += " AND d.ubicacion_id = %s"
+                params.append(self._state.ubicacion_id)
+
+            base_sql += " ORDER BY d.es_virtual DESC, d.codigo ASC, s.id_sensor ASC"
+            cursor.execute(base_sql, tuple(params))
+            return [dict(r) for r in cursor.fetchall()]
+
+    def generate_batch_readings(self, at_utc: Optional[datetime] = None) -> Dict[str, Any]:
+        """Genera un lote de lecturas simultáneas para todos los sensores activos dentro del alcance."""
+        with self._lock:
+            targets = self._resolve_targets_for_scope()
+            if not targets:
+                self._state.transmitting_sensor_ids = []
+                return {"skip": True, "readings": [], "reason": "No hay sensores activos en el alcance seleccionado."}
+
+            readings: List[Dict[str, Any]] = []
+            active_ids: List[str] = []
+            for idx, tgt in enumerate(targets):
+                # En alcance múltiple, solo el primer nodo aplica el escenario de fallo/desconexión si así se desea,
+                # o todos si se selecciona un dispositivo/sensor puntual.
+                payload = self.generate_reading(target=tgt, at_utc=at_utc)
+                if not payload.get("skip"):
+                    readings.append(payload)
+                    if tgt.get("id_sensor"):
+                        active_ids.append(str(tgt["id_sensor"]))
+
+            self._state.transmitting_sensor_ids = active_ids
+            if not readings:
+                return {"skip": True, "readings": [], "escenario": self._state.escenario}
+            return {"skip": False, "readings": readings, "count": len(readings)}
+
     def _sync_nodered(self) -> None:
-        """Sincroniza el estado del simulador con Node-RED local (127.0.0.1:1880)."""
+        """Sincroniza el estado del simulador con Node-RED (local o Railway vía SIMOA_NODERED_URL)."""
         with self._lock:
             activo = self._state.status == "RUNNING"
             body = json.dumps({
                 "activo": activo,
+                "scope": self._state.scope,
                 "codigo": self._state.dispositivo_codigo,
                 "intervalo_segundos": self._state.intervalo_segundos,
                 "escenario": self._state.escenario,
             }).encode("utf-8")
             action = "iniciar" if activo else "detener"
+            headers = {"Content-Type": "application/json"}
+            if SIMULATOR_SHARED_TOKEN:
+                headers["X-Simulator-Token"] = SIMULATOR_SHARED_TOKEN
             try:
                 req = urllib.request.Request(
-                    f"http://127.0.0.1:1880/simoa/simulacion/{action}",
+                    f"{NODERED_BASE_URL}/simoa/simulacion/{action}",
                     data=body,
-                    headers={"Content-Type": "application/json"},
+                    headers=headers,
                     method="POST",
                 )
                 with urllib.request.urlopen(req, timeout=2.5) as _res:
@@ -300,6 +364,7 @@ class VirtualSimulatorService:
     def control(
         self,
         action: str,
+        scope: Optional[str] = None,
         ubicacion_id: Optional[str] = None,
         dispositivo_id: Optional[str] = None,
         sensor_id: Optional[str] = None,
@@ -312,6 +377,8 @@ class VirtualSimulatorService:
                 self._state.semilla = int(semilla)
                 self._state._rng = random.Random(self._state.semilla)
 
+            if scope in ("ALL", "ZONE", "DEVICE", "SENSOR"):
+                self._state.scope = scope
             if ubicacion_id is not None:
                 self._state.ubicacion_id = ubicacion_id
             if dispositivo_id is not None:
@@ -339,16 +406,25 @@ class VirtualSimulatorService:
 
             if action == "start":
                 self._state.status = "RUNNING"
+                self._state.transmitting_sensor_ids = [
+                    str(t["id_sensor"]) for t in self._resolve_targets_for_scope() if t.get("id_sensor")
+                ]
             elif action == "pause":
                 self._state.status = "PAUSED"
+                self._state.transmitting_sensor_ids = []
             elif action == "stop":
                 self._state.status = "STOPPED"
+                self._state.transmitting_sensor_ids = []
             elif action == "reset":
                 self._state.escenario = "NORMAL"
                 self._state.step_counter = 0
                 self._state._rng = random.Random(self._state.semilla)
                 if self._state.status == "PAUSED":
                     self._state.status = "RUNNING"
+                if self._state.status == "RUNNING":
+                    self._state.transmitting_sensor_ids = [
+                        str(t["id_sensor"]) for t in self._resolve_targets_for_scope() if t.get("id_sensor")
+                    ]
 
             self._sync_nodered()
             return self.get_status()
@@ -383,6 +459,7 @@ class VirtualSimulatorService:
 
             return {
                 "status": self._state.status,
+                "scope": self._state.scope,
                 "ubicacion_id": self._state.ubicacion_id,
                 "dispositivo_id": self._state.dispositivo_id,
                 "dispositivo_codigo": self._state.dispositivo_codigo,
@@ -394,6 +471,7 @@ class VirtualSimulatorService:
                 "step_counter": self._state.step_counter,
                 "last_transmitted": self._state.last_transmitted,
                 "last_transmission_utc": self._state.last_transmission_utc,
+                "transmitting_sensor_ids": self._state.transmitting_sensor_ids,
                 "nodered_synced": self._state.nodered_synced,
                 "nodered_error": self._state.nodered_error,
                 "scenarios": SCENARIOS_CATALOG,
