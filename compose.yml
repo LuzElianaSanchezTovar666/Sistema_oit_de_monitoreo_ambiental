@@ -1,6 +1,7 @@
 services:
   db:
     image: mysql:8.4
+    restart: unless-stopped
     command: ["--character-set-server=utf8mb4", "--collation-server=utf8mb4_unicode_ci"]
     environment:
       MYSQL_DATABASE: ${DB_NAME:-simoa}
@@ -22,6 +23,7 @@ services:
 
   mosquitto:
     image: eclipse-mosquitto:2
+    restart: unless-stopped
     environment:
       MQTT_USERNAME: ${MQTT_USERNAME:-backend-ingest}
       MQTT_PASSWORD: ${MQTT_PASSWORD}
@@ -45,6 +47,7 @@ services:
       start_period: 10s
 
   backend:
+    restart: unless-stopped
     build:
       context: .
       dockerfile: docker/backend.Dockerfile
@@ -78,6 +81,7 @@ services:
       start_period: 30s
 
   node-red:
+    restart: unless-stopped
     build:
       context: .
       dockerfile: docker/nodered.Dockerfile
@@ -108,6 +112,7 @@ services:
       start_period: 20s
 
   frontend:
+    restart: unless-stopped
     build:
       context: .
       dockerfile: docker/frontend.Dockerfile
