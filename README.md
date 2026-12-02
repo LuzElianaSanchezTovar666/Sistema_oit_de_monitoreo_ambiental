@@ -6,8 +6,9 @@ Plataforma web de monitoreo ambiental exclusiva para invernaderos y sus zonas in
 
 ## Requisitos previos
 
-- **Docker Desktop / Docker Engine** con **Docker Compose v2** (entorno oficial recomendado para ejecutar toda la plataforma sin instalar servicios locales).
-- Opcional para desarrollo o pruebas locales fuera de contenedores: **Node.js** 20+, **npm** 10+, **Python** 3.11+ y **MariaDB 10.4.32**.
+- **Docker Desktop / Docker Engine** con **Docker Compose v2** (entorno oficial con **MySQL 8.4** en el proyecto `sistema_oit_de_monitoreo_ambiental`, puerto externo `3307` e interno `db:3306`).
+- Perfiles oficiales RBAC: **Administrador** (gestión integral, mantenimiento, usuarios, simuladores y umbrales) y **Operador** (interfaz agrícola exclusiva: *Mi invernadero*, *Mis alertas*, *Historial ambiental* y *Reportes*).
+- Opcional para desarrollo o pruebas locales fuera de contenedores: **Node.js** 20+, **npm** 10+, **Python** 3.11+ y **MySQL 8.4**.
 
 ---
 

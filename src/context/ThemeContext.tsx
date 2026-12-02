@@ -1,6 +1,6 @@
 import React, { createContext, useContext, useEffect, useState, useCallback } from 'react';
 
-export type ThemeMode = 'light' | 'dark';
+export type ThemeMode = 'light' | 'dark' | 'auto';
 
 const STORAGE_KEY = 'simoa-theme';
 
@@ -13,48 +13,48 @@ interface ThemeContextValue {
 
 const ThemeContext = createContext<ThemeContextValue | undefined>(undefined);
 
+function getSystemPrefersDark(): boolean {
+  if (typeof window !== 'undefined' && typeof window.matchMedia === 'function') {
+    return window.matchMedia('(prefers-color-scheme: dark)').matches;
+  }
+  return false;
+}
+
 function resolveInitialTheme(): ThemeMode {
   if (typeof window === 'undefined') return 'light';
   try {
     const saved = window.localStorage.getItem(STORAGE_KEY);
-    if (saved === 'light' || saved === 'dark') {
+    if (saved === 'light' || saved === 'dark' || saved === 'auto') {
       return saved;
     }
   } catch {
     // Ignore storage access errors in restricted environments
   }
-  if (typeof window.matchMedia === 'function') {
-    return window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
-  }
-  return 'light';
+  return 'auto';
 }
 
-function applyThemeToDocument(mode: ThemeMode): void {
+function applyThemeToDocument(resolvedDark: boolean): void {
   if (typeof document === 'undefined') return;
   const root = document.documentElement;
-  root.classList.toggle('dark', mode === 'dark');
-  root.dataset.theme = mode;
-  root.style.colorScheme = mode;
+  root.classList.toggle('dark', resolvedDark);
+  root.dataset.theme = resolvedDark ? 'dark' : 'light';
+  root.style.colorScheme = resolvedDark ? 'dark' : 'light';
 }
 
 export const ThemeProvider: React.FC<{ children: React.ReactNode }> = ({ children }) => {
   const [theme, setThemeState] = useState<ThemeMode>(resolveInitialTheme);
+  const [systemDark, setSystemDark] = useState<boolean>(getSystemPrefersDark);
+  const isDark = theme === 'auto' ? systemDark : theme === 'dark';
 
   useEffect(() => {
-    applyThemeToDocument(theme);
-  }, [theme]);
+    applyThemeToDocument(isDark);
+  }, [isDark]);
 
   useEffect(() => {
     if (typeof window === 'undefined' || typeof window.matchMedia !== 'function') return;
     const media = window.matchMedia('(prefers-color-scheme: dark)');
     const handleChange = (e: MediaQueryListEvent) => {
-      try {
-        const saved = window.localStorage.getItem(STORAGE_KEY);
-        if (saved === 'light' || saved === 'dark') return;
-      } catch {
-        // Ignore
-      }
-      setThemeState(e.matches ? 'dark' : 'light');
+      setSystemDark(e.matches);
     };
     media.addEventListener('change', handleChange);
     return () => media.removeEventListener('change', handleChange);
@@ -71,7 +71,8 @@ export const ThemeProvider: React.FC<{ children: React.ReactNode }> = ({ childre
 
   const toggleTheme = useCallback(() => {
     setThemeState((prev) => {
-      const next: ThemeMode = prev === 'dark' ? 'light' : 'dark';
+      const effectiveDark = prev === 'auto' ? getSystemPrefersDark() : prev === 'dark';
+      const next: ThemeMode = effectiveDark ? 'light' : 'dark';
       try {
         window.localStorage.setItem(STORAGE_KEY, next);
       } catch {
@@ -85,7 +86,7 @@ export const ThemeProvider: React.FC<{ children: React.ReactNode }> = ({ childre
     <ThemeContext.Provider
       value={{
         theme,
-        isDark: theme === 'dark',
+        isDark,
         setTheme,
         toggleTheme,
       }}

@@ -1,7 +1,15 @@
 import { UserRole, Usuario } from '../types/iot';
 
-export type BackendRole = 'Administrador' | 'Operador' | 'Técnico' | 'Supervisor';
+export type BackendRole = 'Administrador' | 'Operador';
 export type BackendUserStatus = 'activo' | 'inactivo';
+export type UserThemePreference = 'light' | 'dark' | 'auto';
+
+export interface UserPreferences {
+  tema: UserThemePreference;
+  zona_preferida_id: string | null;
+  preferencias_visualizacion: Record<string, unknown>;
+  fecha_actualizacion?: string | null;
+}
 
 export interface BackendUserProfile {
   id_usuario: number;
@@ -38,15 +46,11 @@ export interface LoginResult {
 const ROLE_MAP: Record<BackendRole, UserRole> = {
   Administrador: 'admin',
   Operador: 'cliente',
-  Técnico: 'tecnico',
-  Supervisor: 'supervisor',
 };
 
 const ROLE_CARGO: Record<BackendRole, string> = {
   Administrador: 'Administrador del Sistema',
   Operador: 'Operador de Monitoreo',
-  Técnico: 'Técnico de Mantenimiento IoT',
-  Supervisor: 'Supervisor de Operaciones',
 };
 
 export function mapBackendUser(profile: BackendUserProfile): Usuario {
@@ -71,9 +75,7 @@ function getCookie(name: string): string {
 
 export const ROLE_ALLOWED_TABS: Record<UserRole, readonly string[]> = {
   admin: ['dashboard', 'devices', 'locations', 'sensors', 'alerts', 'analytics', 'ai', 'maintenance', 'users', 'simulator'],
-  cliente: ['dashboard', 'devices', 'locations', 'sensors', 'alerts', 'analytics', 'ai'],
-  tecnico: ['dashboard', 'devices', 'locations', 'sensors', 'maintenance', 'simulator'],
-  supervisor: ['dashboard', 'devices', 'locations', 'sensors', 'alerts', 'analytics', 'ai', 'maintenance'],
+  cliente: ['dashboard', 'alerts', 'analytics', 'reports'],
 };
 
 export function canAccessTab(role: UserRole, tab: string): boolean {
@@ -81,16 +83,8 @@ export function canAccessTab(role: UserRole, tab: string): boolean {
   return allowed.includes(tab);
 }
 
-export function getDefaultTabForRole(role: UserRole): string {
-  switch (role) {
-    case 'tecnico':
-      return 'devices';
-    case 'supervisor':
-    case 'admin':
-    case 'cliente':
-    default:
-      return 'dashboard';
-  }
+export function getDefaultTabForRole(_role: UserRole): string {
+  return 'dashboard';
 }
 
 export async function loginWithCredentials(
@@ -211,4 +205,31 @@ export async function updateUserStatus(
     body: JSON.stringify({ estado }),
   });
   return parseAuthJsonResponse<BackendUserProfile>(response, 'No fue posible cambiar el estado del usuario.');
+}
+
+export async function fetchUserPreferences(): Promise<UserPreferences | null> {
+  try {
+    const response = await fetch('/api/auth/preferences', {
+      method: 'GET',
+      credentials: 'include',
+    });
+    if (!response.ok) return null;
+    return (await response.json()) as UserPreferences;
+  } catch {
+    return null;
+  }
+}
+
+export async function saveUserPreferences(payload: {
+  tema: UserThemePreference;
+  zona_preferida_id?: string | null;
+  preferencias_visualizacion?: Record<string, unknown>;
+}): Promise<UserPreferences> {
+  const response = await fetch('/api/auth/preferences', {
+    method: 'PUT',
+    credentials: 'include',
+    headers: buildJsonAuthHeaders(),
+    body: JSON.stringify(payload),
+  });
+  return parseAuthJsonResponse<UserPreferences>(response, 'No fue posible guardar las preferencias.');
 }

@@ -12,6 +12,7 @@ import {
   Radio,
   Activity,
   Sprout,
+  FileText,
   ChevronLeft,
   ChevronRight,
   X,
@@ -62,7 +63,41 @@ export const Sidebar: React.FC<SidebarProps> = ({
   mobileOpen = false,
   onCloseMobile,
 }) => {
-  const navGroups: NavGroupConfig[] = [
+  const operatorGroups: NavGroupConfig[] = [
+    {
+      id: 'operator-main',
+      title: 'Mi operación agrícola',
+      items: [
+        {
+          id: 'dashboard',
+          label: 'Mi invernadero',
+          icon: <Sprout className="w-[18px] h-[18px]" />,
+          badge: null,
+        },
+        {
+          id: 'alerts',
+          label: 'Mis alertas',
+          icon: <AlertTriangle className="w-[18px] h-[18px]" />,
+          badge: alertCount > 0 ? alertCount.toString() : null,
+          badgeStyle: 'bg-red-500/20 text-red-200 border border-red-400/30 rounded-full',
+        },
+        {
+          id: 'analytics',
+          label: 'Historial ambiental',
+          icon: <LineChart className="w-[18px] h-[18px]" />,
+          badge: null,
+        },
+        {
+          id: 'reports',
+          label: 'Reportes',
+          icon: <FileText className="w-[18px] h-[18px]" />,
+          badge: null,
+        },
+      ],
+    },
+  ];
+
+  const navGroups: NavGroupConfig[] = userRole === 'cliente' ? operatorGroups : [
     {
       id: 'live',
       title: 'Operación en vivo',
@@ -216,7 +251,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
             {visibleGroups.map((group, groupIndex) => (
               <div key={group.id} className="space-y-1.5">
                 {!collapsed ? (
-                  <p className="px-3 text-[10px] font-bold uppercase tracking-[0.12em] text-[#A8C58F]/75">
+                  <p className="px-3 text-[11px] font-bold uppercase tracking-[0.12em] text-[#D7E4CE]">
                     {group.title}
                   </p>
                 ) : (
@@ -301,15 +336,17 @@ export const Sidebar: React.FC<SidebarProps> = ({
                 </span>
               </div>
 
-              <div className="space-y-2 text-[12px] text-emerald-100/80">
-                <div className="flex items-center justify-between">
-                  <span className="flex items-center gap-1.5">
-                    <Cpu className="w-3.5 h-3.5 text-emerald-300" /> Equipos activos
-                  </span>
-                  <span className="text-white font-semibold tabular-nums">
-                    {onlineCount === null ? `— / ${devicesCount}` : `${onlineCount} / ${devicesCount}`}
-                  </span>
-                </div>
+              <div className="space-y-2 text-[12px] text-emerald-100">
+                {userRole !== 'cliente' && (
+                  <div className="flex items-center justify-between">
+                    <span className="flex items-center gap-1.5">
+                      <Cpu className="w-3.5 h-3.5 text-emerald-300" /> Equipos activos
+                    </span>
+                    <span className="text-white font-semibold tabular-nums">
+                      {onlineCount === null ? `— / ${devicesCount}` : `${onlineCount} / ${devicesCount}`}
+                    </span>
+                  </div>
+                )}
                 <div className="flex items-center justify-between">
                   <span className="flex items-center gap-1.5">
                     <AlertTriangle className={`w-3.5 h-3.5 ${alertCount > 0 ? 'text-amber-300' : 'text-emerald-300'}`} /> Alertas abiertas
@@ -320,16 +357,18 @@ export const Sidebar: React.FC<SidebarProps> = ({
                 </div>
                 <div className="flex items-center justify-between">
                   <span className="flex items-center gap-1.5">
-                    <Activity className="w-3.5 h-3.5 text-emerald-300" /> Lecturas
+                    <Activity className="w-3.5 h-3.5 text-emerald-300" /> {userRole === 'cliente' ? 'Monitoreo' : 'Lecturas'}
                   </span>
                   <span className="text-emerald-200 font-medium">
                     {!isStreaming
                       ? 'En pausa'
-                      : devicesCount === 0
-                        ? 'Sin equipos'
-                        : onlineCount !== null && onlineCount > 0
-                          ? 'Recibiendo datos'
-                          : 'En espera'}
+                      : userRole === 'cliente'
+                        ? 'Actualización automática'
+                        : devicesCount === 0
+                          ? 'Sin equipos'
+                          : onlineCount !== null && onlineCount > 0
+                            ? 'Recibiendo datos'
+                            : 'En espera'}
                   </span>
                 </div>
               </div>

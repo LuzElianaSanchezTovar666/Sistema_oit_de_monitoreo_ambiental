@@ -83,7 +83,7 @@ def _build_report_response(
 def generate_environmental_report_post(
     payload: EnvironmentalReportRequest,
     current_user: Dict[str, Any] = Depends(
-        require_roles("Administrador", "Supervisor")
+        require_roles("Administrador", "Operador")
     ),
 ) -> Response:
     """RF-16: Generación y descarga de reporte ambiental (PDF o Excel) mediante POST."""
@@ -109,7 +109,7 @@ def generate_environmental_report_get(
     dispositivo_id: Optional[str] = Query(default=None, max_length=64),
     sensor_id: Optional[str] = Query(default=None, max_length=64),
     current_user: Dict[str, Any] = Depends(
-        require_roles("Administrador", "Supervisor")
+        require_roles("Administrador", "Operador")
     ),
 ) -> Response:
     """RF-16: Generación y descarga de reporte ambiental (PDF o Excel) mediante GET."""

@@ -107,7 +107,7 @@ def list_ubicaciones(
     estado: Optional[str] = Query(default=None),
     search: Optional[str] = Query(default=None),
     _current_user: Dict[str, Any] = Depends(
-        require_roles("Administrador", "Operador", "Técnico", "Supervisor")
+        require_roles("Administrador", "Operador")
     ),
 ) -> Dict[str, Any]:
     conditions: List[str] = []
@@ -151,7 +151,7 @@ def list_ubicaciones(
 def get_dashboard_mediciones_por_ubicacion(
     ubicacion_id: Optional[str] = Query(default=None),
     _current_user: Dict[str, Any] = Depends(
-        require_roles("Administrador", "Operador", "Técnico", "Supervisor")
+        require_roles("Administrador", "Operador")
     ),
 ) -> Dict[str, Any]:
     """Consulta mediciones reales en MySQL filtradas y agrupadas por ubicación histórica."""
@@ -226,7 +226,7 @@ def get_dashboard_mediciones_por_ubicacion(
 def get_ubicacion(
     ubicacion_id: str,
     _current_user: Dict[str, Any] = Depends(
-        require_roles("Administrador", "Operador", "Técnico", "Supervisor")
+        require_roles("Administrador", "Operador")
     ),
 ) -> Dict[str, Any]:
     with db_cursor() as cursor:
@@ -457,7 +457,7 @@ def update_ubicacion_estado(
 def list_dispositivos_by_ubicacion(
     ubicacion_id: str,
     _current_user: Dict[str, Any] = Depends(
-        require_roles("Administrador", "Operador", "Técnico", "Supervisor")
+        require_roles("Administrador", "Operador")
     ),
 ) -> Dict[str, Any]:
     with db_cursor() as cursor:

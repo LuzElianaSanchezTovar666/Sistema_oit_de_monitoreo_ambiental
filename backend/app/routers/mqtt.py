@@ -11,7 +11,7 @@ router = APIRouter(prefix="/api/mqtt", tags=["Ingestión MQTT (RF-06)"])
 @router.get("/status")
 def get_mqtt_status(
     _current_user: Dict[str, Any] = Depends(
-        require_roles("Administrador", "Operador", "Técnico", "Supervisor")
+        require_roles("Administrador")
     ),
 ) -> Dict[str, Any]:
     return mqtt_service.get_status()
@@ -20,7 +20,7 @@ def get_mqtt_status(
 @router.get("/enrutados")
 def get_recent_routed_events(
     _current_user: Dict[str, Any] = Depends(
-        require_roles("Administrador", "Técnico", "Supervisor")
+        require_roles("Administrador")
     ),
 ) -> Dict[str, Any]:
     items = mqtt_service.get_recent_routed()
@@ -32,7 +32,7 @@ def list_rejected_mqtt_messages(
     motivo: Optional[str] = Query(default=None),
     limit: int = Query(default=50, ge=1, le=200),
     _current_user: Dict[str, Any] = Depends(
-        require_roles("Administrador", "Técnico", "Supervisor")
+        require_roles("Administrador")
     ),
 ) -> Dict[str, Any]:
     conditions = []
@@ -65,7 +65,7 @@ def list_rejected_mqtt_messages(
 
 @router.post("/cache/invalidate")
 def invalidate_mqtt_metadata_cache(
-    _admin: Dict[str, Any] = Depends(require_roles("Administrador", "Técnico")),
+    _admin: Dict[str, Any] = Depends(require_roles("Administrador")),
 ) -> Dict[str, Any]:
     mqtt_service.invalidate_cache()
     return {"message": "Caché de metadatos MQTT invalidada."}

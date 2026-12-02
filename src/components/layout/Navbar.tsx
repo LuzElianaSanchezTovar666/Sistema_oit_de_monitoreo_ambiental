@@ -71,15 +71,11 @@ export const Navbar: React.FC<NavbarProps> = ({
   const roleIcons: Record<UserRole, React.ReactNode> = {
     admin: <Shield className="w-3.5 h-3.5 text-brand-forest" />,
     cliente: <UserIcon className="w-3.5 h-3.5 text-brand-forest" />,
-    tecnico: <Wrench className="w-3.5 h-3.5 text-brand-forest" />,
-    supervisor: <ClipboardCheck className="w-3.5 h-3.5 text-brand-forest" />,
   };
 
   const roleLabels: Record<UserRole, string> = {
     admin: 'Administrador',
     cliente: 'Operador',
-    tecnico: 'Técnico',
-    supervisor: 'Supervisor',
   };
 
   const moduleMeta = MODULE_TITLES[activeTab] || {

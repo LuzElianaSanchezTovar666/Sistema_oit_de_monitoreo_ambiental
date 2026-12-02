@@ -26,7 +26,7 @@ def get_diagnostico_ia(
     sensor_id: Optional[str] = Query(None, max_length=64),
     ubicacion_id: Optional[str] = Query(None, max_length=64),
     _current_user: Dict[str, Any] = Depends(
-        require_roles("Administrador", "Operador", "Supervisor")
+        require_roles("Administrador", "Operador")
     ),
 ) -> Dict[str, Any]:
     """RF-18: Obtiene el diagnóstico de IA más reciente para un sensor o ubicación."""
@@ -215,7 +215,7 @@ def get_diagnostico_ia(
 def evaluar_medicion_manual(
     req: EvaluateManualRequest,
     _current_user: Dict[str, Any] = Depends(
-        require_roles("Administrador", "Operador", "Supervisor")
+        require_roles("Administrador", "Operador")
     ),
 ) -> Dict[str, Any]:
     """RF-18: Evaluación analítica en tiempo real de una lectura puntual (Inferencia < 200 ms)."""
@@ -251,7 +251,7 @@ def evaluar_medicion_manual(
 def reentrenar_modelo(
     sensor_id: Optional[str] = Query(None, max_length=64),
     _current_user: Dict[str, Any] = Depends(
-        require_roles("Administrador", "Supervisor")
+        require_roles("Administrador")
     ),
 ) -> Dict[str, Any]:
     """RF-18: Reentrenamiento controlado del modelo Isolation Forest."""
@@ -266,7 +266,7 @@ def reentrenar_modelo(
 @router.get("/metricas")
 def get_metricas_ia(
     _current_user: Dict[str, Any] = Depends(
-        require_roles("Administrador", "Operador", "Supervisor")
+        require_roles("Administrador")
     ),
 ) -> Dict[str, Any]:
     """RF-18: Métricas de desempeño y cumplimiento de latencia (< 200 ms)."""

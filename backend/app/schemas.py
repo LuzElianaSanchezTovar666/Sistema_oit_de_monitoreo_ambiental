@@ -1,8 +1,9 @@
-from typing import Literal, Optional
+from typing import Any, Dict, Literal, Optional
 from pydantic import BaseModel, EmailStr, Field
 
-RoleType = Literal["Administrador", "Operador", "Técnico", "Supervisor"]
+RoleType = Literal["Administrador", "Operador"]
 UserStatusType = Literal["activo", "inactivo"]
+ThemePreferenceType = Literal["light", "dark", "auto"]
 
 
 class LoginRequest(BaseModel):
@@ -54,3 +55,16 @@ class UpdateUserStatusRequest(BaseModel):
 
 class MessageResponse(BaseModel):
     message: str
+
+
+class UserPreferencesUpdate(BaseModel):
+    tema: ThemePreferenceType = "light"
+    zona_preferida_id: Optional[str] = Field(default=None, max_length=64)
+    preferencias_visualizacion: Optional[Dict[str, Any]] = None
+
+
+class UserPreferencesResponse(BaseModel):
+    tema: ThemePreferenceType = "light"
+    zona_preferida_id: Optional[str] = None
+    preferencias_visualizacion: Dict[str, Any] = Field(default_factory=dict)
+    fecha_actualizacion: Optional[str] = None

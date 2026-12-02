@@ -1,4 +1,5 @@
 from datetime import datetime, timezone
+import json
 from typing import Any, Dict, List
 from fastapi import APIRouter, Depends, HTTPException, Request, Response, status
 import pymysql
@@ -14,6 +15,8 @@ from ..schemas import (
     UpdateUserRequest,
     UpdateUserRoleRequest,
     UpdateUserStatusRequest,
+    UserPreferencesResponse,
+    UserPreferencesUpdate,
     UserProfile,
 )
 from ..security import (
@@ -56,7 +59,7 @@ def login(payload: LoginRequest, request: Request, response: Response) -> LoginR
     with db_cursor() as cursor:
         cursor.execute(
             """
-            SELECT id_usuario, nombre, correo, password_hash, rol, estado, fecha_creacion, fecha_actualizacion
+            SELECT id_usuario, nombre, correo, password_hash, rol, estado, token_version, fecha_creacion, fecha_actualizacion
             FROM usuarios
             WHERE correo = %s
             LIMIT 1
@@ -84,6 +87,7 @@ def login(payload: LoginRequest, request: Request, response: Response) -> LoginR
         user_id=int(user["id_usuario"]),
         rol=user["rol"],
         correo=user["correo"],
+        token_version=int(user.get("token_version", 1)),
     )
     max_age = settings.jwt_expire_hours * 3600
     csrf_token = generate_csrf_token()
@@ -274,11 +278,14 @@ def update_user(
             existing = _fetch_user_or_404(cursor, id_usuario)
             _ensure_not_last_active_admin(cursor, existing, payload.rol, payload.estado)
 
+            permissions_changed = existing["rol"] != payload.rol or existing["estado"] != payload.estado
+            version_bump = ", token_version = token_version + 1" if permissions_changed else ""
+
             if pw_hash is not None:
                 cursor.execute(
-                    """
+                    f"""
                     UPDATE usuarios
-                    SET nombre = %s, correo = %s, password_hash = %s, rol = %s, estado = %s
+                    SET nombre = %s, correo = %s, password_hash = %s, rol = %s, estado = %s{version_bump}
                     WHERE id_usuario = %s
                     """,
                     (
@@ -292,9 +299,9 @@ def update_user(
                 )
             else:
                 cursor.execute(
-                    """
+                    f"""
                     UPDATE usuarios
-                    SET nombre = %s, correo = %s, rol = %s, estado = %s
+                    SET nombre = %s, correo = %s, rol = %s, estado = %s{version_bump}
                     WHERE id_usuario = %s
                     """,
                     (
@@ -325,7 +332,7 @@ def update_user_role(
         existing = _fetch_user_or_404(cursor, id_usuario)
         _ensure_not_last_active_admin(cursor, existing, payload.rol, existing["estado"])
         cursor.execute(
-            "UPDATE usuarios SET rol = %s WHERE id_usuario = %s",
+            "UPDATE usuarios SET rol = %s, token_version = token_version + 1 WHERE id_usuario = %s",
             (payload.rol, id_usuario),
         )
         updated = _fetch_user_or_404(cursor, id_usuario)
@@ -342,8 +349,83 @@ def update_user_status(
         existing = _fetch_user_or_404(cursor, id_usuario)
         _ensure_not_last_active_admin(cursor, existing, existing["rol"], payload.estado)
         cursor.execute(
-            "UPDATE usuarios SET estado = %s WHERE id_usuario = %s",
+            "UPDATE usuarios SET estado = %s, token_version = token_version + 1 WHERE id_usuario = %s",
             (payload.estado, id_usuario),
         )
         updated = _fetch_user_or_404(cursor, id_usuario)
     return _serialize_user(updated)
+
+
+def _serialize_preferences(row: Dict[str, Any] | None) -> UserPreferencesResponse:
+    if not row:
+        return UserPreferencesResponse(tema="light", zona_preferida_id=None, preferencias_visualizacion={})
+    raw_vis = row.get("preferencias_visualizacion")
+    if isinstance(raw_vis, str):
+        try:
+            vis = json.loads(raw_vis)
+        except Exception:
+            vis = {}
+    elif isinstance(raw_vis, dict):
+        vis = raw_vis
+    else:
+        vis = {}
+    fa = row.get("fecha_actualizacion")
+    return UserPreferencesResponse(
+        tema=row.get("tema") or "light",
+        zona_preferida_id=row.get("zona_preferida_id"),
+        preferencias_visualizacion=vis,
+        fecha_actualizacion=fa.isoformat() if hasattr(fa, "isoformat") else (str(fa) if fa else None),
+    )
+
+
+@router.get("/preferences", response_model=UserPreferencesResponse)
+def get_my_preferences(
+    current_user: Dict[str, Any] = Depends(get_current_user),
+) -> UserPreferencesResponse:
+    with db_cursor() as cursor:
+        cursor.execute(
+            """
+            SELECT tema, zona_preferida_id, preferencias_visualizacion, fecha_actualizacion
+            FROM preferencias_usuario
+            WHERE id_usuario = %s
+            LIMIT 1
+            """,
+            (int(current_user["id_usuario"]),),
+        )
+        row = cursor.fetchone()
+    return _serialize_preferences(row)
+
+
+@router.put("/preferences", response_model=UserPreferencesResponse)
+def update_my_preferences(
+    payload: UserPreferencesUpdate,
+    current_user: Dict[str, Any] = Depends(get_current_user),
+) -> UserPreferencesResponse:
+    user_id = int(current_user["id_usuario"])
+    vis_json = json.dumps(payload.preferencias_visualizacion or {}, ensure_ascii=False)
+    zona_id = payload.zona_preferida_id.strip() if payload.zona_preferida_id else None
+
+    with db_cursor() as cursor:
+        cursor.execute(
+            """
+            INSERT INTO preferencias_usuario (id_usuario, tema, zona_preferida_id, preferencias_visualizacion)
+            VALUES (%s, %s, %s, %s)
+            ON DUPLICATE KEY UPDATE
+              tema = VALUES(tema),
+              zona_preferida_id = VALUES(zona_preferida_id),
+              preferencias_visualizacion = VALUES(preferencias_visualizacion),
+              fecha_actualizacion = CURRENT_TIMESTAMP
+            """,
+            (user_id, payload.tema, zona_id, vis_json),
+        )
+        cursor.execute(
+            """
+            SELECT tema, zona_preferida_id, preferencias_visualizacion, fecha_actualizacion
+            FROM preferencias_usuario
+            WHERE id_usuario = %s
+            LIMIT 1
+            """,
+            (user_id,),
+        )
+        row = cursor.fetchone()
+    return _serialize_preferences(row)

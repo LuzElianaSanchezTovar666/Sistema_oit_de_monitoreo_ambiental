@@ -35,7 +35,15 @@ import { EnvironmentalLandingPage } from './components/landing/EnvironmentalLand
 import { LiveTelemetryView } from './components/dashboard/LiveTelemetryView';
 import { HeroSkeleton, CardGridSkeleton } from './components/common/SkeletonLoader';
 import { Check, AlertCircle, Smartphone, Loader2, AlertTriangle, AlertOctagon, Volume2, VolumeX, X } from 'lucide-react';
-import { fetchCurrentUser, logoutSession, getDefaultTabForRole, canAccessTab } from './services/authService';
+import {
+  fetchCurrentUser,
+  fetchUserPreferences,
+  saveUserPreferences,
+  logoutSession,
+  getDefaultTabForRole,
+  canAccessTab,
+} from './services/authService';
+import { useTheme } from './context/ThemeContext';
 import { fetchUbicaciones } from './services/locationService';
 import { useSiteDataVersion, watchSiteData } from './services/siteData';
 import { DeviceConnectivity, watchDeviceConnectivity } from './services/deviceService';
@@ -148,10 +156,22 @@ const UserManagementView = React.lazy(() =>
     default: m.UserManagementView,
   }))
 );
+const OperatorGreenhouseView = React.lazy(() =>
+  import('./components/dashboard/OperatorGreenhouseView').then((m) => ({
+    default: m.OperatorGreenhouseView,
+  }))
+);
+const OperatorReportsView = React.lazy(() =>
+  import('./components/analytics/OperatorReportsView').then((m) => ({
+    default: m.OperatorReportsView,
+  }))
+);
 
 export default function App() {
+  const { theme, setTheme } = useTheme();
+  const prefsHydratedRef = useRef(false);
+
   useEffect(() => {
-    document.documentElement.classList.remove('dark');
     if ('serviceWorker' in navigator && (location.hostname === 'localhost' || location.hostname === '127.0.0.1')) {
       navigator.serviceWorker.getRegistrations().then((regs) => {
         regs.forEach((r) => r.unregister());
@@ -269,6 +289,46 @@ export default function App() {
     };
   }, []);
 
+  // Recuperar preferencias persistentes desde MySQL 8.4 al iniciar sesión
+  useEffect(() => {
+    if (!currentUser) {
+      prefsHydratedRef.current = false;
+      return;
+    }
+    let active = true;
+    fetchUserPreferences()
+      .then((prefs) => {
+        if (!active || !prefs) return;
+        if (prefs.tema === 'light' || prefs.tema === 'dark' || prefs.tema === 'auto') {
+          setTheme(prefs.tema);
+        }
+        if (prefs.zona_preferida_id) {
+          setSelectedLocationId(prefs.zona_preferida_id);
+        }
+      })
+      .finally(() => {
+        if (active) prefsHydratedRef.current = true;
+      });
+    return () => {
+      active = false;
+    };
+  }, [currentUser?.id_usuario, setTheme]);
+
+  // Persistir cambios de tema o zona preferida en MySQL 8.4
+  useEffect(() => {
+    if (!currentUser || !prefsHydratedRef.current) return;
+    const timer = window.setTimeout(() => {
+      void saveUserPreferences({
+        tema: theme,
+        zona_preferida_id: selectedLocationId || null,
+        preferencias_visualizacion: {
+          rol_vista: currentUser.rol === 'admin' ? 'administrador' : 'operador',
+        },
+      }).catch(() => {});
+    }, 300);
+    return () => window.clearTimeout(timer);
+  }, [currentUser, theme, selectedLocationId]);
+
   // Streaming telemetry state (initialized synchronously so frame 1 is always complete)
   const [isStreaming, setIsStreaming] = useState<boolean>(true);
 
@@ -364,7 +424,7 @@ export default function App() {
   }, []);
 
   useEffect(() => {
-    if (!currentUser || currentUser.rol === 'tecnico') return;
+    if (!currentUser) return;
     let active = true;
     fetchAlertas().then((persisted) => {
       if (active) {
@@ -690,16 +750,33 @@ export default function App() {
                     <Suspense
                       fallback={<CardGridSkeleton count={4} cols="grid-cols-1 sm:grid-cols-2 lg:grid-cols-4" />}
                     >
-                    {activeTab === 'dashboard' && (
-                      <LiveTelemetryView
+                    {activeTab === 'dashboard' &&
+                      (currentUser.rol === 'cliente' ? (
+                        <OperatorGreenhouseView
+                          locations={locations}
+                          selectedLocationId={selectedLocationId}
+                          onSelectLocation={setSelectedLocationId}
+                          activeAlerts={alerts}
+                          onOpenAlertModal={setSelectedAlertForModal}
+                          onNavigateTab={handleAuthorizedTabChange}
+                        />
+                      ) : (
+                        <LiveTelemetryView
+                          locations={locations}
+                          selectedLocationId={selectedLocationId}
+                          onSelectLocation={setSelectedLocationId}
+                          connectivity={connectivity}
+                          activeAlerts={alerts}
+                          onOpenAlertModal={setSelectedAlertForModal}
+                          userRole={currentUser.rol}
+                          onNavigateTab={handleAuthorizedTabChange}
+                        />
+                      ))}
+
+                    {activeTab === 'reports' && (
+                      <OperatorReportsView
                         locations={locations}
                         selectedLocationId={selectedLocationId}
-                        onSelectLocation={setSelectedLocationId}
-                        connectivity={connectivity}
-                        activeAlerts={alerts}
-                        onOpenAlertModal={setSelectedAlertForModal}
-                        userRole={currentUser.rol}
-                        onNavigateTab={handleAuthorizedTabChange}
                       />
                     )}
 
