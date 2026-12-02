@@ -25,7 +25,7 @@ logger = logging.getLogger("simoa.mqtt")
 
 TOPIC_WILDCARD = "simoa/dispositivos/+/telemetria"
 HEARTBEAT_WILDCARD = "simoa/dispositivos/+/heartbeat"
-RESERVED_PAYLOAD_KEYS = {"codigo", "timestamp", "sensor_id", "identificador", "unidades", "mqtt_client_id", "rssi", "rssi_dbm", "wifi_rssi", "simulado", "origen"}
+RESERVED_PAYLOAD_KEYS = {"codigo", "timestamp", "sensor_id", "identificador", "unidades", "mqtt_client_id", "rssi", "rssi_dbm", "wifi_rssi", "simulado", "origen", "modelo", "escenario"}
 SENSITIVE_KEYS = ("password", "pass", "token", "secret", "authorization", "clave")
 MAX_DLQ_ROWS = 5000
 
