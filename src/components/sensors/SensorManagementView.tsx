@@ -509,7 +509,7 @@ export const SensorManagementView: React.FC<SensorManagementViewProps> = ({
       </div>
 
       {/* Filtros */}
-      <div className="bg-white border border-slate-200/85 rounded-[22px] shadow-[0_8px_28px_rgba(15,23,42,0.05)] p-4 sm:p-5 grid grid-cols-1 md:grid-cols-4 gap-3">
+      <div className="bg-white border border-[#D5DDD0] rounded-xl shadow-[0_1px_3px_rgba(22,71,52,0.04)] p-4 sm:p-5 grid grid-cols-1 md:grid-cols-4 gap-3">
         <div className="md:col-span-2 relative">
           <Search className="w-4 h-4 absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400 pointer-events-none" />
           <input
@@ -557,7 +557,7 @@ export const SensorManagementView: React.FC<SensorManagementViewProps> = ({
       {/* Tabla de Sensores */}
       {loading ? (
         <div className="p-10 flex items-center justify-center gap-3 text-[#405b4b] text-sm bg-[#fafbf6] rounded-[20px] border border-[#b3c9b8]/80">
-          <Loader2 className="w-5 h-5 animate-spin text-[#194c34]" />
+          <Loader2 className="w-5 h-5 animate-spin text-[#164734]" />
           <span>Consultando sensores registrados...</span>
         </div>
       ) : items.length === 0 ? (
@@ -634,7 +634,7 @@ export const SensorManagementView: React.FC<SensorManagementViewProps> = ({
                         <button
                           type="button"
                           onClick={() => openVariablesModal(s)}
-                          className="simoa-action-btn min-w-[96px] bg-emerald-50 border border-emerald-200 text-[#194c34] hover:bg-emerald-100 cursor-pointer"
+                          className="simoa-action-btn min-w-[96px] bg-emerald-50 border border-emerald-200 text-[#164734] hover:bg-emerald-100 cursor-pointer"
                         >
                           <ToggleRight className="w-3.5 h-3.5 shrink-0" />
                           <span>Variables</span>

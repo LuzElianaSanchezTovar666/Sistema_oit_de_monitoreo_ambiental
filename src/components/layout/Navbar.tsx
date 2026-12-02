@@ -87,8 +87,8 @@ export const Navbar: React.FC<NavbarProps> = ({
 
   return (
     <div className="sticky top-0 z-30 font-sans">
-      {/* Top Navigation — Clean Botanical White */}
-      <header className="flex items-center justify-between gap-4 px-4 sm:px-6 h-[68px] bg-sheet-white/95 backdrop-blur-md border-b border-sage-mist/45 shadow-[0_2px_14px_rgba(13,59,30,0.04)]">
+      {/* Top Navigation — AgroTech Ivory/White */}
+      <header className="flex items-center justify-between gap-4 px-4 sm:px-6 h-[72px] bg-white/95 backdrop-blur-md border-b border-[#D5DDD0]">
         {/* Left: Mobile Sidebar Toggle + Brand Logo + Active Module Title */}
         <div className="flex items-center gap-3 min-w-0">
           {onOpenMobileSidebar && (
@@ -96,7 +96,7 @@ export const Navbar: React.FC<NavbarProps> = ({
               type="button"
               onClick={onOpenMobileSidebar}
               aria-label="Abrir menú lateral"
-              className="md:hidden p-2 rounded-xl border border-garden-border bg-garden-mint text-garden-deep cursor-pointer"
+              className="md:hidden p-2 rounded-lg border border-[#D5DDD0] bg-[#F7F8F3] text-[#26332D] cursor-pointer"
             >
               <Menu className="w-4 h-4" />
             </button>
@@ -110,12 +110,12 @@ export const Navbar: React.FC<NavbarProps> = ({
             <img
               src="/assets/images/simoa-logo.webp"
               alt="SIMOA"
-              className="h-9 sm:h-10 w-auto object-contain transition-transform duration-200 group-hover:scale-[1.02]"
+              className="w-[132px] sm:w-[152px] h-auto object-contain transition-transform duration-150 group-hover:scale-[1.02]"
             />
           </button>
 
-          <div className="hidden sm:flex flex-col border-l border-garden-border pl-3 min-w-0">
-            <span className="text-[13px] font-bold text-garden-deep truncate leading-tight">
+          <div className="hidden sm:flex flex-col border-l border-[#D5DDD0] pl-3.5 min-w-0">
+            <span className="font-display text-sm font-bold text-[#26332D] truncate leading-tight">
               {moduleMeta.title}
             </span>
             <span className="text-[11px] text-slate truncate leading-tight">

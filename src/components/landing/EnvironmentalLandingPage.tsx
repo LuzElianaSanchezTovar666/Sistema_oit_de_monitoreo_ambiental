@@ -434,20 +434,40 @@ export const EnvironmentalLandingPage: React.FC<EnvironmentalLandingPageProps> =
               />
               <div className="simoa-garden-hero-shade absolute inset-0" aria-hidden="true" />
 
-              <div className="relative flex w-full flex-1 flex-col justify-between gap-10 px-5 pt-9 sm:px-10 sm:pt-12 lg:px-[6vw] lg:pt-14">
-                <div className="max-w-[57rem]">
-                  <h1 id="simoa-hero-title" className="text-[clamp(3rem,8vw,7.5rem)] font-bold leading-[0.98] tracking-[-0.045em] text-white">
+              <div className="relative flex w-full flex-1 flex-col justify-between gap-10 px-5 pt-10 sm:px-10 sm:pt-14 lg:px-[6vw] lg:pt-16">
+                <div className="max-w-[54rem]">
+                  <span className="inline-flex items-center gap-2 rounded-lg border border-white/20 bg-white/10 px-3 py-1 text-xs font-semibold uppercase tracking-wider text-[#A8C58F] backdrop-blur-xs">
+                    Plataforma AgroTech IoT · Invernaderos
+                  </span>
+                  <h1 id="simoa-hero-title" className="mt-4 font-display text-[clamp(2.75rem,6.5vw,5.25rem)] font-bold leading-[1.02] tracking-[-0.03em] text-white">
                     Monitoreo ambiental inteligente.
                   </h1>
-                  <p className="mt-6 max-w-lg text-base leading-relaxed text-garden-mint sm:text-lg">
-                    Consulta la temperatura y la humedad desde un solo panel y recibe avisos cuando una lectura salga del rango esperado.
+                  <p className="mt-5 max-w-xl text-base leading-relaxed text-[#EBF2E4] sm:text-lg">
+                    Supervisa temperatura, humedad y anomalías microclimáticas en cada zona de cultivo desde una sola consola en tiempo real.
                   </p>
+                  <div className="mt-7 flex flex-wrap items-center gap-3">
+                    <button
+                      type="button"
+                      onClick={() => onEnterSystem('dashboard')}
+                      className="inline-flex cursor-pointer items-center gap-2 rounded-xl bg-[#A8C58F] px-5 py-3 text-sm font-bold text-[#164734] transition-colors duration-200 hover:bg-[#F7F8F3] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white"
+                    >
+                      Ingresar a la Consola
+                      <ArrowRight className="size-4" aria-hidden="true" />
+                    </button>
+                    <a
+                      href="#funcionalidades"
+                      onClick={(e) => handleSectionNavigate(e, 'funcionalidades', 'funcionalidades')}
+                      className="inline-flex items-center gap-2 rounded-xl border border-white/30 bg-white/10 px-5 py-3 text-sm font-semibold text-white backdrop-blur-xs transition-colors duration-200 hover:bg-white/20 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white"
+                    >
+                      Explorar Funcionalidades
+                    </a>
+                  </div>
                 </div>
 
-                <ul className="grid gap-4 border-t border-white/35 py-6 text-sm font-semibold text-garden-mint sm:grid-cols-3 sm:gap-6 sm:py-8">
-                  <li className="flex items-center gap-2.5"><Thermometer className="size-5 text-garden-leaf" aria-hidden="true" /> Temperatura y humedad en vivo</li>
-                  <li className="flex items-center gap-2.5"><LineChart className="size-5 text-garden-leaf" aria-hidden="true" /> Historial de lecturas</li>
-                  <li className="flex items-center gap-2.5"><AlertTriangle className="size-5 text-garden-leaf" aria-hidden="true" /> Alertas fuera de rango</li>
+                <ul className="grid gap-4 border-t border-white/25 py-6 text-sm font-semibold text-[#EBF2E4] sm:grid-cols-3 sm:gap-6 sm:py-7">
+                  <li className="flex items-center gap-2.5"><Thermometer className="size-5 text-[#CB8054]" aria-hidden="true" /> Temperatura y humedad en vivo</li>
+                  <li className="flex items-center gap-2.5"><LineChart className="size-5 text-[#43869A]" aria-hidden="true" /> Historial de lecturas</li>
+                  <li className="flex items-center gap-2.5"><AlertTriangle className="size-5 text-[#A8C58F]" aria-hidden="true" /> Alertas fuera de rango</li>
                 </ul>
               </div>
             </div>
@@ -712,7 +732,7 @@ export const EnvironmentalLandingPage: React.FC<EnvironmentalLandingPageProps> =
           </section>
 
           <section id="contacto" aria-labelledby="simoa-contact-title" className="scroll-mt-24 px-4 pb-12 sm:px-6 sm:pb-16">
-            <div className="mx-auto grid max-w-7xl overflow-hidden rounded-[28px] border border-garden-border bg-white shadow-sm md:grid-cols-[minmax(0,2fr)_minmax(0,3fr)]">
+            <div className="mx-auto grid max-w-7xl overflow-hidden rounded-2xl border border-[#D5DDD0] bg-white shadow-[0_1px_4px_rgba(22,71,52,0.06)] md:grid-cols-[minmax(0,2fr)_minmax(0,3fr)]">
               <div className="bg-brand-forest px-6 py-8 text-garden-paper sm:px-10 sm:py-10">
                 <h2 id="simoa-contact-title" className="text-3xl font-bold leading-tight tracking-tight sm:text-4xl">Contacto</h2>
                 <p className="mt-3 max-w-sm text-base leading-relaxed text-garden-mint">
@@ -823,16 +843,16 @@ export const EnvironmentalLandingPage: React.FC<EnvironmentalLandingPageProps> =
         </a>
       )}
 
-      {/* 9. FOOTER COMERCIAL DE ALTO CONTRASTE */}
-      <footer className="relative z-10 py-12 bg-garden-deep border-t border-brand-forest text-[13px] text-garden-mint">
+      {/* FOOTER EDITORIAL AGROTECH */}
+      <footer className="relative z-10 py-12 bg-[#164734] border-t border-[#738B59]/40 text-[13px] text-[#EBF2E4]">
         <div className="max-w-7xl mx-auto px-6 space-y-8">
           <div className="grid grid-cols-1 md:grid-cols-3 gap-8">
             <div className="space-y-3">
-              <div className="inline-block px-3 py-1.5 rounded-xl bg-garden-mint border border-garden-border">
+              <div className="inline-block px-3.5 py-2 rounded-xl bg-[#F7F8F3] border border-[#D5DDD0]">
                 <img
                   src="/assets/images/simoa-logo.webp"
                   alt="SIMOA - Sistema Inteligente de Monitoreo Ambiental"
-                  className="h-9 w-auto object-contain"
+                  className="w-[150px] h-auto object-contain"
                 />
               </div>
               <p className="text-[12px] text-garden-mint leading-relaxed">

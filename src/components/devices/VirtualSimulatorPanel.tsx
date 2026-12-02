@@ -131,7 +131,7 @@ export const VirtualSimulatorPanel: React.FC<VirtualSimulatorPanelProps> = ({
 
   if (loading && !simStatus) {
     return (
-      <div className="bg-white rounded-[24px] border border-slate-200/85 p-8 text-center text-sm text-slate-500">
+      <div className="bg-white rounded-2xl border border-[#D5DDD0] p-8 text-center text-sm text-slate-500">
         Cargando panel de sensores virtuales y metadatos...
       </div>
     );
@@ -140,15 +140,15 @@ export const VirtualSimulatorPanel: React.FC<VirtualSimulatorPanelProps> = ({
   return (
     <div className="space-y-6 font-sans">
       {/* Control del Simulador IoT */}
-      <section className="bg-white rounded-[24px] border border-slate-200/85 shadow-[0_8px_28px_rgba(15,23,42,0.05)] p-5 sm:p-6 space-y-5">
+      <section className="bg-white rounded-2xl border border-[#D5DDD0] shadow-[0_1px_3px_rgba(22,71,52,0.04)] p-5 sm:p-6 space-y-5">
         <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4 border-b border-slate-100 pb-4">
           <div className="flex items-start gap-3">
-            <div className="w-10 h-10 rounded-2xl bg-emerald-50 border border-emerald-200 text-[#194c34] flex items-center justify-center shrink-0">
+            <div className="w-10 h-10 rounded-2xl bg-emerald-50 border border-emerald-200 text-[#164734] flex items-center justify-center shrink-0">
               <Sliders className="w-5 h-5" />
             </div>
             <div>
               <div className="flex flex-wrap items-center gap-2">
-                <h3 className="text-base sm:text-lg font-bold text-slate-900">
+                <h3 className="text-base sm:text-lg font-bold text-[#26332D]">
                   Panel de Simulación de Sensores Virtuales (Node-RED + MQTT)
                 </h3>
                 <span
@@ -392,7 +392,7 @@ export const VirtualSimulatorPanel: React.FC<VirtualSimulatorPanelProps> = ({
           <div className="rounded-2xl bg-slate-50 border border-slate-200 p-4 space-y-2 text-xs">
             <div className="flex items-center justify-between">
               <span className="font-bold text-slate-800 flex items-center gap-1.5">
-                <Radio className="w-4 h-4 text-[#194c34]" />
+                <Radio className="w-4 h-4 text-[#164734]" />
                 Estado de Node-RED y Broker MQTT
               </span>
               <span
@@ -422,11 +422,11 @@ export const VirtualSimulatorPanel: React.FC<VirtualSimulatorPanelProps> = ({
             </div>
             {simStatus?.last_transmitted ? (
               <div className="flex flex-wrap items-center gap-3 font-semibold tabular-nums">
-                <span className="inline-flex items-center gap-1 text-orange-600">
+                <span className="inline-flex items-center gap-1 text-[#CB8054]">
                   <Thermometer className="w-3.5 h-3.5" />
                   {simStatus.last_transmitted.temperatura ?? '—'} °C
                 </span>
-                <span className="inline-flex items-center gap-1 text-sky-600">
+                <span className="inline-flex items-center gap-1 text-[#43869A]">
                   <Droplets className="w-3.5 h-3.5" />
                   {simStatus.last_transmitted.humedad ?? '—'} %
                 </span>
@@ -488,10 +488,10 @@ export const VirtualSimulatorPanel: React.FC<VirtualSimulatorPanelProps> = ({
       </section>
 
       {/* Metadatos Técnicos Oficiales de Sensores y ESP32 */}
-      <section className="bg-white rounded-[24px] border border-slate-200/85 shadow-[0_8px_28px_rgba(15,23,42,0.05)] p-5 sm:p-6 space-y-4">
+      <section className="bg-white rounded-2xl border border-[#D5DDD0] shadow-[0_1px_3px_rgba(22,71,52,0.04)] p-5 sm:p-6 space-y-4">
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 border-b border-slate-100 pb-3.5">
           <div>
-            <h3 className="text-base sm:text-lg font-bold text-slate-900">
+            <h3 className="text-base sm:text-lg font-bold text-[#26332D]">
               Especificaciones Técnicas Oficiales (Sensores y ESP32)
             </h3>
             <p className="text-xs text-slate-500 mt-0.5">
@@ -509,11 +509,11 @@ export const VirtualSimulatorPanel: React.FC<VirtualSimulatorPanelProps> = ({
               <div className="space-y-2">
                 <div className="flex items-start justify-between gap-2">
                   <div className="flex items-center gap-2.5">
-                    <div className="w-9 h-9 rounded-xl bg-[#194c34] text-white flex items-center justify-center shrink-0">
+                    <div className="w-9 h-9 rounded-xl bg-[#164734] text-white flex items-center justify-center shrink-0">
                       <Cpu className="w-4 h-4" />
                     </div>
                     <div>
-                      <h4 className="text-sm font-bold text-slate-900">{item.modelo}</h4>
+                      <h4 className="text-sm font-bold text-[#26332D]">{item.modelo}</h4>
                       <p className="text-[11px] font-medium text-slate-500">{item.fabricante}</p>
                     </div>
                   </div>
@@ -552,7 +552,7 @@ export const VirtualSimulatorPanel: React.FC<VirtualSimulatorPanelProps> = ({
                   href={item.ficha_tecnica_url}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="inline-flex items-center gap-1 font-semibold text-[#194c34] hover:underline shrink-0"
+                  className="inline-flex items-center gap-1 font-semibold text-[#164734] hover:underline shrink-0"
                 >
                   <span>Ficha oficial</span>
                   <ExternalLink className="w-3 h-3" />

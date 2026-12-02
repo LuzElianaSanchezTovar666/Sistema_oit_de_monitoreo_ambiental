@@ -302,7 +302,7 @@ export const AlertsManager: React.FC<AlertsManagerProps> = React.memo(
         </div>
 
         {/* Filtros combinados en backend */}
-        <div className="bg-white border border-slate-200/85 rounded-[22px] shadow-[0_8px_28px_rgba(15,23,42,0.05)] p-4 sm:p-5">
+        <div className="bg-white border border-[#D5DDD0] rounded-xl shadow-[0_1px_3px_rgba(22,71,52,0.04)] p-4 sm:p-5">
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-6 gap-2.5 text-xs">
             <div className="relative">
               <Search className="w-3.5 h-3.5 absolute left-3 top-1/2 -translate-y-1/2 text-slate-400 pointer-events-none" />
@@ -405,8 +405,8 @@ export const AlertsManager: React.FC<AlertsManagerProps> = React.memo(
         {/* Listado Paginado */}
         <div className="space-y-3">
           {loading ? (
-            <div className="bg-white border border-slate-200/85 rounded-[22px] p-10 flex items-center justify-center gap-2 text-xs text-slate-500 shadow-[0_6px_22px_rgba(15,23,42,0.04)]">
-              <Loader2 className="w-5 h-5 animate-spin text-[#194c34]" />
+            <div className="bg-white border border-[#D5DDD0] rounded-xl p-10 flex items-center justify-center gap-2 text-xs text-slate-500 shadow-[0_1px_3px_rgba(22,71,52,0.04)]">
+              <Loader2 className="w-5 h-5 animate-spin text-[#164734]" />
               <span>Consultando historial de alertas...</span>
             </div>
           ) : items.length === 0 ? (
@@ -421,14 +421,14 @@ export const AlertsManager: React.FC<AlertsManagerProps> = React.memo(
               return (
                 <div
                   key={alt.id_alerta}
-                  className={`relative overflow-hidden bg-white rounded-[22px] p-5 shadow-[0_6px_22px_rgba(15,23,42,0.05)] transition-all border ${
+                  className={`relative overflow-hidden bg-white rounded-xl p-5 shadow-[0_6px_22px_rgba(15,23,42,0.05)] transition-all border ${
                     alt.nivel === 'CRITICA' && estadoNorm !== 'RESUELTA'
                       ? 'border-red-200'
                       : estadoNorm === 'PENDIENTE'
                       ? 'border-amber-200'
                       : estadoNorm === 'ATENDIDA'
                       ? 'border-sky-200'
-                      : 'border-slate-200/85 opacity-95'
+                      : 'border-[#D5DDD0] opacity-95'
                   }`}
                 >
                   <div

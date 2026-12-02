@@ -554,7 +554,7 @@ export const UserManagementView: React.FC<UserManagementViewProps> = ({
           aria-labelledby="user-modal-title"
           className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-[#0A2E17]/65 backdrop-blur-sm"
         >
-          <div className="w-full max-w-lg bg-white text-bark rounded-[24px] border border-garden-border shadow-xl overflow-hidden">
+          <div className="w-full max-w-lg bg-white text-bark rounded-2xl border border-garden-border shadow-xl overflow-hidden">
             <div className="px-6 py-4 bg-garden-mint/40 border-b border-garden-border flex items-center justify-between">
               <div>
                 <h2 id="user-modal-title" className="text-base font-bold text-bark">

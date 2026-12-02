@@ -425,12 +425,12 @@ export const DeviceManagement: React.FC<DeviceManagementProps> = React.memo(
           <div
             className={`p-4 rounded-[18px] border flex items-start gap-3 text-xs shadow-2xs ${
               brokerDisponible
-                ? 'bg-[#fafbf6] border-[#86efac] text-[#123729]'
+                ? 'bg-[#fafbf6] border-[#86efac] text-[#26332D]'
                 : 'bg-[#fffdf7] border-[#d3b76b] text-[#634606]'
             }`}
           >
             {brokerDisponible ? (
-              <Wifi className="w-4 h-4 text-[#194c34] shrink-0 mt-0.5" />
+              <Wifi className="w-4 h-4 text-[#164734] shrink-0 mt-0.5" />
             ) : (
               <WifiOff className="w-4 h-4 text-[#9a5b04] shrink-0 mt-0.5" />
             )}
@@ -490,7 +490,7 @@ export const DeviceManagement: React.FC<DeviceManagementProps> = React.memo(
             </div>
 
             {/* Barra de Búsqueda y Filtros */}
-            <div className="bg-white border border-slate-200/85 rounded-[22px] shadow-[0_8px_28px_rgba(15,23,42,0.05)] p-4 sm:p-5 grid grid-cols-1 md:grid-cols-4 gap-3">
+            <div className="bg-white border border-[#D5DDD0] rounded-xl shadow-[0_1px_3px_rgba(22,71,52,0.04)] p-4 sm:p-5 grid grid-cols-1 md:grid-cols-4 gap-3">
               <div className="md:col-span-2 relative">
                 <Search className="w-4 h-4 absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400 pointer-events-none" />
                 <input
@@ -542,7 +542,7 @@ export const DeviceManagement: React.FC<DeviceManagementProps> = React.memo(
             {/* Inventario Responsive */}
             {loading ? (
               <div className="p-10 flex items-center justify-center gap-3 text-[#405b4b] text-sm bg-[#fafbf6] rounded-[20px] border border-[#b3c9b8]/80">
-                <Loader2 className="w-5 h-5 animate-spin text-[#194c34]" />
+                <Loader2 className="w-5 h-5 animate-spin text-[#164734]" />
                 <span>Consultando dispositivos registrados...</span>
               </div>
             ) : visibleItems.length === 0 ? (
@@ -629,7 +629,7 @@ export const DeviceManagement: React.FC<DeviceManagementProps> = React.memo(
                               type="button"
                               onClick={() => handleOpenFicha(dev.id_dispositivo)}
                               title="Ver ficha técnica detallada e historial por dispositivo"
-                              className="simoa-action-btn min-w-[116px] bg-emerald-50 border border-emerald-200 text-[#194c34] hover:bg-emerald-100 cursor-pointer"
+                              className="simoa-action-btn min-w-[116px] bg-emerald-50 border border-emerald-200 text-[#164734] hover:bg-emerald-100 cursor-pointer"
                             >
                               <FileText className="w-3.5 h-3.5 shrink-0" />
                               <span>Ficha técnica</span>
