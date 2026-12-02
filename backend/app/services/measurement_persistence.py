@@ -274,6 +274,15 @@ class MeasurementPersistenceService:
                 getattr(event, "rssi", None) if hasattr(event, "rssi")
                 else (event.get("rssi") if isinstance(event, dict) else None)
             ),
+            "es_simulada": bool(
+                getattr(event, "simulado", False)
+                if hasattr(event, "simulado")
+                else (event.get("simulado", False) if isinstance(event, dict) else False)
+            ),
+            "origen_dato": (
+                (getattr(event, "origen", None) if hasattr(event, "origen") else (event.get("origen") if isinstance(event, dict) else None))
+                or ("SIMULACION_VIRTUAL" if (getattr(event, "simulado", False) if hasattr(event, "simulado") else (event.get("simulado", False) if isinstance(event, dict) else False)) else "HARDWARE")
+            )[:64],
         }
 
     def _insert_atomic_mysql(self, rec: Dict[str, Any]) -> Tuple[Optional[int], bool, Optional[bool]]:
@@ -347,10 +356,11 @@ class MeasurementPersistenceService:
                     INSERT INTO mediciones (
                       dispositivo_id, sensor_id, ubicacion_id,
                       temperatura, humedad, presion,
-                      alerta_generada, es_fuera_de_umbral, valor_anomalo, score_anomalia_ia,
+                      alerta_generada, es_simulada, origen_dato,
+                      es_fuera_de_umbral, valor_anomalo, score_anomalia_ia,
                       configuracion_id, variables_activas_snapshot, clave_idempotencia, fecha_hora
                     )
-                    VALUES (%s, %s, %s, %s, %s, %s, 0, %s, %s, %s, %s, %s, %s, %s)
+                    VALUES (%s, %s, %s, %s, %s, %s, 0, %s, %s, %s, %s, %s, %s, %s, %s, %s)
                     """,
                     (
                         rec["dispositivo_id"],
@@ -359,6 +369,8 @@ class MeasurementPersistenceService:
                         rec["temperatura"],
                         rec["humedad"],
                         rec["presion"],
+                        1 if rec.get("es_simulada") else 0,
+                        rec.get("origen_dato") or "HARDWARE",
                         es_fuera_db,
                         valor_anomalo_db,
                         score_ia_db,
