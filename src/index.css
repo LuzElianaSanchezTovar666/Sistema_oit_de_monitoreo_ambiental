@@ -810,6 +810,216 @@
   box-shadow: 0 0 0 3px rgba(22, 71, 52, 0.12);
 }
 
+:root {
+  --simoa-bg: #F7F8F3;
+  --simoa-surface: #FFFFFF;
+  --simoa-surface-2: #EBF2E4;
+  --simoa-text: #26332D;
+  --simoa-text-muted: #4F5D56;
+  --simoa-accent: #164734;
+  --simoa-border: #D5DFD2;
+}
+
+html.dark {
+  --simoa-bg: #141D19;
+  --simoa-surface: #1D2B23;
+  --simoa-surface-2: #24372C;
+  --simoa-text: #EDF2E9;
+  --simoa-text-muted: #B4C5B9;
+  --simoa-accent: #A8C58F;
+  --simoa-border: #35483C;
+}
+
+html,
+body {
+  background-color: var(--simoa-bg);
+  color: var(--simoa-text);
+  transition: background-color 200ms ease, color 200ms ease;
+}
+
+html.dark select option {
+  background-color: #1D2B23;
+  color: #EDF2E9;
+}
+
+/* Modo oscuro integral para consola interna, tablas, formularios y modales */
+html.dark .console-content {
+  background-color: #141D19;
+  color: #EDF2E9;
+}
+
+html.dark .console-content :is(.bg-white, .bg-deep-abyss, .bg-sheet-white, .steep-card) {
+  background-color: #1D2B23;
+  border-color: #35483C;
+  color: #EDF2E9;
+}
+
+html.dark .console-content :is(.bg-\[\#F7F8F3\], .bg-obsidian-shell, .bg-slate-50, .bg-slate-50\/80, .bg-slate-50\/70, .bg-slate-100, .bg-cream-paper) {
+  background-color: #24372C;
+  border-color: #35483C;
+}
+
+html.dark .console-content :is(.text-\[\#26332D\], .text-slate-900, .text-slate-800, .text-slate-700, .text-garden-deep) {
+  color: #EDF2E9;
+}
+
+html.dark .console-content :is(.text-\[\#4F5D56\], .text-slate-600, .text-slate-500, .text-slate-400, .text-slate) {
+  color: #B4C5B9;
+}
+
+html.dark .console-content :is(.text-\[\#164734\], .text-brand-forest) {
+  color: #A8C58F;
+}
+
+html.dark .console-content :is(.text-\[\#CB8054\], .text-\[\#9F5328\]) {
+  color: #E3A076;
+}
+
+html.dark .console-content :is(.text-\[\#43869A\], .text-\[\#2D6070\]) {
+  color: #74B9CE;
+}
+
+html.dark .console-content :is(.border-\[\#D5DDD0\], .border-\[\#E6EBE1\], .border-slate-200, .border-slate-100, .border-graphite-fill, .border-graphite-fill\/50, .border-graphite-fill\/60) {
+  border-color: #35483C;
+}
+
+html.dark .console-content .simoa-table-wrap {
+  background-color: #1D2B23;
+  border-color: #35483C;
+}
+
+html.dark .console-content .simoa-table-wrap thead th {
+  background-color: #24372C;
+  color: #B4C5B9;
+  border-bottom-color: #35483C;
+}
+
+html.dark .console-content .simoa-table-wrap tbody td {
+  color: #EDF2E9;
+  border-color: #35483C;
+}
+
+html.dark .console-content .simoa-table-wrap tbody tr:hover {
+  background-color: #24372C;
+}
+
+html.dark .console-content .simoa-btn-primary {
+  background-color: #A8C58F;
+  color: #141D19;
+  box-shadow: none;
+}
+
+html.dark .console-content .simoa-btn-primary:hover:enabled {
+  background-color: #BDE0A4;
+}
+
+html.dark .console-content .simoa-btn-secondary {
+  background-color: #24372C;
+  color: #EDF2E9;
+  border-color: #35483C;
+}
+
+html.dark .console-content .simoa-btn-secondary:hover:enabled {
+  background-color: #2D4336;
+  border-color: #A8C58F;
+  color: #A8C58F;
+}
+
+html.dark .console-content .simoa-btn-danger {
+  background-color: rgba(220, 38, 38, 0.16);
+  color: #FCA5A5;
+  border-color: rgba(248, 113, 113, 0.35);
+}
+
+html.dark .console-content :is(.apple-pill-input, .apple-pill-select, input, select, textarea) {
+  background-color: #141D19;
+  border-color: #35483C;
+  color: #EDF2E9;
+}
+
+html.dark .console-content :is(.apple-pill-input, .apple-pill-select, input, select, textarea):focus {
+  border-color: #A8C58F;
+  box-shadow: 0 0 0 3px rgba(168, 197, 143, 0.18);
+}
+
+/* Modo oscuro para la landing page editorial */
+html.dark .simoa-landing section.bg-white {
+  background-color: #1D2B23;
+  border-color: #35483C;
+}
+
+html.dark .simoa-landing :is(section.bg-\[\#F7F8F3\], div.bg-\[\#F7F8F3\], nav.bg-\[\#F7F8F3\]) {
+  background-color: #141D19;
+  border-color: #35483C;
+}
+
+html.dark .simoa-landing :is(.bg-white, .bg-\[\#EBF2E4\]\/70) {
+  background-color: #1D2B23;
+  border-color: #35483C;
+}
+
+html.dark .simoa-landing :is(.text-\[\#26332D\], .text-\[\#26332D\]\/80) {
+  color: #EDF2E9;
+}
+
+html.dark .simoa-landing .text-\[\#4F5D56\] {
+  color: #B4C5B9;
+}
+
+html.dark .simoa-landing :is(.text-\[\#164734\], .text-\[\#738B59\]) {
+  color: #A8C58F;
+}
+
+html.dark .simoa-landing :is(.text-\[\#9F5328\], .text-\[\#CB8054\]) {
+  color: #E3A076;
+}
+
+html.dark .simoa-landing :is(.text-\[\#2D6070\], .text-\[\#43869A\]) {
+  color: #74B9CE;
+}
+
+html.dark .simoa-landing :is(.border-\[\#D5DDD0\], .border-\[\#E6EBE1\], .divide-\[\#D5DDD0\] > :not(:last-child)) {
+  border-color: #35483C;
+}
+
+html.dark .simoa-landing :is(input, select, textarea) {
+  background-color: #141D19;
+  border-color: #35483C;
+  color: #EDF2E9;
+}
+
+html.dark .simoa-landing svg text {
+  fill: #B4C5B9;
+}
+
+html.dark .simoa-landing svg line {
+  stroke: #35483C;
+}
+
+html.dark .simoa-landing footer {
+  background-color: #0F1713;
+  border-top-color: #35483C;
+}
+
+html.dark .console-content :is(.bg-\[\#FDF4ED\], .bg-\[\#FDF4ED\]\/50, .bg-orange-50) {
+  background-color: rgba(203, 128, 84, 0.14);
+  border-color: rgba(203, 128, 84, 0.35);
+}
+
+html.dark .console-content :is(.bg-\[\#EDF5F7\], .bg-\[\#EDF5F7\]\/60, .bg-sky-50) {
+  background-color: rgba(67, 134, 154, 0.14);
+  border-color: rgba(67, 134, 154, 0.35);
+}
+
+html.dark .console-content :is(.bg-\[\#EBF2E4\], .bg-emerald-50, .bg-garden-mint) {
+  background-color: rgba(168, 197, 143, 0.14);
+  border-color: rgba(168, 197, 143, 0.32);
+}
+
+html.dark .console-content svg text {
+  fill: #B4C5B9;
+}
+
 @media (prefers-reduced-motion: reduce) {
   html {
     scroll-behavior: auto;

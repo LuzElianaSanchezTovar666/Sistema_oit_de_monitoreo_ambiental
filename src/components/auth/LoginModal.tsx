@@ -11,6 +11,7 @@ import {
 } from 'lucide-react';
 import { Usuario } from '../../types/iot';
 import { fetchCurrentUser, loginWithCredentials } from '../../services/authService';
+import { ThemeToggle } from '../common/ThemeToggle';
 
 interface LoginModalProps {
   isOpen: boolean;
@@ -83,21 +84,21 @@ export const LoginModal: React.FC<LoginModalProps> = ({
           <div className="absolute inset-0 bg-garden-deep/50" />
         </div>
       )}
-      <div className="relative w-full max-w-4xl bg-white text-[#0D3B1E] rounded-[28px] overflow-hidden grid grid-cols-1 md:grid-cols-12 border border-[#C8E6C9] shadow-[0_8px_30px_rgba(13,59,30,0.12)]">
+      <div className="relative w-full max-w-4xl bg-white dark:bg-[#1D2B23] text-[#26332D] dark:text-[#EDF2E9] rounded-2xl overflow-hidden grid grid-cols-1 md:grid-cols-12 border border-[#D5DFD2] dark:border-[#35483C] shadow-[0_8px_30px_rgba(13,59,30,0.12)] transition-colors duration-200">
         {/* Panel izquierdo — Identidad Oficial SIMOA */}
-        <div className="md:col-span-5 bg-garden-mint text-garden-deep p-8 sm:p-10 flex flex-col justify-center border-b md:border-b-0 md:border-r border-garden-border">
+        <div className="md:col-span-5 bg-[#EBF2E4] dark:bg-[#24372C] text-[#26332D] dark:text-[#EDF2E9] p-8 sm:p-10 flex flex-col justify-center border-b md:border-b-0 md:border-r border-[#D5DFD2] dark:border-[#35483C]">
           <div className="space-y-4">
-            <div className="flex items-center gap-3">
+            <div className="inline-flex items-center gap-3 dark:bg-[#F7F8F3] dark:px-3 dark:py-1.5 dark:rounded-lg">
               <img
                 src="/assets/images/simoa-logo.webp"
                 alt="SIMOA"
                 className="h-10 w-auto object-contain"
               />
             </div>
-            <h2 className="text-[24px] font-semibold text-brand-forest leading-tight pt-2">
+            <h2 className="font-display text-[24px] font-bold text-[#164734] dark:text-[#A8C58F] leading-tight pt-2">
               Monitoreo ambiental SIMOA
             </h2>
-            <p className="text-[15px] text-[#3B694C] leading-relaxed">
+            <p className="text-[15px] text-[#4F5D56] dark:text-[#B4C5B9] leading-relaxed">
               Consulta las lecturas de tus sensores y revisa las alertas desde un solo lugar.
             </p>
           </div>
@@ -105,67 +106,70 @@ export const LoginModal: React.FC<LoginModalProps> = ({
         </div>
 
         {/* Formulario de acceso */}
-        <div className="md:col-span-7 bg-white p-8 sm:p-10 flex flex-col justify-center">
+        <div className="md:col-span-7 bg-white dark:bg-[#1D2B23] p-8 sm:p-10 flex flex-col justify-center">
           <div className="space-y-5">
-            <div className="flex items-center justify-between">
-                <h3 className="text-[22px] font-semibold text-[#0D3B1E] mt-1">
-                  Iniciar sesión
-                </h3>
-              {onBackToLanding && (
-                <button
-                  type="button"
-                  onClick={onBackToLanding}
-                  className="text-[14px] text-[#3B694C] hover:text-[#1B5E20] inline-flex items-center gap-1.5 cursor-pointer font-medium"
-                >
-                  <ArrowLeft className="w-4 h-4" />
-                  Volver
-                </button>
-              )}
+            <div className="flex items-center justify-between gap-2">
+              <h3 className="font-display text-[22px] font-bold text-[#26332D] dark:text-[#EDF2E9] mt-1">
+                Iniciar sesión
+              </h3>
+              <div className="flex items-center gap-2">
+                <ThemeToggle />
+                {onBackToLanding && (
+                  <button
+                    type="button"
+                    onClick={onBackToLanding}
+                    className="text-[14px] text-[#4F5D56] dark:text-[#B4C5B9] hover:text-[#164734] dark:hover:text-[#A8C58F] inline-flex items-center gap-1.5 cursor-pointer font-medium"
+                  >
+                    <ArrowLeft className="w-4 h-4" />
+                    Volver
+                  </button>
+                )}
+              </div>
             </div>
 
             {error && (
-              <div className="p-3.5 rounded-[16px] bg-[#FEF2F2] border border-[#FCA5A5] text-[#DC2626] text-[14px] flex items-center gap-2.5 font-medium">
-                <AlertCircle className="w-4 h-4 text-[#DC2626] shrink-0" />
+              <div className="p-3.5 rounded-xl bg-[#FEF2F2] dark:bg-red-950/50 border border-[#FCA5A5] dark:border-red-800/60 text-[#DC2626] dark:text-red-300 text-[14px] flex items-center gap-2.5 font-medium">
+                <AlertCircle className="w-4 h-4 text-[#DC2626] dark:text-red-400 shrink-0" />
                 <span>{error}</span>
               </div>
             )}
 
             <form onSubmit={handleSubmit} className="space-y-4">
               <div>
-                <label htmlFor="simoa-login-email" className="block text-[14px] font-semibold text-[#0D3B1E] mb-1.5">
+                <label htmlFor="simoa-login-email" className="block text-[14px] font-semibold text-[#26332D] dark:text-[#EDF2E9] mb-1.5">
                   Correo electrónico
                 </label>
                 <div className="relative flex items-center">
-                  <Mail className="absolute left-4 w-4 h-4 text-[#3B694C] pointer-events-none" />
+                  <Mail className="absolute left-4 w-4 h-4 text-[#4F5D56] dark:text-[#B4C5B9] pointer-events-none" />
                   <input
                     id="simoa-login-email" type="email" autoComplete="username"
                     required
                     value={email}
                     onChange={(e) => setEmail(e.target.value)}
                     placeholder="correo@ejemplo.com"
-                    className="h-11 w-full rounded-full border border-sage-mist bg-sheet-white text-sm text-bark placeholder:text-slate focus:border-canopy focus-visible:outline-2 focus-visible:outline-canopy pl-11 pr-4"
+                    className="h-11 w-full rounded-xl border border-[#D5DFD2] dark:border-[#35483C] bg-white dark:bg-[#141D19] text-sm text-[#26332D] dark:text-[#EDF2E9] placeholder:text-[#4F5D56] dark:placeholder:text-[#B4C5B9]/70 focus:border-[#164734] dark:focus:border-[#A8C58F] focus-visible:outline-2 focus-visible:outline-[#164734] pl-11 pr-4"
                   />
                 </div>
               </div>
 
               <div>
-                <label htmlFor="simoa-login-password" className="block text-[14px] font-semibold text-[#0D3B1E] mb-1.5">
+                <label htmlFor="simoa-login-password" className="block text-[14px] font-semibold text-[#26332D] dark:text-[#EDF2E9] mb-1.5">
                   Contraseña
                 </label>
                 <div className="relative flex items-center">
-                  <Lock className="absolute left-4 w-4 h-4 text-[#3B694C] pointer-events-none" />
+                  <Lock className="absolute left-4 w-4 h-4 text-[#4F5D56] dark:text-[#B4C5B9] pointer-events-none" />
                   <input
                     id="simoa-login-password" autoComplete="current-password" type={showPassword ? 'text' : 'password'}
                     required
                     value={password}
                     onChange={(e) => setPassword(e.target.value)}
                     placeholder="••••••••"
-                    className="h-11 w-full rounded-full border border-sage-mist bg-sheet-white text-sm text-bark placeholder:text-slate focus:border-canopy focus-visible:outline-2 focus-visible:outline-canopy pl-11 pr-11"
+                    className="h-11 w-full rounded-xl border border-[#D5DFD2] dark:border-[#35483C] bg-white dark:bg-[#141D19] text-sm text-[#26332D] dark:text-[#EDF2E9] placeholder:text-[#4F5D56] dark:placeholder:text-[#B4C5B9]/70 focus:border-[#164734] dark:focus:border-[#A8C58F] focus-visible:outline-2 focus-visible:outline-[#164734] pl-11 pr-11"
                   />
                   <button
                     type="button"
                     onClick={() => setShowPassword(!showPassword)}
-                    className="absolute right-3.5 p-1 text-[#3B694C] hover:text-[#0D3B1E] cursor-pointer"
+                    className="absolute right-3.5 p-1 text-[#4F5D56] dark:text-[#B4C5B9] hover:text-[#26332D] dark:hover:text-[#EDF2E9] cursor-pointer"
                     aria-label={showPassword ? 'Ocultar contraseña' : 'Ver contraseña'}
                   >
                     {showPassword ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}

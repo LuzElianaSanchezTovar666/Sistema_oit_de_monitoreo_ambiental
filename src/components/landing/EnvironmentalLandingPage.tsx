@@ -22,6 +22,7 @@ import {
 import { ScrollReveal } from '../../hooks/useScrollAnimation';
 import { HeroSkeleton, CardGridSkeleton, FlowSequenceSkeleton, SkeletonBox } from '../common/SkeletonLoader';
 import { OptimizedImage } from '../common/OptimizedImage';
+import { ThemeToggle } from '../common/ThemeToggle';
 
 const contactFieldClass =
   'w-full min-w-0 rounded-lg border border-[#D5DDD0] bg-[#F7F8F3] px-3.5 py-2.5 text-sm font-normal text-[#26332D] transition-colors focus:bg-white focus:border-[#164734] focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-[#164734]';
@@ -313,15 +314,15 @@ export const EnvironmentalLandingPage: React.FC<EnvironmentalLandingPageProps> =
     <div
       id="inicio"
       tabIndex={-1}
-      className="relative min-h-screen bg-[#F7F8F3] text-[#26332D] selection:bg-[#A8C58F] selection:text-[#164734] overflow-x-clip"
+      className="simoa-landing relative min-h-screen bg-[#F7F8F3] dark:bg-[#141D19] text-[#26332D] dark:text-[#EDF2E9] selection:bg-[#A8C58F] selection:text-[#164734] overflow-x-clip transition-colors duration-200"
     >
       {/* ENCABEZADO STICKY EDITORIAL */}
-      <header className="sticky top-0 z-50 border-b border-[#D5DDD0] bg-[#F7F8F3]/95 backdrop-blur-md">
+      <header className="sticky top-0 z-50 border-b border-[#D5DDD0] dark:border-[#35483C] bg-[#F7F8F3]/95 dark:bg-[#1D2B23]/95 backdrop-blur-md transition-colors duration-200">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-20 flex items-center justify-between gap-3 sm:gap-6">
           <a
             href="#inicio"
             onClick={(e) => handleSectionNavigate(e, 'inicio', 'inicio')}
-            className="flex items-center shrink-0 rounded-lg py-1 group focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#164734]"
+            className="flex items-center shrink-0 rounded-lg py-1 group dark:bg-[#F7F8F3] dark:px-2.5 dark:py-1 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#164734] dark:focus-visible:outline-[#A8C58F]"
           >
             <img
               src="/assets/images/simoa-logo.webp"
@@ -351,7 +352,7 @@ export const EnvironmentalLandingPage: React.FC<EnvironmentalLandingPageProps> =
             })}
           </nav>
 
-          <div className="flex shrink-0 items-center gap-2 sm:gap-3">
+          <div className="flex shrink-0 items-center gap-2 sm:gap-2.5">
             <a
               href="#contacto"
               onClick={(e) => handleSectionNavigate(e, 'contacto')}
@@ -359,10 +360,11 @@ export const EnvironmentalLandingPage: React.FC<EnvironmentalLandingPageProps> =
             >
               Contacto
             </a>
+            <ThemeToggle />
             <button
               type="button"
               onClick={() => onEnterSystem('dashboard')}
-              className="flex cursor-pointer items-center gap-2 whitespace-nowrap rounded-lg border border-[#164734] bg-[#164734] px-3 py-2 text-xs font-semibold text-white transition-colors duration-200 hover:bg-[#1F5B44] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#164734] sm:px-5 sm:py-2.5 sm:text-sm"
+              className="flex cursor-pointer items-center gap-2 whitespace-nowrap rounded-lg border border-[#164734] dark:border-[#A8C58F] bg-[#164734] dark:bg-[#A8C58F] px-3 py-2 text-xs font-semibold text-white dark:text-[#141D19] transition-colors duration-200 hover:bg-[#1F5B44] dark:hover:bg-[#BDE0A4] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#164734] sm:px-5 sm:py-2.5 sm:text-sm"
             >
               Ingresar al Sistema
               <ArrowRight className="hidden size-4 text-[#A8C58F] sm:block" aria-hidden="true" />

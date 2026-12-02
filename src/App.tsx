@@ -613,9 +613,9 @@ export default function App() {
             onOpenPerformanceMonitor={() => setShowPerformanceModal(true)}
           />
         ) : authChecking ? (
-          <div className="min-h-screen bg-[#F2F8F4] text-[#0D3B1E] flex flex-col items-center justify-center gap-4">
-            <Loader2 className="w-8 h-8 animate-spin text-[#1B5E20]" />
-            <p className="text-sm text-[#3B694C] font-medium">Verificando sesión segura...</p>
+          <div className="min-h-screen bg-[#F7F8F3] dark:bg-[#141D19] text-[#26332D] dark:text-[#EDF2E9] flex flex-col items-center justify-center gap-4">
+            <Loader2 className="w-8 h-8 animate-spin text-[#164734] dark:text-[#A8C58F]" />
+            <p className="text-sm text-[#4F5D56] dark:text-[#B4C5B9] font-medium">Verificando sesión segura...</p>
           </div>
         ) : !currentUser ? (
           <LoginModal
@@ -629,7 +629,7 @@ export default function App() {
             }}
           />
         ) : (
-          <div className="min-h-screen bg-cream-paper text-[#17191c] flex flex-col font-sans transition-colors">
+          <div className="min-h-screen bg-[#F7F8F3] dark:bg-[#141D19] text-[#26332D] dark:text-[#EDF2E9] flex flex-col font-sans transition-colors duration-200">
             {/* Top Navigation Bar con sesión real y cierre de sesión */}
             <Navbar
               currentUser={currentUser}

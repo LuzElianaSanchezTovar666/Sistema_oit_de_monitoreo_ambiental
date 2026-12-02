@@ -12,6 +12,7 @@ import {
   Info,
 } from 'lucide-react';
 import { Usuario, UserRole } from '../../types/iot';
+import { ThemeToggle } from '../common/ThemeToggle';
 
 export interface ModuleSubOption {
   id: string;
@@ -87,8 +88,8 @@ export const Navbar: React.FC<NavbarProps> = ({
 
   return (
     <div className="sticky top-0 z-30 font-sans">
-      {/* Top Navigation — AgroTech Ivory/White */}
-      <header className="flex items-center justify-between gap-4 px-4 sm:px-6 h-[72px] bg-white/95 backdrop-blur-md border-b border-[#D5DDD0]">
+      {/* Top Navigation — AgroTech Ivory/White & Deep Forest Dark */}
+      <header className="flex items-center justify-between gap-4 px-4 sm:px-6 h-[72px] bg-white/95 dark:bg-[#1D2B23]/95 backdrop-blur-md border-b border-[#D5DDD0] dark:border-[#35483C] transition-colors duration-200">
         {/* Left: Mobile Sidebar Toggle + Brand Logo + Active Module Title */}
         <div className="flex items-center gap-3 min-w-0">
           {onOpenMobileSidebar && (
@@ -96,7 +97,7 @@ export const Navbar: React.FC<NavbarProps> = ({
               type="button"
               onClick={onOpenMobileSidebar}
               aria-label="Abrir menú lateral"
-              className="md:hidden p-2 rounded-lg border border-[#D5DDD0] bg-[#F7F8F3] text-[#26332D] cursor-pointer"
+              className="md:hidden p-2 rounded-lg border border-[#D5DDD0] dark:border-[#35483C] bg-[#F7F8F3] dark:bg-[#24372C] text-[#26332D] dark:text-[#EDF2E9] cursor-pointer"
             >
               <Menu className="w-4 h-4" />
             </button>
@@ -105,20 +106,20 @@ export const Navbar: React.FC<NavbarProps> = ({
           <button
             onClick={onBackToLanding}
             title="Volver a la página principal SIMOA"
-            className="flex items-center gap-2.5 focus:outline-none cursor-pointer group shrink-0"
+            className="flex items-center gap-2.5 focus:outline-none cursor-pointer group shrink-0 dark:bg-[#F7F8F3] dark:px-2.5 dark:py-1 dark:rounded-lg"
           >
             <img
               src="/assets/images/simoa-logo.webp"
               alt="SIMOA"
-              className="w-[132px] sm:w-[152px] h-auto object-contain transition-transform duration-150 group-hover:scale-[1.02]"
+              className="w-[126px] sm:w-[144px] h-auto object-contain transition-transform duration-150 group-hover:scale-[1.02]"
             />
           </button>
 
-          <div className="hidden sm:flex flex-col border-l border-[#D5DDD0] pl-3.5 min-w-0">
-            <span className="font-display text-sm font-bold text-[#26332D] truncate leading-tight">
+          <div className="hidden sm:flex flex-col border-l border-[#D5DDD0] dark:border-[#35483C] pl-3.5 min-w-0">
+            <span className="font-display text-sm font-bold text-[#26332D] dark:text-[#EDF2E9] truncate leading-tight">
               {moduleMeta.title}
             </span>
-            <span className="text-[11px] text-slate truncate leading-tight">
+            <span className="text-[11px] text-slate dark:text-[#B4C5B9] truncate leading-tight">
               {moduleMeta.subtitle}
             </span>
           </div>
@@ -191,10 +192,10 @@ export const Navbar: React.FC<NavbarProps> = ({
           {(['admin', 'cliente', 'supervisor'] as UserRole[]).includes(currentUser.rol) && (
             <button
               onClick={onOpenAlerts}
-              className="relative p-2 text-[#0D3B1E] hover:bg-[#E8F5E9] rounded-full border border-[#C8E6C9] bg-white transition-colors cursor-pointer"
+              className="relative p-2 text-[#0D3B1E] dark:text-[#EDF2E9] hover:bg-[#E8F5E9] dark:hover:bg-[#24372C] rounded-full border border-[#C8E6C9] dark:border-[#35483C] bg-white dark:bg-[#24372C] transition-colors cursor-pointer"
               title="Ver alertas"
             >
-              <Bell className="w-4 h-4 text-[#1B5E20]" />
+              <Bell className="w-4 h-4 text-[#1B5E20] dark:text-[#A8C58F]" />
               {activeAlertCount > 0 && (
                 <span className="absolute -top-1 -right-1 px-1.5 py-0.5 text-[10px] font-bold text-white bg-[#DC2626] rounded-full font-mono tabular-nums leading-none">
                   {activeAlertCount}
@@ -203,16 +204,19 @@ export const Navbar: React.FC<NavbarProps> = ({
             </button>
           )}
 
+          {/* Theme Toggle */}
+          <ThemeToggle />
+
           {/* Authenticated User Badge */}
-          <div className="flex items-center gap-2 px-3 py-1.5 rounded-full border border-[#C8E6C9] bg-[#F2F8F4]">
-            <div className="w-7 h-7 rounded-full bg-[#1B5E20] flex items-center justify-center font-bold text-[12px] text-white shrink-0">
+          <div className="flex items-center gap-2 px-3 py-1.5 rounded-full border border-[#C8E6C9] dark:border-[#35483C] bg-[#F2F8F4] dark:bg-[#24372C]">
+            <div className="w-7 h-7 rounded-full bg-[#1B5E20] dark:bg-[#A8C58F] flex items-center justify-center font-bold text-[12px] text-white dark:text-[#141D19] shrink-0">
               {currentUser.nombre.charAt(0)}
             </div>
             <div className="hidden sm:flex flex-col">
-              <span className="text-[12px] font-semibold text-[#0D3B1E] whitespace-nowrap leading-tight">
+              <span className="text-[12px] font-semibold text-[#0D3B1E] dark:text-[#EDF2E9] whitespace-nowrap leading-tight">
                 {currentUser.nombre}
               </span>
-              <span className="text-[11px] text-[#3B694C] flex items-center gap-1 font-medium">
+              <span className="text-[11px] text-[#3B694C] dark:text-[#B4C5B9] flex items-center gap-1 font-medium">
                 {roleIcons[currentUser.rol]}
                 {roleLabels[currentUser.rol]}
               </span>
@@ -223,7 +227,7 @@ export const Navbar: React.FC<NavbarProps> = ({
           <button
             onClick={onLogout}
             title="Cerrar sesión"
-            className="flex items-center gap-1.5 px-3 py-1.5 rounded-full border border-[#C8E6C9] bg-white text-[#1B5E20] hover:bg-[#E8F5E9] text-[12px] font-medium transition-colors cursor-pointer"
+            className="flex items-center gap-1.5 px-3 py-1.5 rounded-full border border-[#C8E6C9] dark:border-[#35483C] bg-white dark:bg-[#24372C] text-[#1B5E20] dark:text-[#EDF2E9] hover:bg-[#E8F5E9] dark:hover:bg-[#2D4336] text-[12px] font-medium transition-colors cursor-pointer"
           >
             <LogOut className="w-3.5 h-3.5" />
             <span className="hidden md:inline">Salir</span>
