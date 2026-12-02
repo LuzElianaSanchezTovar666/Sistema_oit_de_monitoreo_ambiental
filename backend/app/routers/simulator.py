@@ -11,6 +11,7 @@ router = APIRouter(prefix="/api/simulador", tags=["Simulador IoT y Metadatos"])
 
 class SimulatorControlRequest(BaseModel):
     action: Literal["start", "pause", "stop", "reset", "configure"]
+    scope: Optional[Literal["ALL", "ZONE", "DEVICE", "SENSOR"]] = None
     ubicacion_id: Optional[str] = None
     dispositivo_id: Optional[str] = None
     sensor_id: Optional[str] = None
@@ -53,6 +54,7 @@ def control_simulator(
 ):
     return virtual_simulator_service.control(
         action=payload.action,
+        scope=payload.scope,
         ubicacion_id=payload.ubicacion_id,
         dispositivo_id=payload.dispositivo_id,
         sensor_id=payload.sensor_id,
@@ -62,15 +64,33 @@ def control_simulator(
     )
 
 
-@router.get(
-    "/tick-payload",
-    summary="Endpoint local restringido a loopback para que Node-RED obtenga la siguiente lectura virtual",
-)
-def get_nodered_tick_payload(request: Request):
+def _authorize_nodered_request(request: Request) -> None:
+    import os
+    expected_token = os.getenv("SIMOA_SIMULATOR_TOKEN", "").strip()
+    provided_token = (request.headers.get("X-Simulator-Token") or "").strip()
+    if expected_token and provided_token == expected_token:
+        return
     client_host = request.client.host if request.client else ""
     if client_host not in ("127.0.0.1", "::1", "::ffff:127.0.0.1", "localhost", "testclient"):
         raise HTTPException(
             status_code=status.HTTP_403_FORBIDDEN,
-            detail=f"Acceso restringido exclusivamente al entorno local ({client_host}).",
+            detail=f"Acceso restringido al entorno local o token de simulador válido ({client_host}).",
         )
+
+
+@router.get(
+    "/tick-payload",
+    summary="Endpoint local/autenticado para obtener la siguiente lectura virtual",
+)
+def get_nodered_tick_payload(request: Request):
+    _authorize_nodered_request(request)
     return virtual_simulator_service.generate_reading()
+
+
+@router.get(
+    "/tick-batch",
+    summary="Endpoint local/autenticado para obtener lecturas simultáneas según alcance (ALL/ZONE/DEVICE/SENSOR)",
+)
+def get_nodered_tick_batch(request: Request):
+    _authorize_nodered_request(request)
+    return virtual_simulator_service.generate_batch_readings()
