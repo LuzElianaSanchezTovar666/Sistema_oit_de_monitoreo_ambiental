@@ -6,39 +6,51 @@ Plataforma web de monitoreo ambiental exclusiva para invernaderos y sus zonas in
 
 ## Requisitos previos
 
-- **Node.js** 20+ y **npm** 10+
-- **Python** 3.11+
-- **MariaDB 10.4.32 (compatible con MySQL)** para la instancia local administrada por CMD/XAMPP en el puerto `3306`. De forma opcional, `compose.yml` permite levantar una instancia aislada de **MySQL 8.4** con Docker Compose (compatible con todas las migraciones del backend).
+- **Docker Desktop / Docker Engine** con **Docker Compose v2** (entorno oficial recomendado para ejecutar toda la plataforma sin instalar servicios locales).
+- Opcional para desarrollo o pruebas locales fuera de contenedores: **Node.js** 20+, **npm** 10+, **Python** 3.11+ y **MariaDB 10.4.32**.
 
 ---
 
 ## Configuración de Base de Datos y Entorno
 
-1. Copia `.env.example` a `.env` en la raíz del proyecto y define tus variables reales (sin subir `.env` al repositorio):
-   - `DB_HOST`, `DB_PORT`, `DB_USER`, `DB_PASSWORD`, `DB_NAME=simoa`
+1. Copia `.env.example` a `.env` en la raíz del proyecto y define tus valores reales (sin subir `.env` al repositorio):
+   - `DB_NAME=simoa`, `DB_USER=root`, `DB_PASSWORD`
    - `JWT_SECRET_KEY` (clave aleatoria secreta de al menos 32 caracteres)
+   - `MQTT_USERNAME`, `MQTT_PASSWORD` (credenciales internas de ingestión del backend)
+   - `NODERED_MQTT_USER`, `NODERED_MQTT_PASS` (credenciales del simulador Node-RED con ACL de publicación)
+   - `SIMOA_SIMULATOR_TOKEN` (token interno entre FastAPI y Node-RED)
    - `ADMIN_INIT_NAME`, `ADMIN_INIT_EMAIL`, `ADMIN_INIT_PASSWORD` (mínimo 8 caracteres)
-2. Ejecuta `docker compose up -d --wait` en la raíz. El servicio de MySQL escucha en `127.0.0.1` en el puerto indicado por `DB_PORT`.
-3. Aplica las migraciones y crea el administrador con el comando de la sección de backend. FastAPI también ejecuta las migraciones al arrancar.
+2. Todos los servicios internos (`db`, `mosquitto`, `backend`, `node-red`, `frontend`) se comunican mediante la red privada `simoa-net` usando DNS interno de Docker (`db:3306`, `mosquitto:1883`, `backend:8000`, `node-red:1880`), sin exponer MariaDB ni Mosquitto al exterior.
 
 ---
 
 ## Instalación y ejecución
 
-### Arranque integrado con Docker
+### Arranque oficial con Docker Compose (5 servicios)
 
-Desde la raíz del proyecto, ejecuta en CMD:
+Desde la raíz del proyecto:
 
-```cmd
-if not exist .env copy .env.example .env
-docker compose --profile app up -d --build --wait
-```
+\\ash
+cp .env.example .env   # en Windows CMD: copy .env.example .env
+docker compose up -d --build
+\
+Comandos operativos frecuentes:
 
-Abre la interfaz en [localhost:3000](http://localhost:3000) y la documentación de FastAPI en [localhost:8000/docs](http://localhost:8000/docs). El frontend usa la API de Python a través del proxy de Vite. FastAPI aplica las migraciones y se conecta al mismo volumen MySQL que usa el arranque de solo base de datos.
+\\ash
+# Ver estado y healthchecks de los 5 servicios
+docker compose ps
 
-Docker Compose guarda los registros de MySQL en el volumen `mysql-data`. Para usar un archivo de entorno de otra instalación local, indica su ruta con `docker compose --env-file` y configura `SIMOA_DOCKER_ENV_FILE` con esa misma ruta para el backend.
+# Consultar registros en tiempo real (o de un servicio específico: backend, node-red, mosquitto, db, frontend)
+docker compose logs -f
+docker compose logs -f backend node-red mosquitto
 
-La primera vez, si aún no existe el administrador configurado en `.env`, créalo con `docker compose exec backend python -m app.seed_admin`. Usa `SIMOA_WEB_PORT` o `SIMOA_API_PORT` en `.env` si los puertos 3000 u 8000 están ocupados. En Docker Desktop el backend puede conectarse a un broker MQTT en el equipo anfitrión usando `SIMOA_DOCKER_MQTT_HOST=host.docker.internal`.
+# Detener servicios conservando los volúmenes persistentes (NO usar -v para no borrar datos)
+docker compose stop
+docker compose down
+\
+Abre la interfaz en [http://localhost:3000](http://localhost:3000) y la documentación de FastAPI en [http://localhost:8000/docs](http://localhost:8000/docs). El frontend usa el proxy HTTP/SSE de Vite apuntando internamente a \http://backend:8000\, FastAPI ejecuta las migraciones al arrancar y activa automáticamente la simulación continua de sensores virtuales cada 15 segundos mediante ode-red\ y \mosquitto\.
+
+Docker Compose conserva los datos en los volúmenes persistentes \mariadb-data\, \mosquitto-data\, odered-data\ y \ackend-data\. La primera vez, si aún no existe el administrador configurado en \.env\, créalo con \docker compose exec backend python -m app.seed_admin\. Usa \SIMOA_WEB_PORT\ o \SIMOA_API_PORT\ en \.env\ si los puertos À0\ u \8000\ están ocupados en el equipo anfitrión.
 
 Los cambios guardados en ubicaciones, dispositivos, sensores, umbrales, mantenimientos y alertas se reflejan en las pantallas que consumen esos datos. La interfaz consulta `GET /api/cambios` cada 3,5 segundos mientras la pestaña está visible. MySQL publica los cambios de los catálogos al confirmar cada transacción, incluso si la modificación se hizo por SQL. El historial sigue los registros nuevos de MySQL con **Actualizar historial automáticamente**.
 

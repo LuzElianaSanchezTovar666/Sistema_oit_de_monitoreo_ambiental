@@ -1,6 +1,9 @@
 from contextlib import asynccontextmanager
+import logging
 import os
 from pathlib import Path
+import threading
+import time
 
 from fastapi import FastAPI, Request
 from fastapi.middleware.cors import CORSMiddleware
@@ -12,17 +15,50 @@ from .routers import alertas, auth, cambios, configuraciones, dispositivos, ia, 
 from .services.alerts_service import alerts_service
 from .services.device_connectivity import connectivity_monitor
 from .services.mqtt_ingest import mqtt_service
+from .services.virtual_simulator import virtual_simulator_service
+
+_logger = logging.getLogger("simoa.main")
+
+
+def _auto_start_virtual_simulation(stop_event: threading.Event) -> None:
+    interval = max(5, min(60, int(os.getenv("SIMOA_AUTO_INTERVAL_SECONDS", "15"))))
+    for _ in range(15):
+        if stop_event.is_set():
+            return
+        try:
+            res = virtual_simulator_service.control(
+                action="start",
+                scope="ALL",
+                intervalo_segundos=interval,
+                escenario="NORMAL",
+                semilla=2026,
+            )
+            if res.get("nodered_synced"):
+                _logger.info("Simulación virtual continua iniciada automáticamente (%ss).", interval)
+                return
+        except Exception as exc:
+            _logger.debug("Esperando disponibilidad de Node-RED para auto-inicio: %s", exc)
+        stop_event.wait(2.0)
 
 
 @asynccontextmanager
 async def lifespan(_app: FastAPI):
     run_migrations()
+    auto_stop = threading.Event()
     try:
         connectivity_monitor.start()
         alerts_service.start()
         mqtt_service.start(wait_connect_seconds=0.0)
+        if os.getenv("SIMOA_AUTO_START_SIMULATION", "false").lower() == "true":
+            threading.Thread(
+                target=_auto_start_virtual_simulation,
+                args=(auto_stop,),
+                daemon=True,
+                name="simoa-auto-sim",
+            ).start()
         yield
     finally:
+        auto_stop.set()
         mqtt_service.stop()
         alerts_service.stop()
         connectivity_monitor.stop()
