@@ -97,9 +97,9 @@ Entregar una aplicación web IoT integrada, validada y demostrable para el monit
 4. **Frontend React:** `npm run dev`
 5. **Node-RED (simulación controlada):** `npx node-red -s node-red\settings.cjs -u node-red\.data node-red\flows_simoa_invernaderos.json`
 
-### Modalidad B: Docker Compose
-- Solo base de datos: `docker compose up -d --wait`
-- Stack completo (en caso de usar Docker en lugar de servicios CMD locales): `docker compose --profile app up -d --wait`
+### Modalidad B: Docker Compose (proyecto oficial `sistema_oit_de_monitoreo_ambiental`)
+- Solo base de datos: `docker compose -p sistema_oit_de_monitoreo_ambiental up -d --wait db`
+- Stack completo (5 servicios): `docker compose -p sistema_oit_de_monitoreo_ambiental up -d --wait`
 
 ### Acceso desde Otros Dispositivos en la Red Local (LAN)
 - **URL desde el equipo anfitrión:** `http://localhost:3000`

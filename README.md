@@ -21,7 +21,7 @@ Plataforma web de monitoreo ambiental exclusiva para invernaderos y sus zonas in
    - `NODERED_MQTT_USER`, `NODERED_MQTT_PASS` (credenciales del simulador Node-RED con ACL de publicación)
    - `SIMOA_SIMULATOR_TOKEN` (token interno entre FastAPI y Node-RED)
    - `ADMIN_INIT_NAME`, `ADMIN_INIT_EMAIL`, `ADMIN_INIT_PASSWORD` (mínimo 8 caracteres)
-2. Todos los servicios internos (`db`, `mosquitto`, `backend`, `node-red`, `frontend`) se comunican mediante la red privada `simoa-net` usando DNS interno de Docker (`db:3306`, `mosquitto:1883`, `backend:8000`, `node-red:1880`), sin exponer MariaDB ni Mosquitto al exterior.
+2. Todos los servicios internos (`db`, `mosquitto`, `backend`, `node-red`, `frontend`) se comunican mediante la red privada `simoa-net` usando DNS interno de Docker (`db:3306`, `mosquitto:1883`, `backend:8000`, `node-red:1880`), sin exponer MySQL 8.4 ni Mosquitto al exterior.
 
 ---
 
@@ -33,7 +33,7 @@ Desde la raíz del proyecto:
 
 \\ash
 cp .env.example .env   # en Windows CMD: copy .env.example .env
-docker compose up -d --build
+docker compose -p sistema_oit_de_monitoreo_ambiental up -d --build
 \
 Comandos operativos frecuentes:
 
