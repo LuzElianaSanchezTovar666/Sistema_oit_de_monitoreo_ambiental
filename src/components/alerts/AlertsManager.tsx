@@ -478,8 +478,9 @@ export const AlertsManager: React.FC<AlertsManagerProps> = React.memo(
                             {alt.ubicacion_nombre || alt.ubicacion_id}
                           </span>
                           <span className="text-slate">·</span>
-                          <span className="text-xs text-slate font-mono">
-                            {alt.sensor_identificador || alt.sensor_id} ({alt.dispositivo_nombre || alt.dispositivo_id})
+                          <span className="text-xs text-slate">
+                            {alt.sensor_nombre || alt.sensor_identificador || alt.sensor_id}
+                            {currentUser.rol === 'admin' && alt.sensor_nombre && alt.sensor_identificador ? ` (${alt.sensor_identificador})` : ''} · {alt.dispositivo_nombre || alt.dispositivo_id}
                           </span>
                           <span className="text-slate">·</span>
                           <span className="text-xs text-slate font-mono">
@@ -605,7 +606,15 @@ export const AlertsManager: React.FC<AlertsManagerProps> = React.memo(
                       <div><span className="text-slate">Generación:</span> <span className="font-mono text-bark">{new Date(detailAlert.fecha_hora).toLocaleString()}</span></div>
                       <div><span className="text-slate">Ubicación:</span> <span className="text-bark">{orNotRegistered(detailAlert.ubicacion_nombre || detailAlert.ubicacion_id)}</span></div>
                       <div><span className="text-slate">Dispositivo:</span> <span className="text-bark">{orNotRegistered(detailAlert.dispositivo_nombre || detailAlert.dispositivo_id)}</span></div>
-                      <div><span className="text-slate">Sensor:</span> <span className="text-bark">{orNotRegistered(detailAlert.sensor_identificador || detailAlert.sensor_id)}</span></div>
+                      <div>
+                        <span className="text-slate">Sensor:</span>{' '}
+                        <span className="text-bark">
+                          {orNotRegistered(detailAlert.sensor_nombre || detailAlert.sensor_identificador || detailAlert.sensor_id)}
+                          {currentUser.rol === 'admin' && detailAlert.sensor_nombre && detailAlert.sensor_identificador ? (
+                            <span className="ml-1.5 text-xs font-mono text-slate">({detailAlert.sensor_identificador})</span>
+                          ) : null}
+                        </span>
+                      </div>
                       <div><span className="text-slate">Variable:</span> <span className="font-mono text-bark">{orNotRegistered(detailAlert.variable_alterada)}</span></div>
                       <div>
                         <span className="text-slate">Valor / Umbral:</span>{' '}

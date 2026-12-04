@@ -652,6 +652,7 @@ _ALERTA_SELECT = """
            u.nombre AS ubicacion_nombre,
            d.nombre AS dispositivo_nombre,
            s.identificador AS sensor_identificador,
+           COALESCE(NULLIF(s.nombre, ''), s.identificador) AS sensor_nombre,
            s.modelo AS sensor_modelo,
            usr.nombre AS usuario_responsable_nombre
     FROM alertas a
@@ -673,6 +674,7 @@ def _serialize_alerta_row(r: Dict[str, Any]) -> Dict[str, Any]:
         "ubicacion_nombre": r.get("ubicacion_nombre"),
         "dispositivo_nombre": r.get("dispositivo_nombre"),
         "sensor_identificador": r.get("sensor_identificador"),
+        "sensor_nombre": r.get("sensor_nombre") or r.get("sensor_identificador"),
         "sensor_modelo": r.get("sensor_modelo"),
         "tipo": r["tipo"],
         "variable": r["variable"],

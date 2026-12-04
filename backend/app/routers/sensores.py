@@ -33,6 +33,7 @@ DEFAULT_LIMITS: Dict[str, Dict[str, float]] = {
 class SensorCreateRequest(BaseModel):
     dispositivo_id: str = Field(..., min_length=1, max_length=64)
     identificador: str = Field(..., min_length=2, max_length=64)
+    nombre: Optional[str] = Field(default=None, max_length=120)
     modelo: SensorModelo
     variables: List[VariableNombre] = Field(..., min_length=1)
     fecha_instalacion: date
@@ -51,6 +52,7 @@ class SensorCreateRequest(BaseModel):
 
 class SensorUpdateRequest(BaseModel):
     identificador: str = Field(..., min_length=2, max_length=64)
+    nombre: Optional[str] = Field(default=None, max_length=120)
     modelo: SensorModelo
     variables: List[VariableNombre] = Field(..., min_length=1)
     fecha_instalacion: date
@@ -235,6 +237,7 @@ def _serialize_variables_config(sensor_row: Dict[str, Any], cfg_row: Dict[str, A
         "id_configuracion": cfg_row["id_configuracion"],
         "sensor_id": sensor_row["id_sensor"],
         "identificador": sensor_row["identificador"],
+        "nombre": sensor_row.get("nombre") or sensor_row["identificador"],
         "modelo": modelo,
         "estado": sensor_row["estado"],
         "dispositivo_id": sensor_row["dispositivo_id"],
@@ -326,6 +329,7 @@ def _serialize_sensor(row: Dict[str, Any]) -> Dict[str, Any]:
         "ubicacion_id": row.get("ubicacion_id"),
         "ubicacion_nombre": row.get("ubicacion_nombre") or row.get("ubicacion"),
         "identificador": row["identificador"],
+        "nombre": row.get("nombre") or row["identificador"],
         "modelo": row["modelo"],
         "variables_medidas": vars_parsed,
         "fecha_instalacion": fi.isoformat() if hasattr(fi, "isoformat") else str(fi),
@@ -340,7 +344,7 @@ def _serialize_sensor(row: Dict[str, Any]) -> Dict[str, Any]:
 
 _SENSOR_SELECT = """
     SELECT
-      s.id_sensor, s.dispositivo_id, s.identificador, s.modelo, s.variables_medidas,
+      s.id_sensor, s.dispositivo_id, s.identificador, s.nombre, s.modelo, s.variables_medidas,
       s.fecha_instalacion, s.ultima_calibracion, s.estado, s.descripcion,
       s.fecha_creacion, s.fecha_actualizacion,
       d.nombre AS dispositivo_nombre, d.codigo AS dispositivo_codigo, d.estado AS dispositivo_estado,
@@ -377,8 +381,8 @@ def list_sensores(
         params.append(estado.strip())
     if search and search.strip():
         q = f"%{search.strip()}%"
-        conditions.append("(s.identificador LIKE %s OR s.modelo LIKE %s OR d.nombre LIKE %s)")
-        params.extend([q, q, q])
+        conditions.append("(s.nombre LIKE %s OR s.identificador LIKE %s OR s.modelo LIKE %s OR d.nombre LIKE %s)")
+        params.extend([q, q, q, q])
 
     where_clause = f"WHERE {' AND '.join(conditions)}" if conditions else ""
 
@@ -506,15 +510,16 @@ def create_sensor(
             cursor.execute(
                 """
                 INSERT INTO sensores (
-                  id_sensor, dispositivo_id, identificador, modelo, variables_medidas,
+                  id_sensor, dispositivo_id, identificador, nombre, modelo, variables_medidas,
                   fecha_instalacion, ultima_calibracion, estado, descripcion
                 )
-                VALUES (%s, %s, %s, %s, %s, %s, %s, %s, %s)
+                VALUES (%s, %s, %s, %s, %s, %s, %s, %s, %s, %s)
                 """,
                 (
                     sensor_id,
                     payload.dispositivo_id,
                     payload.identificador,
+                    payload.nombre.strip() if payload.nombre and payload.nombre.strip() else None,
                     payload.modelo,
                     json.dumps(vars_meta, ensure_ascii=False),
                     payload.fecha_instalacion,
@@ -602,6 +607,7 @@ def update_sensor(
                 """
                 UPDATE sensores
                 SET identificador = %s,
+                    nombre = %s,
                     modelo = %s,
                     variables_medidas = %s,
                     fecha_instalacion = %s,
@@ -611,6 +617,7 @@ def update_sensor(
                 """,
                 (
                     payload.identificador,
+                    payload.nombre.strip() if payload.nombre and payload.nombre.strip() else None,
                     payload.modelo,
                     json.dumps(vars_meta, ensure_ascii=False),
                     payload.fecha_instalacion,
@@ -1059,7 +1066,7 @@ def ingest_telemetry_by_sensor_config(
     with db_cursor() as cursor:
         cursor.execute(
             """
-            SELECT s.id_sensor, s.dispositivo_id, s.identificador, s.modelo, s.variables_medidas,
+            SELECT s.id_sensor, s.dispositivo_id, s.identificador, s.nombre, s.modelo, s.variables_medidas,
                    s.estado, d.ubicacion_id, d.estado AS dispositivo_estado
             FROM sensores s
             INNER JOIN dispositivos d ON d.id_dispositivo = s.dispositivo_id
@@ -1239,7 +1246,7 @@ def get_dashboard_telemetria(
     with db_cursor() as cursor:
         cursor.execute(
             f"""
-            SELECT s.id_sensor, s.dispositivo_id, s.identificador, s.modelo, s.variables_medidas,
+            SELECT s.id_sensor, s.dispositivo_id, s.identificador, s.nombre, s.modelo, s.variables_medidas,
                    s.estado, d.nombre AS dispositivo_nombre, d.ubicacion_id, u.nombre AS ubicacion_nombre,
                    l.temp_min, l.temp_max, l.hum_min, l.hum_max, l.presion_min, l.presion_max
             FROM sensores s

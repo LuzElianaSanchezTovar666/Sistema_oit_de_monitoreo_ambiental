@@ -71,7 +71,8 @@ def get_diagnostico_ia(
               e.tipo_anomalia, e.explicacion, e.posibles_causas, e.recomendaciones,
               e.tiempo_inferencia_ms, e.fecha_hora,
               u.nombre AS ubicacion_nombre,
-              s.identificador AS sensor_identificador
+              s.identificador AS sensor_identificador,
+              COALESCE(NULLIF(s.nombre, ''), s.identificador) AS sensor_nombre
             FROM evaluaciones_ia e
             LEFT JOIN ubicaciones u ON u.ubicacion_id = e.ubicacion_id
             LEFT JOIN sensores s ON s.id_sensor = e.sensor_id
@@ -108,6 +109,7 @@ def get_diagnostico_ia(
             return {
                 "sensor_id": eval_row["sensor_id"],
                 "sensor_identificador": eval_row.get("sensor_identificador") or eval_row["sensor_id"],
+                "sensor_nombre": eval_row.get("sensor_nombre") or eval_row.get("sensor_identificador") or eval_row["sensor_id"],
                 "ubicacion_id": eval_row.get("ubicacion_id"),
                 "ubicacion_nombre": eval_row.get("ubicacion_nombre") or "Recinto Monitoreado",
                 "dispositivo_id": eval_row.get("dispositivo_id"),

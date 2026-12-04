@@ -950,7 +950,7 @@ export default function App() {
               </p>
               <p className="text-[11px] text-[var(--text-secondary)]">
                 {liveAlertBanner.ubicacion_nombre || liveAlertBanner.ubicacion_id} ·{' '}
-                <span className="text-[var(--text-link)] font-mono font-medium">{liveAlertBanner.sensor_identificador || liveAlertBanner.sensor_id}</span>
+                <span className="text-[var(--text-link)] font-medium">{liveAlertBanner.sensor_nombre || liveAlertBanner.sensor_identificador || liveAlertBanner.sensor_id}</span>
               </p>
               <div className="flex items-center gap-2 pt-1">
                 <button

@@ -696,8 +696,11 @@ export const DeviceFichaTecnicaModal: React.FC<DeviceFichaTecnicaModalProps> = (
                         <tbody className="divide-y divide-graphite-fill/40">
                           {ficha.sensores.map((s) => (
                             <tr key={s.id_sensor} className="hover:bg-graphite-fill/20">
-                              <td className="py-2.5 px-3 font-mono font-medium text-pure-white">
-                                {s.identificador}
+                              <td className="py-2.5 px-3 font-medium text-pure-white">
+                                <div>{s.nombre || s.identificador}</div>
+                                {s.nombre && (
+                                  <div className="text-[11px] font-mono text-slate-text">{s.identificador}</div>
+                                )}
                               </td>
                               <td className="py-2.5 px-3">
                                 <span className="px-2 py-0.5 rounded bg-sheet-white text-pure-white font-mono">
@@ -823,7 +826,7 @@ export const DeviceFichaTecnicaModal: React.FC<DeviceFichaTecnicaModalProps> = (
                               <option value="">Aplica al nodo en general</option>
                               {ficha.sensores.map((s) => (
                                 <option key={s.id_sensor} value={s.id_sensor}>
-                                  {s.identificador} ({s.modelo})
+                                  {s.nombre || s.identificador} ({s.identificador} · {s.modelo})
                                 </option>
                               ))}
                             </select>

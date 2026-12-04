@@ -445,7 +445,7 @@ class VirtualSimulatorService:
 
                 cursor.execute(
                     """
-                    SELECT s.id_sensor, s.dispositivo_id, s.identificador, s.modelo,
+                    SELECT s.id_sensor, s.dispositivo_id, s.identificador, s.nombre, s.modelo,
                            s.estado, s.es_virtual
                     FROM sensores s
                     ORDER BY s.es_virtual DESC, s.identificador ASC

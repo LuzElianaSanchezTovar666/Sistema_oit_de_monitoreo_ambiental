@@ -604,7 +604,9 @@ export const LiveTelemetryView: React.FC<LiveTelemetryViewProps> = React.memo(({
             <div className="pt-3 border-t border-slate-200/70 dark:border-[#35483C] flex items-center justify-between text-xs text-slate-500 dark:text-[#B8C9BE]">
               <span>
                 {activeSensorConfig
-                  ? `Sensor activo: ${activeSensorConfig.identificador} (${activeSensorConfig.modelo})`
+                  ? userRole === 'admin'
+                    ? `Sensor activo: ${activeSensorConfig.nombre || activeSensorConfig.identificador} (${activeSensorConfig.identificador} · ${activeSensorConfig.modelo})`
+                    : `Sensor activo: ${activeSensorConfig.nombre || activeSensorConfig.identificador}`
                   : 'Sin sensor asignado en esta zona'}
               </span>
               {onNavigateTab && canAccessTab(userRole, 'ai') && (

@@ -40,6 +40,7 @@ export interface SimulatorSensorDTO {
   id_sensor: string;
   dispositivo_id: string;
   identificador: string;
+  nombre?: string | null;
   modelo: string;
   estado: string;
   es_virtual: number | boolean;

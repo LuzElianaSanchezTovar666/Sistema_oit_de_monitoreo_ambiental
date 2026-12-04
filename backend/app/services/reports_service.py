@@ -157,12 +157,12 @@ def get_environmental_report_data(
         sensor_nombre = "Todos los sensores"
         if sensor_id and sensor_id.strip():
             cursor.execute(
-                "SELECT identificador, modelo FROM sensores WHERE id_sensor = %s",
+                "SELECT nombre, identificador, modelo FROM sensores WHERE id_sensor = %s",
                 (sensor_id.strip(),),
             )
             s_row = cursor.fetchone()
             if s_row:
-                sensor_nombre = f"{s_row['modelo']} - {s_row['identificador']}"
+                sensor_nombre = s_row["nombre"] or f"{s_row['modelo']} - {s_row['identificador']}"
             else:
                 sensor_nombre = sensor_id.strip()
 
@@ -243,6 +243,7 @@ def get_environmental_report_data(
               u.nombre AS ubicacion_nombre,
               d.nombre AS dispositivo_nombre,
               s.identificador AS sensor_identificador,
+              COALESCE(NULLIF(s.nombre, ''), s.identificador) AS sensor_nombre,
               a.severidad,
               a.estado,
               a.mensaje,
@@ -270,6 +271,7 @@ def get_environmental_report_data(
               d.nombre AS dispositivo_nombre,
               d.codigo AS dispositivo_codigo,
               s.identificador AS sensor_identificador,
+              COALESCE(NULLIF(s.nombre, ''), s.identificador) AS sensor_nombre,
               s.modelo AS sensor_modelo,
               m.temperatura,
               m.humedad,
@@ -883,7 +885,7 @@ def generate_environmental_excel(data: Dict[str, Any]) -> bytes:
             escape_excel_value(m.get("ubicacion_nombre") or ""),
             escape_excel_value(m.get("dispositivo_nombre") or ""),
             escape_excel_value(m.get("dispositivo_codigo") or ""),
-            escape_excel_value(f"{m.get('sensor_modelo') or ''} - {m.get('sensor_identificador') or ''}".strip(" -")),
+            escape_excel_value(m.get("sensor_nombre") or f"{m.get('sensor_modelo') or ''} - {m.get('sensor_identificador') or ''}".strip(" -")),
             float(m["temperatura"]) if m.get("temperatura") is not None else None,
             float(m["humedad"]) if m.get("humedad") is not None else None,
             float(m["presion"]) if m.get("presion") is not None else None,
@@ -950,7 +952,7 @@ def generate_environmental_excel(data: Dict[str, Any]) -> bytes:
             dt_utc_str,
             escape_excel_value(a.get("ubicacion_nombre") or ""),
             escape_excel_value(a.get("dispositivo_nombre") or ""),
-            escape_excel_value(a.get("sensor_identificador") or ""),
+            escape_excel_value(a.get("sensor_nombre") or a.get("sensor_identificador") or ""),
             a.get("severidad"),
             a.get("estado"),
             escape_excel_value(a.get("mensaje") or ""),

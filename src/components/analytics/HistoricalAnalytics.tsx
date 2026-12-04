@@ -423,7 +423,7 @@ export const HistoricalAnalytics: React.FC<HistoricalAnalyticsProps> = React.mem
               <option value="">Todos los sensores</option>
               {filteredSensores.map((s) => (
                 <option key={s.id_sensor} value={s.id_sensor}>
-                  {s.identificador} ({s.modelo})
+                  {s.nombre || s.identificador}{userRole === 'admin' ? ` (${s.identificador} · ${s.modelo})` : ''}
                 </option>
               ))}
             </select>
@@ -780,7 +780,10 @@ export const HistoricalAnalytics: React.FC<HistoricalAnalyticsProps> = React.mem
                       {m.dispositivo_nombre || m.dispositivo_codigo || m.dispositivo_id}
                     </td>
                     <td className="py-3 px-4 text-slate">
-                      {m.sensor_identificador || m.sensor_id || '—'}
+                      <span className="font-sans text-bark font-medium">{m.sensor_nombre || m.sensor_identificador || m.sensor_id || '—'}</span>
+                      {userRole === 'admin' && m.sensor_nombre && m.sensor_identificador && (
+                        <span className="block text-[11px] font-mono text-slate/80">{m.sensor_identificador}</span>
+                      )}
                     </td>
                     <td className="py-3 px-4 text-right text-canopy font-semibold">
                       {m.temperatura !== null ? `${m.temperatura.toFixed(2)} °C` : '—'}

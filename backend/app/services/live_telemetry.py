@@ -96,7 +96,7 @@ def select_variable_sensor_for_location(
     """
     cursor.execute(
         """
-        SELECT s.id_sensor, s.dispositivo_id, s.identificador, s.modelo, s.estado AS sensor_estado,
+        SELECT s.id_sensor, s.dispositivo_id, s.identificador, s.nombre, s.modelo, s.estado AS sensor_estado,
                d.nombre AS dispositivo_nombre, d.codigo AS dispositivo_codigo, d.estado AS dispositivo_estado,
                d.lecturas_desde_utc,
                c.temperatura_habilitada, c.humedad_habilitada,
@@ -216,6 +216,7 @@ def get_location_temperature_snapshot(
         "codigo_area": loc["codigo_area"],
         "sensor_id": sensor_id,
         "sensor_identificador": sensor["identificador"],
+        "sensor_nombre": sensor.get("nombre") or sensor["identificador"],
         "sensor_modelo": sensor["modelo"],
         "sensor_estado": sensor["sensor_estado"],
         "dispositivo_id": sensor["dispositivo_id"],
@@ -322,6 +323,7 @@ def get_location_humidity_snapshot(
         "codigo_area": loc["codigo_area"],
         "sensor_id": sensor_id,
         "sensor_identificador": sensor["identificador"],
+        "sensor_nombre": sensor.get("nombre") or sensor["identificador"],
         "sensor_modelo": sensor["modelo"],
         "sensor_estado": sensor["sensor_estado"],
         "dispositivo_id": sensor["dispositivo_id"],
