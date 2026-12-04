@@ -8,11 +8,7 @@ import {
   BrainCircuit,
   FileSpreadsheet,
   ArrowRight,
-  Send,
   ArrowUp,
-  ShieldCheck,
-  MapPin,
-  Clock,
   Menu,
   X,
   Radio,
@@ -24,9 +20,6 @@ import { HeroSkeleton, CardGridSkeleton, FlowSequenceSkeleton, SkeletonBox } fro
 import { OptimizedImage } from '../common/OptimizedImage';
 import { ThemeToggle } from '../common/ThemeToggle';
 import { SimoaLogo } from '../common/SimoaLogo';
-
-const contactFieldClass =
-  'w-full min-w-0 rounded-lg border border-[#D5DFD2] dark:border-[#35483C] bg-[#F7F8F3] dark:bg-[#141D19] px-3.5 py-2.5 text-sm font-normal text-[#26332D] dark:text-[#EDF2E9] placeholder:text-[#4F5D56] dark:placeholder:text-[#B4C5B9] transition-colors focus:bg-white dark:focus:bg-[#1D2B23] focus:border-[#164734] dark:focus:border-[#A8C58F] focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-[#164734] dark:focus-visible:outline-[#A8C58F]';
 
 interface EnvironmentalLandingPageProps {
   onEnterSystem: (initialTab?: string) => void;
@@ -273,12 +266,6 @@ export const EnvironmentalLandingPage: React.FC<EnvironmentalLandingPageProps> =
     return () => window.removeEventListener('scroll', handleScroll);
   }, []);
 
-  const [contactSubmitted, setContactSubmitted] = useState(false);
-  const handleContactSubmit = (event: React.FormEvent<HTMLFormElement>) => {
-    event.preventDefault();
-    setContactSubmitted(true);
-  };
-
   const activeDemoZone = DEMO_ZONES.find((z) => z.id === demoZoneId) ?? DEMO_ZONES[0];
   const activeSeries = demoAlertMode ? activeDemoZone.seriesAlert : activeDemoZone.seriesNormal;
   const currentTemp = demoAlertMode ? activeDemoZone.tempAlert : activeDemoZone.tempNormal;
@@ -319,18 +306,18 @@ export const EnvironmentalLandingPage: React.FC<EnvironmentalLandingPageProps> =
     >
       {/* ENCABEZADO STICKY EDITORIAL */}
       <header className="sticky top-0 z-50 border-b border-[#D5DFD2] dark:border-[#35483C] bg-[#F7F8F3]/95 dark:bg-[#1D2B23]/95 backdrop-blur-md transition-colors duration-200">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-20 flex items-center justify-between gap-3 sm:gap-6">
+        <div className="simoa-landing-frame flex h-16 items-center justify-between gap-2 sm:h-20 lg:gap-5">
           <a
             href="#inicio"
             onClick={(e) => handleSectionNavigate(e, 'inicio', 'inicio')}
             className="flex items-center shrink-0 rounded-lg py-1 group focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#164734] dark:focus-visible:outline-[#A8C58F]"
           >
             <SimoaLogo
-              className="w-[155px] sm:w-[180px] lg:w-[204px] h-auto object-contain transition-transform duration-200 group-hover:scale-[1.02]"
+              className="w-[clamp(6.5rem,32vw,9.5rem)] sm:w-[180px] lg:w-[204px] h-auto object-contain transition-transform duration-200 group-hover:scale-[1.02]"
             />
           </a>
 
-          <nav aria-label="Navegación de secciones" className="hidden lg:flex flex-1 items-center justify-center gap-1 xl:gap-2">
+          <nav aria-label="Navegación de secciones" className="hidden lg:flex flex-1 items-center justify-center gap-0.5 xl:gap-2">
             {navLinks.map((item) => {
               const isActive = activeSection === item.id;
               return (
@@ -339,7 +326,7 @@ export const EnvironmentalLandingPage: React.FC<EnvironmentalLandingPageProps> =
                   href={`#${item.id}`}
                   onClick={(e) => handleSectionNavigate(e, item.id, item.id)}
                   aria-current={isActive ? 'page' : undefined}
-                  className={`whitespace-nowrap rounded-lg px-3 py-2 text-sm font-semibold transition-colors duration-200 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#164734] dark:focus-visible:outline-[#A8C58F] ${
+                  className={`whitespace-nowrap rounded-lg px-2.5 py-2 text-sm xl:px-3 font-semibold transition-colors duration-200 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#164734] dark:focus-visible:outline-[#A8C58F] ${
                     isActive
                       ? 'bg-[#EBF2E4] text-[#164734] border border-[#C7D9B7] dark:bg-[#24372C] dark:text-[#A8C58F] dark:border-[#4A6654]'
                       : 'border border-transparent text-[#26332D] hover:text-[#164734] hover:bg-[#EBF2E4]/70 dark:text-[#EDF2E9] dark:hover:text-[#A8C58F] dark:hover:bg-[#24372C]'
@@ -351,21 +338,15 @@ export const EnvironmentalLandingPage: React.FC<EnvironmentalLandingPageProps> =
             })}
           </nav>
 
-          <div className="flex shrink-0 items-center gap-2 sm:gap-2.5">
-            <a
-              href="#contacto"
-              onClick={(e) => handleSectionNavigate(e, 'contacto')}
-              className="hidden sm:inline-flex items-center justify-center rounded-lg border border-[#738B59] bg-[#A8C58F] px-4 py-2 text-sm font-bold text-[#164734] transition-colors duration-200 hover:bg-[#EBF2E4] dark:border-[#A8C58F] dark:bg-transparent dark:text-[#EDF2E9] dark:hover:bg-[#24372C] dark:hover:text-[#A8C58F] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#164734] dark:focus-visible:outline-[#A8C58F] sm:px-5 sm:py-2.5"
-            >
-              Contacto
-            </a>
+          <div className="flex shrink-0 items-center gap-1.5 sm:gap-2.5">
             <ThemeToggle />
             <button
               type="button"
               onClick={() => onEnterSystem('dashboard')}
-              className="flex cursor-pointer items-center gap-2 whitespace-nowrap rounded-lg border border-[#164734] dark:border-[#A8C58F] bg-[#164734] dark:bg-[#A8C58F] px-3 py-2 text-xs font-semibold text-white dark:text-[#141D19] transition-colors duration-200 hover:bg-[#1F5B44] dark:hover:bg-[#BDE0A4] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#164734] dark:focus-visible:outline-[#A8C58F] sm:px-5 sm:py-2.5 sm:text-sm"
+              className="flex min-h-11 cursor-pointer items-center gap-2 whitespace-nowrap rounded-lg border border-[#164734] dark:border-[#A8C58F] bg-[#164734] dark:bg-[#A8C58F] px-3 py-2 text-xs font-semibold text-white dark:text-[#141D19] transition-colors duration-200 hover:bg-[#1F5B44] dark:hover:bg-[#BDE0A4] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#164734] dark:focus-visible:outline-[#A8C58F] sm:px-5 sm:py-2.5 sm:text-sm"
             >
-              Ingresar al Sistema
+              <span className="sm:hidden">Ingresar</span>
+              <span className="hidden sm:inline">Ingresar al Sistema</span>
               <ArrowRight className="hidden size-4 text-[#A8C58F] dark:text-[#141D19] sm:block" aria-hidden="true" />
             </button>
             <button
@@ -374,7 +355,7 @@ export const EnvironmentalLandingPage: React.FC<EnvironmentalLandingPageProps> =
               aria-expanded={mobileMenuOpen}
               aria-controls="simoa-mobile-nav"
               aria-label={mobileMenuOpen ? 'Cerrar menú de navegación' : 'Abrir menú de navegación'}
-              className="inline-flex lg:hidden items-center justify-center rounded-lg border border-[#D5DFD2] dark:border-[#35483C] bg-white dark:bg-[#24372C] p-2 text-[#26332D] dark:text-[#EDF2E9] transition-colors hover:bg-[#EBF2E4] dark:hover:bg-[#2E4538] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#164734] dark:focus-visible:outline-[#A8C58F]"
+              className="inline-flex size-11 lg:hidden items-center justify-center rounded-lg border border-[#D5DFD2] dark:border-[#35483C] bg-white dark:bg-[#24372C] p-2 text-[#26332D] dark:text-[#EDF2E9] transition-colors hover:bg-[#EBF2E4] dark:hover:bg-[#2E4538] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#164734] dark:focus-visible:outline-[#A8C58F]"
             >
               {mobileMenuOpen ? <X className="size-5" aria-hidden="true" /> : <Menu className="size-5" aria-hidden="true" />}
             </button>
@@ -406,13 +387,6 @@ export const EnvironmentalLandingPage: React.FC<EnvironmentalLandingPageProps> =
                   </a>
                 );
               })}
-              <a
-                href="#contacto"
-                onClick={(e) => handleSectionNavigate(e, 'contacto')}
-                className="sm:hidden mt-1 inline-flex items-center justify-center rounded-lg border border-[#738B59] bg-[#A8C58F] px-4 py-2.5 text-sm font-bold text-[#164734] dark:border-[#A8C58F] dark:bg-transparent dark:text-[#EDF2E9]"
-              >
-                Contacto
-              </a>
             </div>
           </nav>
         )}
@@ -447,7 +421,7 @@ export const EnvironmentalLandingPage: React.FC<EnvironmentalLandingPageProps> =
         <main className="relative z-10">
           {/* 1. HERO EDITORIAL DE ALTO IMPACTO */}
           <section aria-labelledby="simoa-hero-title" className="relative bg-[#164734] text-white overflow-hidden">
-            <div className="relative min-h-[480px] sm:min-h-[540px] lg:min-h-[580px] flex flex-col justify-between">
+            <div className="simoa-hero relative sm:min-h-[540px] lg:min-h-[580px] flex flex-col justify-between">
               <img
                 src="/assets/images/simoa-greenhouse.webp"
                 alt="Sensor ambiental instalado entre cultivos dentro de un invernadero"
@@ -458,31 +432,31 @@ export const EnvironmentalLandingPage: React.FC<EnvironmentalLandingPageProps> =
               />
               <div className="simoa-garden-hero-shade absolute inset-0" aria-hidden="true" />
 
-              <div className="relative max-w-7xl w-full mx-auto flex-1 flex flex-col justify-between gap-10 px-4 sm:px-6 lg:px-8 pt-14 sm:pt-20 pb-10 sm:pb-14">
-                <div className="max-w-3xl space-y-5 my-auto">
+              <div className="simoa-landing-frame relative flex flex-1 flex-col justify-between gap-6 pt-4 pb-8 sm:gap-10 sm:pt-20 sm:pb-14">
+                <div className="simoa-hero-copy space-y-3 sm:my-auto sm:space-y-5">
                   <h1
                     id="simoa-hero-title"
-                    className="font-display text-[clamp(2.5rem,5.4vw,4.5rem)] font-bold leading-[1.04] tracking-[-0.03em] text-white"
+                    className="font-display text-[clamp(1.875rem,5.7vw,4.875rem)] font-bold leading-[1.04] tracking-[-0.03em] text-white"
                   >
                     Conoce las condiciones de tus cultivos en tiempo real.
                   </h1>
-                  <p className="max-w-xl text-base sm:text-lg leading-relaxed text-[#EBF2E4]/95">
-                    Consulta la temperatura y humedad de cada zona del invernadero, recibe avisos cuando las condiciones cambien y toma decisiones con información actualizada.
+                  <p className="max-w-xl text-sm sm:text-lg leading-relaxed text-[#EBF2E4]/95">
+                    Consulta la temperatura y la humedad de cada zona y recibe avisos cuando cambien las condiciones.
                   </p>
                 </div>
 
-                <div className="pt-5 border-t border-white/25 grid grid-cols-1 sm:grid-cols-3 gap-4 text-xs sm:text-sm text-[var(--text-on-photo-muted)] font-medium">
+                <div className="simoa-hero-benefits pt-4 sm:pt-5 border-t border-white/25 grid grid-cols-1 sm:grid-cols-3 gap-2.5 sm:gap-4 text-xs sm:text-sm text-[var(--text-on-photo-muted)] font-medium">
                   <div className="flex items-center gap-2.5">
                     <Thermometer className="size-4 text-[#CB8054] shrink-0" aria-hidden="true" />
-                    <span>Consulta la temperatura y humedad de cada zona</span>
+                    <span>Temperatura y humedad por zona</span>
                   </div>
                   <div className="flex items-center gap-2.5">
                     <AlertTriangle className="size-4 text-[#A8C58F] shrink-0" aria-hidden="true" />
-                    <span>Recibe avisos cuando las condiciones cambien</span>
+                    <span>Avisos cuando cambian las condiciones</span>
                   </div>
                   <div className="flex items-center gap-2.5">
                     <BrainCircuit className="size-4 text-[#43869A] shrink-0" aria-hidden="true" />
-                    <span>Identifica cambios fuera de lo normal</span>
+                    <span>Detección de cambios fuera de lo normal</span>
                   </div>
                 </div>
               </div>
@@ -490,7 +464,7 @@ export const EnvironmentalLandingPage: React.FC<EnvironmentalLandingPageProps> =
           </section>
 
           {/* 2. SECCIÓN EDITORIAL ASIMÉTRICA: CONOCE LAS CONDICIONES DE CADA ESPACIO */}
-          <section id="acerca" aria-labelledby="simoa-about-title" className="scroll-mt-24 py-16 sm:py-24 px-4 sm:px-6 lg:px-8">
+          <section id="acerca" aria-labelledby="simoa-about-title" className="scroll-mt-24 py-10 sm:py-24 px-4 sm:px-6 lg:px-8">
             <div className="max-w-7xl mx-auto grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-14 items-start">
               {/* Fotografía amplia protagonista (7 columnas) */}
               <ScrollReveal animation="slide-up" className="lg:col-span-7 space-y-3">
@@ -498,7 +472,7 @@ export const EnvironmentalLandingPage: React.FC<EnvironmentalLandingPageProps> =
                   <OptimizedImage
                     baseName="module-greenhouse-zones"
                     alt="Interior de un invernadero agrícola con cultivos hidropónicos y bandejas de germinación"
-                    className="w-full h-[320px] sm:h-[430px] object-cover transition-transform duration-500 hover:scale-[1.02]"
+                    className="w-full h-[200px] sm:h-[430px] object-cover transition-transform duration-500 hover:scale-[1.02]"
                   />
                 </div>
                 <p className="text-xs text-[#4F5D56] dark:text-[#B4C5B9] border-b border-[#D5DDD0] dark:border-[#35483C] pb-3">
@@ -711,7 +685,7 @@ export const EnvironmentalLandingPage: React.FC<EnvironmentalLandingPageProps> =
           </section>
 
           {/* 4. SECCIÓN «CÓMO FUNCIONA SIMOA» */}
-          <section id="funcionamiento" className="scroll-mt-24 py-16 sm:py-24 px-4 sm:px-6 lg:px-8 bg-[#F7F8F3] dark:bg-[#141D19]">
+          <section id="funcionamiento" className="scroll-mt-24 py-10 sm:py-24 px-4 sm:px-6 lg:px-8 bg-[#F7F8F3] dark:bg-[#141D19]">
             <div className="max-w-7xl mx-auto space-y-12">
               <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-6">
                 <div className="max-w-2xl space-y-3">
@@ -799,7 +773,7 @@ export const EnvironmentalLandingPage: React.FC<EnvironmentalLandingPageProps> =
           </section>
 
           {/* 5. DEMOSTRACIÓN INTERACTIVA SIN INICIAR SESIÓN */}
-          <section id="demostracion" aria-labelledby="simoa-demo-title" className="scroll-mt-24 py-16 sm:py-24 px-4 sm:px-6 lg:px-8 bg-white dark:bg-[#1D2B23] border-y border-[#D5DDD0] dark:border-[#35483C] dark:border-[#35483C]">
+          <section id="demostracion" aria-labelledby="simoa-demo-title" className="scroll-mt-24 py-10 sm:py-24 px-4 sm:px-6 lg:px-8 bg-white dark:bg-[#1D2B23] border-y border-[#D5DDD0] dark:border-[#35483C] dark:border-[#35483C]">
             <div className="max-w-7xl mx-auto space-y-8">
               <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-4">
                 <div className="space-y-2 max-w-2xl">
@@ -1039,8 +1013,8 @@ export const EnvironmentalLandingPage: React.FC<EnvironmentalLandingPageProps> =
           </section>
 
           {/* 6. BENEFICIOS CLAVE (DISEÑO EDITORIAL ABIERTO EN LENGUAJE SENCILLO) */}
-          <section id="tecnologias" className="scroll-mt-24 py-16 sm:py-20 px-4 sm:px-6 lg:px-8 bg-[#F7F8F3] dark:bg-[#141D19]">
-            <div className="max-w-7xl mx-auto space-y-10">
+          <section id="tecnologias" className="scroll-mt-24 py-10 sm:py-20 px-4 sm:px-6 lg:px-8 bg-[#F7F8F3] dark:bg-[#141D19]">
+            <div className="max-w-7xl mx-auto space-y-6 sm:space-y-10">
               <div className="max-w-2xl space-y-2">
                 <h2 className="font-display text-3xl sm:text-4xl font-bold text-[#26332D] dark:text-[#EDF2E9] tracking-tight">
                   Pensado para el trabajo diario en invernaderos
@@ -1091,109 +1065,6 @@ export const EnvironmentalLandingPage: React.FC<EnvironmentalLandingPageProps> =
             </div>
           </section>
 
-          {/* 7. CONTACTO */}
-          <section id="contacto" aria-labelledby="simoa-contact-title" className="scroll-mt-24 px-4 pb-16 sm:px-6 lg:px-8">
-            <div className="mx-auto grid max-w-7xl overflow-hidden rounded-2xl border border-[#D5DDD0] dark:border-[#35483C] dark:border-[#35483C] bg-white dark:bg-[#1D2B23] md:grid-cols-[minmax(0,2fr)_minmax(0,3fr)]">
-              <div className="bg-[#164734] dark:bg-[#24372C] px-6 py-8 text-[#F7F8F3] sm:px-10 sm:py-10">
-                <h2 id="simoa-contact-title" className="font-display text-3xl font-bold leading-tight tracking-tight sm:text-4xl">
-                  Contacto
-                </h2>
-                <p className="mt-3 max-w-sm text-base leading-relaxed text-[#EBF2E4]">
-                  Cuéntanos qué espacio quieres monitorear y qué necesitas medir en tu invernadero.
-                </p>
-
-                <dl className="mt-7 divide-y divide-[#A8C58F]/25 border-y border-[#A8C58F]/25">
-                  <div className="flex items-start gap-3 py-4">
-                    <ShieldCheck className="mt-0.5 size-5 shrink-0 text-[#A8C58F]" aria-hidden="true" />
-                    <div>
-                      <dt className="font-semibold">Qué puedes medir</dt>
-                      <dd className="mt-1 text-sm text-[#EBF2E4]">Temperatura, humedad y punto de rocío.</dd>
-                    </div>
-                  </div>
-                  <div className="flex items-start gap-3 py-4">
-                    <MapPin className="mt-0.5 size-5 shrink-0 text-[#A8C58F]" aria-hidden="true" />
-                    <div>
-                      <dt className="font-semibold">Dónde se puede usar</dt>
-                      <dd className="mt-1 text-sm text-[#EBF2E4]">Invernaderos, zonas de germinación, naves de cultivo y áreas de fertirriego.</dd>
-                    </div>
-                  </div>
-                  <div className="flex items-start gap-3 py-4">
-                    <Clock className="mt-0.5 size-5 shrink-0 text-[#A8C58F]" aria-hidden="true" />
-                    <div>
-                      <dt className="font-semibold">Monitoreo continuo</dt>
-                      <dd className="mt-1 text-sm text-[#EBF2E4]">Lecturas 24/7 y alertas cuando cambian las condiciones.</dd>
-                    </div>
-                  </div>
-                </dl>
-              </div>
-
-              <div className="min-w-0 px-6 py-8 sm:px-10 sm:py-10">
-                <h3 id="simoa-contact-form-title" className="font-display text-2xl font-bold tracking-tight text-[#26332D] dark:text-[#EDF2E9]">
-                  Asesoría o información del proyecto
-                </h3>
-                <p id="simoa-contact-preview" className="mt-2 text-sm leading-relaxed text-[#4F5D56] dark:text-[#B4C5B9]">
-                  Formulario de demostración local. Los datos ingresados permanecen en esta página.
-                </p>
-
-                <form
-                  aria-labelledby="simoa-contact-form-title"
-                  aria-describedby="simoa-contact-preview"
-                  onSubmit={handleContactSubmit}
-                  onChange={() => setContactSubmitted(false)}
-                  className="mt-6 grid gap-4 text-sm"
-                >
-                  <label className="grid gap-1.5 font-semibold text-[#26332D] dark:text-[#EDF2E9]">
-                    Tipo de zona o invernadero
-                    <select name="space" defaultValue="" required className={contactFieldClass}>
-                      <option value="" disabled>Selecciona una opción</option>
-                      <option value="greenhouse">Invernadero de cultivo protegido</option>
-                      <option value="germination">Zona de germinación y semilleros</option>
-                      <option value="climate">Nave de climatización y nebulización</option>
-                      <option value="fertigation">Área de fertirriego y sustratos</option>
-                    </select>
-                  </label>
-
-                  <div className="grid gap-4 lg:grid-cols-2">
-                    <label className="grid min-w-0 gap-1.5 font-semibold text-[#26332D] dark:text-[#EDF2E9]">
-                      Nombre o institución
-                      <input name="name" type="text" autoComplete="section-contact name" required className={contactFieldClass} />
-                    </label>
-                    <label className="grid min-w-0 gap-1.5 font-semibold text-[#26332D] dark:text-[#EDF2E9]">
-                      Correo electrónico
-                      <input name="email" type="email" autoComplete="section-contact email" required className={contactFieldClass} />
-                    </label>
-                  </div>
-
-                  <label className="grid gap-1.5 font-semibold text-[#26332D] dark:text-[#EDF2E9]">
-                    Detalles del espacio
-                    <textarea
-                      name="details"
-                      rows={4}
-                      required
-                      aria-describedby="simoa-contact-details-hint"
-                      className={contactFieldClass + ' resize-y'}
-                    />
-                    <span id="simoa-contact-details-hint" className="font-normal text-[#4F5D56] dark:text-[#B4C5B9]">
-                      Describe el espacio de cultivo y las variables que necesitas supervisar.
-                    </span>
-                  </label>
-
-                  <div className="flex flex-wrap items-center gap-3">
-                    <button
-                      type="submit"
-                      className="inline-flex cursor-pointer items-center gap-2 rounded-lg bg-[#164734] dark:bg-[#A8C58F] px-5 py-3 font-bold text-white dark:text-[#141D19] transition-colors hover:bg-[#1F5B44] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#164734]"
-                    >
-                      Probar envío
-                      <Send className="size-4 text-[#A8C58F]" aria-hidden="true" />
-                    </button>
-                    <div role="status" className="text-sm font-semibold text-[#164734]">
-                      {contactSubmitted && 'Prueba completada. No se enviaron datos externos.'}
-                    </div>
-                  </div>
-                </form>
-              </div>
-            </div>
-          </section>
         </main>
       )}
 
@@ -1210,9 +1081,9 @@ export const EnvironmentalLandingPage: React.FC<EnvironmentalLandingPageProps> =
       )}
 
       {/* FOOTER PROFESIONAL */}
-      <footer className="relative z-10 py-12 bg-[#164734] dark:bg-[#0F1713] border-t border-[#738B59]/40 dark:border-[#35483C] text-[13px] text-[#EBF2E4]">
-        <div className="max-w-7xl mx-auto px-6 space-y-8">
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-8">
+      <footer className="relative z-10 py-8 sm:py-12 bg-[#164734] dark:bg-[#0F1713] border-t border-[#738B59]/40 dark:border-[#35483C] text-[13px] text-[#EBF2E4]">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 space-y-5 sm:space-y-8">
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-5 sm:gap-8">
             <div className="space-y-3">
               <div className="inline-block py-1">
                 <SimoaLogo
@@ -1261,15 +1132,6 @@ export const EnvironmentalLandingPage: React.FC<EnvironmentalLandingPageProps> =
                 <li>Monitoreo continuo por zona</li>
                 <li>Avisos ante cambios fuera de rango</li>
                 <li>Historial y reportes ambientales</li>
-                <li className="pt-1">
-                  <a
-                    href="#contacto"
-                    onClick={(e) => handleSectionNavigate(e, 'contacto')}
-                    className="text-[#A8C58F] hover:underline font-semibold"
-                  >
-                    Ir al formulario de contacto →
-                  </a>
-                </li>
               </ul>
             </div>
           </div>
@@ -1279,14 +1141,6 @@ export const EnvironmentalLandingPage: React.FC<EnvironmentalLandingPageProps> =
               © 2026 SIMOA · Sistema Inteligente de Monitoreo Ambiental.
             </div>
             <div className="flex items-center gap-4">
-              <a
-                href="#contacto"
-                onClick={(e) => handleSectionNavigate(e, 'contacto')}
-                className="hover:text-[#A8C58F] transition-colors"
-              >
-                Soporte Técnico
-              </a>
-              <span>·</span>
               <a
                 href="#inicio"
                 onClick={(e) => handleSectionNavigate(e, 'inicio', 'inicio')}

@@ -138,7 +138,7 @@ export const SettingsView: React.FC<SettingsViewProps> = ({
       {/* Tarjetas principales de configuración */}
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
         {/* Rangos ideales */}
-        <div className="relative overflow-hidden rounded-2xl bg-white dark:bg-[#1D2B23] border border-[#D5DDD0] dark:border-[#35483C] shadow-[0_1px_3px_rgba(22,71,52,0.04)] p-5 flex flex-col justify-between gap-4">
+        <div className="relative overflow-hidden rounded-2xl bg-white dark:bg-[#1D2B23] border border-[#D5DDD0] dark:border-[#35483C] shadow-[0_1px_3px_rgba(22,71,52,0.04)] p-3 sm:p-5 flex flex-col justify-between gap-4">
           <div className="absolute top-0 left-0 right-0 h-[3px] bg-[#164734] dark:bg-[#A8C58F]" />
           <div className="space-y-2">
             <div className="inline-flex items-center gap-2 text-[#164734] dark:text-[#86EFAC] text-xs font-bold uppercase tracking-wider">
@@ -165,7 +165,7 @@ export const SettingsView: React.FC<SettingsViewProps> = ({
         </div>
 
         {/* Apariencia y zona inicial */}
-        <div className="relative overflow-hidden rounded-2xl bg-white dark:bg-[#1D2B23] border border-[#D5DDD0] dark:border-[#35483C] shadow-[0_1px_3px_rgba(22,71,52,0.04)] p-5 space-y-5">
+        <div className="relative overflow-hidden rounded-2xl bg-white dark:bg-[#1D2B23] border border-[#D5DDD0] dark:border-[#35483C] shadow-[0_1px_3px_rgba(22,71,52,0.04)] p-3 sm:p-5 space-y-5">
           <div className="absolute top-0 left-0 right-0 h-[3px] bg-[#738B59] dark:bg-[#A8C58F]" />
           <div className="space-y-2">
             <div className="inline-flex items-center gap-2 text-[#164734] dark:text-[#86EFAC] text-xs font-bold uppercase tracking-wider">
@@ -231,7 +231,7 @@ export const SettingsView: React.FC<SettingsViewProps> = ({
 
       {/* Soporte técnico autorizado (solo Administrador propietario) */}
       {userRole === 'admin' && (
-        <div className="relative overflow-hidden rounded-2xl bg-white dark:bg-[#1D2B23] border border-[#C8DDE3] dark:border-[#35525C] shadow-[0_1px_3px_rgba(22,71,52,0.04)] p-5 space-y-5">
+        <div className="relative overflow-hidden rounded-2xl bg-white dark:bg-[#1D2B23] border border-[#C8DDE3] dark:border-[#35525C] shadow-[0_1px_3px_rgba(22,71,52,0.04)] p-3 sm:p-5 space-y-5">
           <div className="absolute top-0 left-0 right-0 h-[3px] bg-[#43869A] dark:bg-[#60A5FA]" />
           <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
             <div>

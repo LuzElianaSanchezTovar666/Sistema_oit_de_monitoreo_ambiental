@@ -59,7 +59,7 @@ export const HelpGuideView: React.FC<HelpGuideViewProps> = ({ userRole, onNaviga
 
       {/* Pasos rápidos */}
       <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
-        <div className="relative overflow-hidden rounded-2xl bg-white dark:bg-[#1D2B23] border border-[#D5DDD0] dark:border-[#35483C] shadow-[0_1px_3px_rgba(22,71,52,0.04)] p-5 flex flex-col justify-between gap-4">
+        <div className="relative overflow-hidden rounded-2xl bg-white dark:bg-[#1D2B23] border border-[#D5DDD0] dark:border-[#35483C] shadow-[0_1px_3px_rgba(22,71,52,0.04)] p-3 sm:p-5 flex flex-col justify-between gap-4">
           <div className="absolute top-0 left-0 right-0 h-[3px] bg-[#164734] dark:bg-[#A8C58F]" />
           <div className="space-y-2">
             <span className="w-9 h-9 rounded-xl bg-[#EBF2E4] dark:bg-[#1D2B23] text-[#164734] dark:text-[#86EFAC] inline-flex items-center justify-center">
@@ -81,7 +81,7 @@ export const HelpGuideView: React.FC<HelpGuideViewProps> = ({ userRole, onNaviga
           </button>
         </div>
 
-        <div className="relative overflow-hidden rounded-2xl bg-white dark:bg-[#1D2B23] border border-[#EBD5C5] dark:border-[#FBBF24]/35 shadow-[0_1px_3px_rgba(22,71,52,0.04)] p-5 flex flex-col justify-between gap-4">
+        <div className="relative overflow-hidden rounded-2xl bg-white dark:bg-[#1D2B23] border border-[#EBD5C5] dark:border-[#FBBF24]/35 shadow-[0_1px_3px_rgba(22,71,52,0.04)] p-3 sm:p-5 flex flex-col justify-between gap-4">
           <div className="absolute top-0 left-0 right-0 h-[3px] bg-[#CB8054] dark:bg-[#FBBF24]" />
           <div className="space-y-2">
             <span className="w-9 h-9 rounded-lg bg-[#FDF4ED] dark:bg-[#FBBF24]/15 text-[#B56537] dark:text-[#FBBF24] border border-[#EBD5C5] dark:border-[#FBBF24]/30 inline-flex items-center justify-center">
@@ -103,7 +103,7 @@ export const HelpGuideView: React.FC<HelpGuideViewProps> = ({ userRole, onNaviga
           </button>
         </div>
 
-        <div className="relative overflow-hidden rounded-2xl bg-white dark:bg-[#1D2B23] border border-[#C8DDE3] dark:border-[#35525C] shadow-[0_1px_3px_rgba(22,71,52,0.04)] p-5 flex flex-col justify-between gap-4">
+        <div className="relative overflow-hidden rounded-2xl bg-white dark:bg-[#1D2B23] border border-[#C8DDE3] dark:border-[#35525C] shadow-[0_1px_3px_rgba(22,71,52,0.04)] p-3 sm:p-5 flex flex-col justify-between gap-4">
           <div className="absolute top-0 left-0 right-0 h-[3px] bg-[#43869A] dark:bg-[#60A5FA]" />
           <div className="space-y-2">
             <span className="w-9 h-9 rounded-lg bg-[#EDF5F7] dark:bg-[#60A5FA]/15 text-[#356D7E] dark:text-[#60A5FA] border border-[#C8DDE3] dark:border-[#60A5FA]/30 inline-flex items-center justify-center">
@@ -129,7 +129,7 @@ export const HelpGuideView: React.FC<HelpGuideViewProps> = ({ userRole, onNaviga
       {/* Accesos adicionales para propietario */}
       {isAdmin && (
         <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-          <div className="console-card p-5 flex items-start gap-3.5">
+          <div className="console-card p-3 sm:p-5 flex items-start gap-3.5">
             <Thermometer className="w-5 h-5 text-[#164734] dark:text-[#86EFAC] shrink-0 mt-0.5" />
             <div className="space-y-1">
               <h4 className="text-sm font-bold text-[#26332D] dark:text-[#EDF2E9]">
@@ -140,7 +140,7 @@ export const HelpGuideView: React.FC<HelpGuideViewProps> = ({ userRole, onNaviga
               </p>
             </div>
           </div>
-          <div className="console-card p-5 flex items-start gap-3.5">
+          <div className="console-card p-3 sm:p-5 flex items-start gap-3.5">
             <Cpu className="w-5 h-5 text-[#164734] dark:text-[#86EFAC] shrink-0 mt-0.5" />
             <div className="space-y-1">
               <h4 className="text-sm font-bold text-[#26332D] dark:text-[#EDF2E9]">
@@ -155,7 +155,7 @@ export const HelpGuideView: React.FC<HelpGuideViewProps> = ({ userRole, onNaviga
       )}
 
       {/* Diccionario en lenguaje sencillo */}
-      <div className="console-card p-6 space-y-4">
+      <div className="console-card p-3 sm:p-6 space-y-4">
         <div className="flex items-center gap-2">
           <CheckCircle2 className="w-4 h-4 text-[#164734] dark:text-[#86EFAC]" />
           <h3 className="text-base font-bold text-[#26332D] dark:text-[#EDF2E9]">

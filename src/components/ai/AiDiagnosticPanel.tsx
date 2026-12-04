@@ -1,3 +1,4 @@
+import { ResponsiveFilters } from '../common/ResponsiveFilters';
 import React, { useState, useEffect, useCallback, useMemo } from 'react';
 import {
   Sparkles,
@@ -151,60 +152,62 @@ export const AiDiagnosticPanel: React.FC<AiDiagnosticPanelProps> = React.memo(({
       />
 
       {/* Selectores de Ubicación y Sensor */}
-      <div className="flex flex-wrap items-center justify-between gap-3 bg-white border border-[#D5DDD0] shadow-[0_1px_3px_rgba(22,71,52,0.04)] p-4 sm:p-5 rounded-xl">
-        <div className="flex flex-wrap items-center gap-3">
-          <label htmlFor="ai-loc" className="text-xs text-slate font-medium">
-            Ubicación:
-          </label>
-          <select
-            id="ai-loc"
-            value={effectiveLocId}
-            onChange={(e) => {
-              setSelectedLocId(e.target.value);
-              setSelectedSensorId('');
-            }}
-            className="apple-pill-select py-1.5 px-3 text-xs font-medium"
-          >
-            {locations.map((loc) => (
-              <option key={loc.id_ubicacion} value={loc.id_ubicacion}>
-                {loc.nombre} ({loc.codigo_area})
-              </option>
-            ))}
-          </select>
+      <ResponsiveFilters>
+        <div className="flex flex-wrap items-center justify-between gap-3 bg-white border border-[#D5DDD0] shadow-[0_1px_3px_rgba(22,71,52,0.04)] p-4 sm:p-5 rounded-xl">
+          <div className="flex flex-wrap items-center gap-3">
+            <label htmlFor="ai-loc" className="text-xs text-slate font-medium">
+              Ubicación:
+            </label>
+            <select
+              id="ai-loc"
+              value={effectiveLocId}
+              onChange={(e) => {
+                setSelectedLocId(e.target.value);
+                setSelectedSensorId('');
+              }}
+              className="apple-pill-select py-1.5 px-3 text-xs font-medium"
+            >
+              {locations.map((loc) => (
+                <option key={loc.id_ubicacion} value={loc.id_ubicacion}>
+                  {loc.nombre} ({loc.codigo_area})
+                </option>
+              ))}
+            </select>
 
-          <label htmlFor="ai-sen" className="text-xs text-slate font-medium ml-2">
-            Sensor:
-          </label>
-          <select
-            id="ai-sen"
-            value={activeSensorId}
-            onChange={(e) => setSelectedSensorId(e.target.value)}
-            className="apple-pill-select py-1.5 px-3 text-xs font-medium"
-          >
-            {locationSensors.map((s) => (
-              <option key={s.id_sensor} value={s.id_sensor}>
-                {s.nombre || s.identificador}
-              </option>
-            ))}
-          </select>
-        </div>
+            <label htmlFor="ai-sen" className="text-xs text-slate font-medium ml-2">
+              Sensor:
+            </label>
+            <select
+              id="ai-sen"
+              value={activeSensorId}
+              onChange={(e) => setSelectedSensorId(e.target.value)}
+              className="apple-pill-select py-1.5 px-3 text-xs font-medium"
+            >
+              {locationSensors.map((s) => (
+                <option key={s.id_sensor} value={s.id_sensor}>
+                  {s.nombre || s.identificador}
+                </option>
+              ))}
+            </select>
+          </div>
 
-        <div className="flex items-center gap-3 text-xs font-mono text-slate">
-          {report && (
-            <>
-              <span className="flex items-center gap-1 text-canopy font-semibold">
-                <Zap className="w-3.5 h-3.5" />
-                {report.tiempo_inferencia_ms.toFixed(1)} ms
-              </span>
-              <span>·</span>
-              <span className="flex items-center gap-1">
-                <Cpu className="w-3.5 h-3.5" />
-                {report.metodo}
-              </span>
-            </>
-          )}
+          <div className="flex items-center gap-3 text-xs font-mono text-slate">
+            {report && (
+              <>
+                <span className="flex items-center gap-1 text-canopy font-semibold">
+                  <Zap className="w-3.5 h-3.5" />
+                  {report.tiempo_inferencia_ms.toFixed(1)} ms
+                </span>
+                <span>·</span>
+                <span className="flex items-center gap-1">
+                  <Cpu className="w-3.5 h-3.5" />
+                  {report.metodo}
+                </span>
+              </>
+            )}
+          </div>
         </div>
-      </div>
+      </ResponsiveFilters>
 
       {statusMessage && (
         <div className="p-3 rounded-[10px] bg-sky-50 border border-sky-200 text-console-info text-xs flex items-center gap-2">
@@ -365,11 +368,11 @@ export const AiDiagnosticPanel: React.FC<AiDiagnosticPanelProps> = React.memo(({
       )}
 
       {/* Tarjeta de Metadatos de Arquitectura del Motor */}
-      <div className="bg-sheet-white rounded-[16px] p-6 space-y-4 border border-sage-mist/60">
-        <h4 className="text-xs font-semibold text-bark uppercase tracking-wider font-mono">
+      <details className="bg-sheet-white rounded-[16px] p-3 sm:p-6 border border-sage-mist/60">
+        <summary className="simoa-detail-trigger">
           Especificación de Arquitectura de IA
-        </h4>
-        <div className="grid grid-cols-1 sm:grid-cols-4 gap-3 text-xs font-mono">
+        </summary>
+        <div className="grid grid-cols-1 pt-3 sm:grid-cols-2 xl:grid-cols-4 gap-3 text-xs font-mono">
           <div className="p-4 rounded-[12px] bg-cream-paper space-y-1">
             <span className="text-[11px] text-slate block font-sans">Meta Inferencia</span>
             <span className="text-base font-semibold text-canopy block">&le; 200 ms</span>
@@ -391,7 +394,7 @@ export const AiDiagnosticPanel: React.FC<AiDiagnosticPanelProps> = React.memo(({
             <span className="text-[11px] text-slate block font-sans">No bloquea alertas de umbral</span>
           </div>
         </div>
-      </div>
+      </details>
     </div>
   );
 });

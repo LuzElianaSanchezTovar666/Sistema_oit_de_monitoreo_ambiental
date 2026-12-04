@@ -313,20 +313,20 @@ export const SuperadminPlatformView: React.FC<SuperadminPlatformViewProps> = ({ 
       {section === 'orgs' && (
         <div className="rounded-2xl border border-[#D5DDD0] dark:border-[#35483C] bg-white dark:bg-[#1D2B23] overflow-hidden">
           <div className="overflow-x-auto">
-            <table className="w-full text-left text-xs">
-              <thead className="bg-[#F2F8F4] dark:bg-[#24372C] text-[#4F5D56] dark:text-[#B4C5B9] uppercase text-[11px]">
-                <tr>
-                  <th className="px-4 py-3">Organización</th>
-                  <th className="px-4 py-3">Plan</th>
-                  <th className="px-4 py-3">Invernaderos / Usuarios</th>
-                  <th className="px-4 py-3">Estado</th>
-                  <th className="px-4 py-3 text-right">Acciones</th>
+            <table role="table" className="simoa-records w-full text-left text-xs">
+              <thead role="rowgroup" className="bg-[#F2F8F4] dark:bg-[#24372C] text-[#4F5D56] dark:text-[#B4C5B9] uppercase text-[11px]">
+                <tr role="row">
+                  <th scope="col" role="columnheader" className="px-4 py-3">Organización</th>
+                  <th scope="col" role="columnheader" className="px-4 py-3">Plan</th>
+                  <th scope="col" role="columnheader" className="px-4 py-3">Invernaderos / Usuarios</th>
+                  <th scope="col" role="columnheader" className="px-4 py-3">Estado</th>
+                  <th scope="col" role="columnheader" className="px-4 py-3 text-right">Acciones</th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-[#E5ECE2] dark:divide-[#2D3E33]">
+              <tbody role="rowgroup" className="divide-y divide-[#E5ECE2] dark:divide-[#2D3E33]">
                 {orgs.map((org) => (
-                  <tr key={org.organizacion_id}>
-                    <td className="px-4 py-3">
+                  <tr role="row" key={org.organizacion_id}>
+                    <td role="cell" data-label="Organización" className="px-4 py-3">
                       <div className="font-semibold text-[#0D3B1E] dark:text-[#EDF2E9] flex items-center gap-2">
                         {org.nombre}
                         {Boolean(org.es_demo) && (
@@ -339,13 +339,13 @@ export const SuperadminPlatformView: React.FC<SuperadminPlatformViewProps> = ({ 
                         {org.correo_contacto || org.organizacion_id}
                       </div>
                     </td>
-                    <td className="px-4 py-3 font-medium text-[#26332D] dark:text-[#EDF2E9]">
+                    <td role="cell" data-label="Plan" className="px-4 py-3 font-medium text-[#26332D] dark:text-[#EDF2E9]">
                       {org.plan || 'BASICO'}
                     </td>
-                    <td className="px-4 py-3 text-[#4F5D56] dark:text-[#B4C5B9]">
+                    <td role="cell" data-label="Invernaderos / Usuarios" className="px-4 py-3 text-[#4F5D56] dark:text-[#B4C5B9]">
                       {org.total_invernaderos ?? 0} invernaderos · {org.total_usuarios ?? 0} cuentas
                     </td>
-                    <td className="px-4 py-3">
+                    <td role="cell" data-label="Estado" className="px-4 py-3">
                       <span
                         className={`inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[11px] font-semibold ${
                           org.estado === 'ACTIVA'
@@ -357,7 +357,7 @@ export const SuperadminPlatformView: React.FC<SuperadminPlatformViewProps> = ({ 
                         {org.estado}
                       </span>
                     </td>
-                    <td className="px-4 py-3 text-right">
+                    <td role="cell" data-label="Acciones" className="px-4 py-3 text-right">
                       <button
                         type="button"
                         onClick={() => void handleToggleOrgStatus(org)}
@@ -369,7 +369,7 @@ export const SuperadminPlatformView: React.FC<SuperadminPlatformViewProps> = ({ 
                   </tr>
                 ))}
                 {orgs.length === 0 && (
-                  <tr>
+                  <tr role="row">
                     <td colSpan={5} className="px-4 py-8 text-center text-[#4F5D56] dark:text-[#B4C5B9]">
                       {loading ? 'Cargando organizaciones...' : 'No hay organizaciones registradas.'}
                     </td>

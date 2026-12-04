@@ -293,6 +293,21 @@ export const OperatorGreenhouseView: React.FC<OperatorGreenhouseViewProps> = ({
         }
       />
 
+      <section aria-label="Temperatura y humedad en tiempo real" className="grid grid-cols-1 md:grid-cols-2 gap-4">
+        <TemperatureKpiCard
+          snapshot={rf08Snapshot}
+          locationName={currentLocation.nombre}
+          streamConnected={streamConnected}
+          isStale={rf08Stale}
+        />
+        <HumidityKpiCard
+          snapshot={rf09Snapshot}
+          locationName={currentLocation.nombre}
+          streamConnected={streamConnected}
+          isStale={rf09Stale}
+        />
+      </section>
+
       <section className="grid grid-cols-1 md:grid-cols-2 gap-4">
         <StatKpiCard
           label="Estado ambiental"
@@ -334,21 +349,6 @@ export const OperatorGreenhouseView: React.FC<OperatorGreenhouseViewProps> = ({
             icon={<AlertTriangle className="w-4 h-4" />}
           />
         </div>
-      </section>
-
-      <section className="grid grid-cols-1 md:grid-cols-2 gap-4">
-        <TemperatureKpiCard
-          snapshot={rf08Snapshot}
-          locationName={currentLocation.nombre}
-          streamConnected={streamConnected}
-          isStale={rf08Stale}
-        />
-        <HumidityKpiCard
-          snapshot={rf09Snapshot}
-          locationName={currentLocation.nombre}
-          streamConnected={streamConnected}
-          isStale={rf09Stale}
-        />
       </section>
 
       {locationAlert ? (

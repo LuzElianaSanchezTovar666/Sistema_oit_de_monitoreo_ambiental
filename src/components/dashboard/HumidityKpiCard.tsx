@@ -97,7 +97,7 @@ export const HumidityKpiCard: React.FC<HumidityKpiCardProps> = React.memo(
 
     return (
       <div
-        className="h-full relative overflow-hidden bg-white dark:bg-[#1D2B23] rounded-2xl p-5 border border-[#C8DDE3] dark:border-[#35525C] shadow-[0_1px_3px_rgba(22,71,52,0.04)] flex flex-col justify-between gap-3 font-sans transition-colors duration-200 hover:border-[#43869A]/70"
+        className="h-full relative overflow-hidden bg-white dark:bg-[#1D2B23] rounded-2xl p-3 sm:p-5 border border-[#C8DDE3] dark:border-[#35525C] shadow-[0_1px_3px_rgba(22,71,52,0.04)] flex flex-col justify-between gap-3 font-sans transition-colors duration-200 hover:border-[#43869A]/70"
         aria-label={`Humedad relativa actual en ${locationName}`}
       >
         <div className={`absolute top-0 left-0 right-0 h-[3px] ${topBarClass}`} />
@@ -125,7 +125,7 @@ export const HumidityKpiCard: React.FC<HumidityKpiCardProps> = React.memo(
         <div className="relative flex flex-col items-center justify-center py-1">
           <svg
             viewBox="0 0 170 96"
-            className="w-full max-w-[214px] h-auto overflow-visible"
+            className="w-full max-w-[170px] sm:max-w-[214px] h-auto overflow-visible"
             role="progressbar"
             aria-valuemin={0}
             aria-valuemax={100}
@@ -155,7 +155,7 @@ export const HumidityKpiCard: React.FC<HumidityKpiCardProps> = React.memo(
           </svg>
 
           <div className="-mt-12 text-center">
-            <div className={`font-display text-[40px] font-bold tracking-tight tabular-nums leading-none ${valueColor}`}>
+            <div className={`font-display text-[32px] sm:text-[40px] font-bold tracking-tight tabular-nums leading-none ${valueColor}`}>
               {effectiveHum !== null ? effectiveHum.toFixed(1) : '--'}
               <span className="text-[19px] font-semibold text-[#356D7E] dark:text-[#60A5FA] ml-1">%</span>
             </div>

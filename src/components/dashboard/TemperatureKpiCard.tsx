@@ -102,7 +102,7 @@ export const TemperatureKpiCard: React.FC<TemperatureKpiCardProps> = React.memo(
 
     return (
       <div
-        className="h-full relative overflow-hidden bg-white dark:bg-[#1D2B23] rounded-2xl p-5 border border-[#EBD5C5] dark:border-[#5C4435] shadow-[0_1px_3px_rgba(22,71,52,0.04)] flex flex-col justify-between gap-3 font-sans transition-colors duration-200 hover:border-[#CB8054]/70"
+        className="h-full relative overflow-hidden bg-white dark:bg-[#1D2B23] rounded-2xl p-3 sm:p-5 border border-[#EBD5C5] dark:border-[#5C4435] shadow-[0_1px_3px_rgba(22,71,52,0.04)] flex flex-col justify-between gap-3 font-sans transition-colors duration-200 hover:border-[#CB8054]/70"
         aria-label={`Temperatura actual en ${locationName}`}
       >
         <div className={`absolute top-0 left-0 right-0 h-[3px] ${topBarClass}`} />
@@ -130,7 +130,7 @@ export const TemperatureKpiCard: React.FC<TemperatureKpiCardProps> = React.memo(
         <div className="relative flex flex-col items-center justify-center py-1">
           <svg
             viewBox="0 0 170 96"
-            className="w-full max-w-[214px] h-auto overflow-visible"
+            className="w-full max-w-[170px] sm:max-w-[214px] h-auto overflow-visible"
             role="progressbar"
             aria-valuemin={gauge.hasScale ? gauge.scaleMin : undefined}
             aria-valuemax={gauge.hasScale ? gauge.scaleMax : undefined}
@@ -160,7 +160,7 @@ export const TemperatureKpiCard: React.FC<TemperatureKpiCardProps> = React.memo(
           </svg>
 
           <div className="-mt-12 text-center">
-            <div className={`font-display text-[40px] font-bold tracking-tight tabular-nums leading-none ${valueColor}`}>
+            <div className={`font-display text-[32px] sm:text-[40px] font-bold tracking-tight tabular-nums leading-none ${valueColor}`}>
               {effectiveTemp !== null ? effectiveTemp.toFixed(1) : '--'}
               <span className="text-[19px] font-semibold text-[#B56537] dark:text-[#FB923C] ml-1">°C</span>
             </div>

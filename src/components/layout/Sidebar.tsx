@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useEffect, useRef } from 'react';
 import {
   LayoutDashboard,
   Cpu,
@@ -55,11 +55,23 @@ export const Sidebar: React.FC<SidebarProps> = ({
   onlineCount = null,
   isStreaming = true,
   simulatorEnabled,
-  collapsed = false,
+  collapsed: desktopCollapsed = false,
   onToggleCollapse,
   mobileOpen = false,
   onCloseMobile,
 }) => {
+  const collapsed = desktopCollapsed && !mobileOpen;
+  const closeButton = useRef<HTMLButtonElement>(null);
+
+  useEffect(() => {
+    if (!mobileOpen) return;
+    const trigger = document.activeElement;
+    closeButton.current?.focus();
+    return () => {
+      if (trigger instanceof HTMLElement && trigger.getClientRects().length) trigger.focus();
+    };
+  }, [mobileOpen]);
+
   const operatorGroups: NavGroupConfig[] = [
     {
       id: 'operator-main',
@@ -194,13 +206,17 @@ export const Sidebar: React.FC<SidebarProps> = ({
       )}
 
       <aside
+        id="simoa-console-sidebar"
+        onKeyDown={(event) => {
+          if (mobileOpen && event.key === 'Escape') onCloseMobile?.();
+        }}
         className={`${
-          mobileOpen ? 'fixed inset-y-0 left-0 z-50 flex' : 'hidden md:flex'
+          mobileOpen ? 'fixed inset-y-0 left-0 z-50 flex max-w-[calc(100vw-3rem)] md:static' : 'hidden md:flex'
         } ${
           collapsed ? 'md:w-[78px] px-2.5' : 'w-[268px] px-4'
         } shrink-0 bg-[#164734] text-[#EBF2E4] border-r border-[#738B59]/30 flex-col justify-between py-5 font-sans transition-all duration-200`}
       >
-        <div className="space-y-5 overflow-y-auto overflow-x-visible pr-0.5">
+        <div className="min-h-0 space-y-4 overflow-y-auto overscroll-contain pr-0.5">
           {/* Header & Collapse Toggle */}
           <div className={`flex items-center ${collapsed ? 'justify-center' : 'justify-between px-1.5'}`}>
             {!collapsed && (
@@ -226,8 +242,9 @@ export const Sidebar: React.FC<SidebarProps> = ({
               <button
                 type="button"
                 onClick={onCloseMobile}
+                ref={closeButton}
                 aria-label="Cerrar menú lateral"
-                className="md:hidden p-1.5 rounded-lg bg-white/10 text-white cursor-pointer"
+                className="grid size-11 place-items-center md:hidden rounded-lg bg-white/10 text-white cursor-pointer"
               >
                 <X className="w-4 h-4" />
               </button>
@@ -262,7 +279,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
                         aria-current={isActive ? 'page' : undefined}
                         className={`group relative w-full flex items-center ${
                           collapsed ? 'justify-center px-2' : 'justify-between px-3.5'
-                        } py-2.5 rounded-xl text-[13.5px] transition-colors duration-150 cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#A8C58F] ${
+                        } min-h-11 py-2.5 rounded-xl text-[13.5px] transition-colors duration-150 cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#A8C58F] ${
                           isActive
                             ? 'bg-[#F7F8F3] text-[#164734] font-bold'
                             : 'text-[#EBF2E4] font-medium hover:bg-white/10 hover:text-white'

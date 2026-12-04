@@ -422,8 +422,22 @@ export const LiveTelemetryView: React.FC<LiveTelemetryViewProps> = React.memo(({
         }
       />
 
-      {/* 2. Cuatro tarjetas compactas: Equipos, Sensores, Alertas, Mantenimientos */}
-      <section aria-label="Resumen operativo" className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-3.5">
+      <section aria-label="Temperatura y humedad en tiempo real" className="grid grid-cols-1 md:grid-cols-2 gap-4">
+        <TemperatureKpiCard
+          snapshot={rf08Snapshot}
+          locationName={currentLocation.nombre}
+          streamConnected={rf08StreamConnected}
+          isStale={rf08Stale || isDeviceUnavailable(rf08Snapshot?.dispositivo_id)}
+        />
+        <HumidityKpiCard
+          snapshot={rf09Snapshot}
+          locationName={currentLocation.nombre}
+          streamConnected={rf08StreamConnected}
+          isStale={rf09Stale || isDeviceUnavailable(rf09Snapshot?.dispositivo_id)}
+        />
+      </section>
+
+      <section aria-label="Resumen operativo" className="grid grid-cols-2 xl:grid-cols-4 gap-2.5 sm:gap-3.5">
         <div
           role="button"
           tabIndex={0}
@@ -504,7 +518,7 @@ export const LiveTelemetryView: React.FC<LiveTelemetryViewProps> = React.memo(({
           className={canAccessTab(userRole, 'maintenance') ? 'cursor-pointer focus:outline-none' : undefined}
         >
           <StatKpiCard
-            label="Mantenimientos"
+            label="Mantenimiento"
             value={maintenanceStats ? maintenanceStats.pendientes : '—'}
             subtitle={
               maintenanceStats
@@ -520,20 +534,6 @@ export const LiveTelemetryView: React.FC<LiveTelemetryViewProps> = React.memo(({
       </section>
 
       {/* 3. Protagonistas: Indicadores semicirculares de Temperatura y Humedad en tiempo real */}
-      <section aria-label="Temperatura y humedad en tiempo real" className="grid grid-cols-1 md:grid-cols-2 gap-4">
-        <TemperatureKpiCard
-          snapshot={rf08Snapshot}
-          locationName={currentLocation.nombre}
-          streamConnected={rf08StreamConnected}
-          isStale={rf08Stale || isDeviceUnavailable(rf08Snapshot?.dispositivo_id)}
-        />
-        <HumidityKpiCard
-          snapshot={rf09Snapshot}
-          locationName={currentLocation.nombre}
-          streamConnected={rf08StreamConnected}
-          isStale={rf09Stale || isDeviceUnavailable(rf09Snapshot?.dispositivo_id)}
-        />
-      </section>
 
       {/* 4. Única alerta de mayor prioridad (solo cuando existen alertas abiertas) */}
       {topPriorityAlert && (

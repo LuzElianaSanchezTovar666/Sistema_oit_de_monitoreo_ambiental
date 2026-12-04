@@ -32,6 +32,7 @@ interface NavbarProps {
   isStreaming: boolean;
   onToggleStreaming?: () => void;
   onBackToLanding: () => void;
+  mobileSidebarOpen?: boolean;
   onOpenMobileSidebar?: () => void;
   subOptions?: ModuleSubOption[];
   activeSubOption?: string;
@@ -66,6 +67,7 @@ export const Navbar: React.FC<NavbarProps> = ({
   onToggleStreaming,
   onBackToLanding,
   activeTab,
+  mobileSidebarOpen = false,
   onOpenMobileSidebar,
   subOptions,
   activeSubOption,
@@ -90,17 +92,19 @@ export const Navbar: React.FC<NavbarProps> = ({
   };
 
   return (
-    <div className="sticky top-0 z-30 font-sans">
+    <div className="simoa-console-header sticky top-0 z-30 font-sans">
       {/* Top Navigation — AgroTech Ivory/White & Deep Forest Dark */}
-      <header className="flex items-center justify-between gap-4 px-4 sm:px-6 h-[72px] bg-white/95 dark:bg-[#1D2B23]/95 backdrop-blur-md border-b border-[#D5DDD0] dark:border-[#35483C] transition-colors duration-200">
+      <header className="flex items-center justify-between gap-1.5 px-3 sm:px-6 h-16 sm:h-[72px] bg-white/95 dark:bg-[#1D2B23]/95 backdrop-blur-md border-b border-[#D5DDD0] dark:border-[#35483C] transition-colors duration-200">
         {/* Left: Mobile Sidebar Toggle + Brand Logo + Active Module Title */}
-        <div className="flex items-center gap-3 min-w-0">
+        <div className="flex items-center gap-1.5 sm:gap-3 min-w-0">
           {onOpenMobileSidebar && (
             <button
               type="button"
               onClick={onOpenMobileSidebar}
               aria-label="Abrir menú lateral"
-              className="md:hidden p-2 rounded-lg border border-[#D5DDD0] dark:border-[#35483C] bg-[#F7F8F3] dark:bg-[#24372C] text-[#26332D] dark:text-[#EDF2E9] cursor-pointer"
+              aria-expanded={mobileSidebarOpen}
+              aria-controls="simoa-console-sidebar"
+              className="grid size-11 shrink-0 place-items-center md:hidden rounded-lg border border-[#D5DDD0] dark:border-[#35483C] bg-[#F7F8F3] dark:bg-[#24372C] text-[#26332D] dark:text-[#EDF2E9] cursor-pointer"
             >
               <Menu className="w-4 h-4" />
             </button>
@@ -112,7 +116,7 @@ export const Navbar: React.FC<NavbarProps> = ({
             className="flex items-center gap-2.5 focus:outline-none cursor-pointer group shrink-0"
           >
             <SimoaLogo
-              className="w-[126px] sm:w-[144px] h-auto object-contain transition-transform duration-150 group-hover:scale-[1.02]"
+              className="w-[clamp(4.375rem,22vw,7.875rem)] sm:w-[144px] h-auto object-contain transition-transform duration-150 group-hover:scale-[1.02]"
             />
           </button>
 
@@ -130,7 +134,7 @@ export const Navbar: React.FC<NavbarProps> = ({
         {subOptions && subOptions.length > 0 && onSelectSubOption ? (
           <nav
             aria-label="Subopciones del módulo"
-            className="hidden lg:flex items-center gap-1 bg-garden-mint p-1 rounded-full border border-garden-border"
+            className="simoa-module-nav flex flex-wrap items-center gap-1 bg-garden-mint p-1 border border-garden-border xl:rounded-full"
           >
             {subOptions.map((sub) => {
               const isSubActive = activeSubOption === sub.id;
@@ -139,7 +143,8 @@ export const Navbar: React.FC<NavbarProps> = ({
                   key={sub.id}
                   type="button"
                   onClick={() => onSelectSubOption(sub.id)}
-                  className={`px-3.5 py-1.5 rounded-full text-[12px] transition-all whitespace-nowrap cursor-pointer ${
+                  aria-current={isSubActive ? 'page' : undefined}
+                  className={`min-h-10 px-3 py-1.5 rounded-full text-xs transition-all cursor-pointer ${
                     isSubActive
                       ? 'bg-brand-forest text-white font-semibold shadow-xs'
                       : 'text-brand-forest font-medium hover:bg-white'
@@ -153,7 +158,7 @@ export const Navbar: React.FC<NavbarProps> = ({
         ) : null}
 
         {/* Right: Actions & Authenticated Profile */}
-        <div className="flex items-center gap-2 sm:gap-2.5 shrink-0">
+        <div className="simoa-console-actions flex items-center gap-1 sm:gap-2.5 shrink-0">
           {hasSimulatedData && (
             <span
               role="status"
@@ -209,7 +214,7 @@ export const Navbar: React.FC<NavbarProps> = ({
           <ThemeToggle />
 
           {/* Authenticated User Badge */}
-          <div className="flex items-center gap-2 px-3 py-1.5 rounded-full border border-[#C8E6C9] dark:border-[#35483C] bg-[#F2F8F4] dark:bg-[#24372C]">
+          <div className="hidden sm:flex items-center gap-2 px-3 py-1.5 rounded-full border border-[#C8E6C9] dark:border-[#35483C] bg-[#F2F8F4] dark:bg-[#24372C]">
             <div className="w-7 h-7 rounded-full bg-[#1B5E20] dark:bg-[#A8C58F] flex items-center justify-center font-bold text-[12px] text-white dark:text-[#141D19] shrink-0">
               {currentUser.nombre.charAt(0)}
             </div>
@@ -228,6 +233,7 @@ export const Navbar: React.FC<NavbarProps> = ({
           <button
             onClick={onLogout}
             title="Cerrar sesión"
+            aria-label="Cerrar sesión"
             className="flex items-center gap-1.5 px-3 py-1.5 rounded-full border border-[#C8E6C9] dark:border-[#35483C] bg-white dark:bg-[#24372C] text-[#1B5E20] dark:text-[#EDF2E9] hover:bg-[#E8F5E9] dark:hover:bg-[#2D4336] text-[12px] font-medium transition-colors cursor-pointer"
           >
             <LogOut className="w-3.5 h-3.5" />

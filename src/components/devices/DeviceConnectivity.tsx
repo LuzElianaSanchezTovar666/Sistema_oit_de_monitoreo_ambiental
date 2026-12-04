@@ -1,3 +1,4 @@
+import { ResponsiveFilters } from '../common/ResponsiveFilters';
 import React, { useState, useMemo } from 'react';
 import {
   AlertTriangle,
@@ -261,70 +262,72 @@ export function DeviceConnectivityPanel({
 
       {/* Barra de Filtros Rápidos */}
       {stats && (
-        <div
-          role="toolbar"
-          aria-label="Filtros rápidos de conectividad"
-          className="flex flex-wrap items-center gap-1.5 text-xs"
-        >
-          <span className="text-slate-500 text-[11px] font-semibold mr-1 flex items-center gap-1">
-            <Filter className="w-3.5 h-3.5" aria-hidden="true" /> Filtrar:
-          </span>
-          <button
-            type="button"
-            onClick={() => setFilterMode('ALL')}
-            className={`px-3 py-1 rounded-full font-semibold transition-colors cursor-pointer border ${
-              filterMode === 'ALL'
-                ? 'bg-[#164734] dark:bg-[#A8C58F] text-white dark:text-[#141D19] border-[#164734] dark:border-[#A8C58F]'
-                : 'bg-slate-100 dark:bg-[#283A30] text-slate-700 dark:text-[#B8C9BE] border-slate-200 dark:border-[#35483C] hover:bg-slate-200 dark:hover:bg-[#31473B]'
-            }`}
+        <ResponsiveFilters>
+          <div
+            role="toolbar"
+            aria-label="Filtros rápidos de conectividad"
+            className="flex flex-wrap items-center gap-1.5 text-xs"
           >
-            Todos ({devices?.length ?? 0})
-          </button>
-          <button
-            type="button"
-            onClick={() => setFilterMode('ONLINE')}
-            className={`px-3 py-1 rounded-full font-semibold transition-colors cursor-pointer border ${
-              filterMode === 'ONLINE'
-                ? 'bg-emerald-600 dark:bg-[#4ADE80] text-white dark:text-[#141D19] border-emerald-600 dark:border-[#4ADE80]'
-                : 'bg-slate-100 dark:bg-[#283A30] text-slate-700 dark:text-[#B8C9BE] border-slate-200 dark:border-[#35483C] hover:bg-slate-200 dark:hover:bg-[#31473B]'
-            }`}
-          >
-            Conectados ({stats.online})
-          </button>
-          <button
-            type="button"
-            onClick={() => setFilterMode('OFFLINE')}
-            className={`px-3 py-1 rounded-full font-semibold transition-colors cursor-pointer border ${
-              filterMode === 'OFFLINE'
-                ? 'bg-red-600 dark:bg-[#F87171] text-white dark:text-[#141D19] border-red-600 dark:border-[#F87171]'
-                : 'bg-red-50 dark:bg-[#F87171]/15 text-red-700 dark:text-[#F87171] border-red-200 dark:border-[#F87171]/30 hover:bg-red-100 dark:hover:bg-[#F87171]/25'
-            }`}
-          >
-            Desconectados ({stats.offline})
-          </button>
-          <button
-            type="button"
-            onClick={() => setFilterMode('WARNING')}
-            className={`px-3 py-1 rounded-full font-semibold transition-colors cursor-pointer border ${
-              filterMode === 'WARNING'
-                ? 'bg-amber-500 dark:bg-[#FBBF24] text-white dark:text-[#141D19] border-amber-500 dark:border-[#FBBF24]'
-                : 'bg-amber-50 dark:bg-[#FBBF24]/15 text-amber-800 dark:text-[#FBBF24] border-amber-200 dark:border-[#FBBF24]/30 hover:bg-amber-100 dark:hover:bg-[#FBBF24]/25'
-            }`}
-          >
-            Advertencia / Error ({stats.warning + stats.errorCnt})
-          </button>
-          <button
-            type="button"
-            onClick={() => setFilterMode('WEAK_SIGNAL')}
-            className={`px-3 py-1 rounded-full font-semibold transition-colors cursor-pointer border ${
-              filterMode === 'WEAK_SIGNAL'
-                ? 'bg-amber-600 dark:bg-[#FBBF24] text-white dark:text-[#141D19] border-amber-600 dark:border-[#FBBF24]'
-                : 'bg-slate-100 dark:bg-[#283A30] text-slate-700 dark:text-[#B8C9BE] border-slate-200 dark:border-[#35483C] hover:bg-slate-200 dark:hover:bg-[#31473B]'
-            }`}
-          >
-            Señal Débil &lt; -80 dBm ({stats.weakSignal})
-          </button>
-        </div>
+            <span className="text-slate-500 text-[11px] font-semibold mr-1 flex items-center gap-1">
+              <Filter className="w-3.5 h-3.5" aria-hidden="true" /> Filtrar:
+            </span>
+            <button
+              type="button"
+              onClick={() => setFilterMode('ALL')}
+              className={`px-3 py-1 rounded-full font-semibold transition-colors cursor-pointer border ${
+                filterMode === 'ALL'
+                  ? 'bg-[#164734] dark:bg-[#A8C58F] text-white dark:text-[#141D19] border-[#164734] dark:border-[#A8C58F]'
+                  : 'bg-slate-100 dark:bg-[#283A30] text-slate-700 dark:text-[#B8C9BE] border-slate-200 dark:border-[#35483C] hover:bg-slate-200 dark:hover:bg-[#31473B]'
+              }`}
+            >
+              Todos ({devices?.length ?? 0})
+            </button>
+            <button
+              type="button"
+              onClick={() => setFilterMode('ONLINE')}
+              className={`px-3 py-1 rounded-full font-semibold transition-colors cursor-pointer border ${
+                filterMode === 'ONLINE'
+                  ? 'bg-emerald-600 dark:bg-[#4ADE80] text-white dark:text-[#141D19] border-emerald-600 dark:border-[#4ADE80]'
+                  : 'bg-slate-100 dark:bg-[#283A30] text-slate-700 dark:text-[#B8C9BE] border-slate-200 dark:border-[#35483C] hover:bg-slate-200 dark:hover:bg-[#31473B]'
+              }`}
+            >
+              Conectados ({stats.online})
+            </button>
+            <button
+              type="button"
+              onClick={() => setFilterMode('OFFLINE')}
+              className={`px-3 py-1 rounded-full font-semibold transition-colors cursor-pointer border ${
+                filterMode === 'OFFLINE'
+                  ? 'bg-red-600 dark:bg-[#F87171] text-white dark:text-[#141D19] border-red-600 dark:border-[#F87171]'
+                  : 'bg-red-50 dark:bg-[#F87171]/15 text-red-700 dark:text-[#F87171] border-red-200 dark:border-[#F87171]/30 hover:bg-red-100 dark:hover:bg-[#F87171]/25'
+              }`}
+            >
+              Desconectados ({stats.offline})
+            </button>
+            <button
+              type="button"
+              onClick={() => setFilterMode('WARNING')}
+              className={`px-3 py-1 rounded-full font-semibold transition-colors cursor-pointer border ${
+                filterMode === 'WARNING'
+                  ? 'bg-amber-500 dark:bg-[#FBBF24] text-white dark:text-[#141D19] border-amber-500 dark:border-[#FBBF24]'
+                  : 'bg-amber-50 dark:bg-[#FBBF24]/15 text-amber-800 dark:text-[#FBBF24] border-amber-200 dark:border-[#FBBF24]/30 hover:bg-amber-100 dark:hover:bg-[#FBBF24]/25'
+              }`}
+            >
+              Advertencia / Error ({stats.warning + stats.errorCnt})
+            </button>
+            <button
+              type="button"
+              onClick={() => setFilterMode('WEAK_SIGNAL')}
+              className={`px-3 py-1 rounded-full font-semibold transition-colors cursor-pointer border ${
+                filterMode === 'WEAK_SIGNAL'
+                  ? 'bg-amber-600 dark:bg-[#FBBF24] text-white dark:text-[#141D19] border-amber-600 dark:border-[#FBBF24]'
+                  : 'bg-slate-100 dark:bg-[#283A30] text-slate-700 dark:text-[#B8C9BE] border-slate-200 dark:border-[#35483C] hover:bg-slate-200 dark:hover:bg-[#31473B]'
+              }`}
+            >
+              Señal Débil &lt; -80 dBm ({stats.weakSignal})
+            </button>
+          </div>
+        </ResponsiveFilters>
       )}
 
       {/* Lista de Nodos */}

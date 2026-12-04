@@ -766,6 +766,7 @@ export default function App() {
               isStreaming={isStreaming}
               onToggleStreaming={FIELD_SIMULATOR_ENABLED ? () => setIsStreaming(!isStreaming) : undefined}
               onBackToLanding={() => setViewMode('landing')}
+              mobileSidebarOpen={mobileSidebarOpen}
               onOpenMobileSidebar={() => setMobileSidebarOpen(true)}
               hasSimulatedData={Boolean(
                 connectivity?.some((d) => d.id_dispositivo.startsWith('demo-'))
@@ -791,8 +792,8 @@ export default function App() {
               />
 
               {/* Content Viewport */}
-              <main className="console-content flex-1 overflow-y-auto p-4 sm:p-6 lg:p-7">
-                <div key={activeTab} className="max-w-[1520px] mx-auto w-full space-y-6 simoa-module-enter">
+              <main className="console-content min-w-0 flex-1 overflow-y-auto p-3 sm:p-5 lg:p-7">
+                <div key={activeTab} className="max-w-[1520px] mx-auto w-full min-w-0 space-y-4 sm:space-y-6 simoa-module-enter">
                 {skeletonMode ? (
                   <div className="space-y-6">
                     <div className="flex justify-between items-center pb-2">
@@ -1004,7 +1005,7 @@ export default function App() {
       {liveAlertBanner && (
         <div
           role="alert"
-          className="fixed top-20 right-4 sm:right-6 z-50 max-w-md rounded-[20px] border border-[#d3b76b] dark:border-[#FCD34D]/40 bg-[#fffdf7]/95 dark:bg-[#1D2B23]/95 text-[var(--text-primary)] p-4 shadow-[0_12px_36px_rgba(18,55,41,0.16)] dark:shadow-[0_12px_36px_rgba(0,0,0,0.45)] backdrop-blur-md transition-all font-sans simoa-module-enter"
+          className="fixed top-20 right-3 left-3 sm:left-auto sm:right-6 z-50 max-w-md rounded-[20px] border border-[#d3b76b] dark:border-[#FCD34D]/40 bg-[#fffdf7]/95 dark:bg-[#1D2B23]/95 text-[var(--text-primary)] p-4 shadow-[0_12px_36px_rgba(18,55,41,0.16)] dark:shadow-[0_12px_36px_rgba(0,0,0,0.45)] backdrop-blur-md transition-all font-sans simoa-module-enter"
         >
           <div className="flex items-start gap-3">
             <AlertOctagon className="w-5 h-5 text-[var(--text-danger)] shrink-0 mt-0.5" />
@@ -1064,7 +1065,7 @@ export default function App() {
       {toastMessage && (
         <div
           role="status"
-          className={`fixed bottom-6 right-4 sm:right-6 z-50 flex items-center gap-3 px-5 py-3 rounded-2xl border text-[13px] font-medium shadow-[0_10px_28px_rgba(18,55,41,0.14)] dark:shadow-[0_10px_28px_rgba(0,0,0,0.45)] simoa-module-enter font-sans ${
+          className={`fixed bottom-6 right-3 left-3 sm:left-auto sm:right-6 z-50 flex items-center gap-3 px-5 py-3 rounded-2xl border text-[13px] font-medium shadow-[0_10px_28px_rgba(18,55,41,0.14)] dark:shadow-[0_10px_28px_rgba(0,0,0,0.45)] simoa-module-enter font-sans ${
             toastType === 'success'
               ? 'bg-[#fafbf6] dark:bg-[#1D2B23] border-[#78987e] dark:border-[#86EFAC]/40 text-[var(--text-primary)]'
               : 'bg-[#fffafa] dark:bg-[#1D2B23] border-[#e2a6ac] dark:border-[#FCA5A5]/40 text-[var(--text-danger)]'
