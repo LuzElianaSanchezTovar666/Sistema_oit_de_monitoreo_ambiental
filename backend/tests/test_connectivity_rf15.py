@@ -102,7 +102,8 @@ def packet(device_id, captured, *, heartbeat=False, retained=False, **overrides)
     data = {"codigo": device_id, "timestamp": captured.isoformat()}
     data.update({"mqtt_client_id": f"client-{device_id}"} if heartbeat else {"temperatura": 22.5, "humedad": 55.0})
     data.update(overrides)
-    topic = f"simoa/dispositivos/{device_id}/" + ("heartbeat" if heartbeat else "telemetria")
+    dev_ns = os.environ.get("SIMOA_MQTT_DEVICE_NS", "dispositivos")
+    topic = f"simoa/{dev_ns}/{device_id}/" + ("heartbeat" if heartbeat else "telemetria")
     return SimpleNamespace(topic=topic, payload=json.dumps(data).encode(), retain=retained)
 
 

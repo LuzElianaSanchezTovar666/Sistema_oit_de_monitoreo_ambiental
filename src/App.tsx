@@ -366,6 +366,14 @@ export default function App() {
     [currentUser, showToast]
   );
 
+  const handleOpenAlertDetail = useCallback(
+    (alert: Alerta) => {
+      setSelectedAlertForModal(alert);
+      handleAuthorizedTabChange('alerts');
+    },
+    [handleAuthorizedTabChange]
+  );
+
   // Web Audio Beeper for alerts
   const playAlertSound = useCallback(() => {
     try {
@@ -595,6 +603,9 @@ export default function App() {
   // RF-14: Actualización de estado confirmada desde MySQL
   const handleAlertUpdated = useCallback((updated: LiveAlertRecord) => {
     setAlerts((prev) => mergeAlertsDeduplicated(prev, [updated]));
+    setLiveAlertBanner((curr) =>
+      curr && curr.id_alerta === updated.id_alerta && updated.estado === 'RESUELTA' ? null : curr
+    );
   }, []);
 
   // Handler: Add to DLQ (Escenario B)
@@ -757,7 +768,7 @@ export default function App() {
                           selectedLocationId={selectedLocationId}
                           onSelectLocation={setSelectedLocationId}
                           activeAlerts={alerts}
-                          onOpenAlertModal={setSelectedAlertForModal}
+                          onOpenAlertModal={handleOpenAlertDetail}
                           onNavigateTab={handleAuthorizedTabChange}
                         />
                       ) : (
@@ -767,7 +778,7 @@ export default function App() {
                           onSelectLocation={setSelectedLocationId}
                           connectivity={connectivity}
                           activeAlerts={alerts}
-                          onOpenAlertModal={setSelectedAlertForModal}
+                          onOpenAlertModal={handleOpenAlertDetail}
                           userRole={currentUser.rol}
                           onNavigateTab={handleAuthorizedTabChange}
                         />
@@ -939,13 +950,13 @@ export default function App() {
               </p>
               <p className="text-[11px] text-[var(--text-secondary)]">
                 {liveAlertBanner.ubicacion_nombre || liveAlertBanner.ubicacion_id} ·{' '}
-                <span className="text-[var(--text-link)] font-mono font-medium">{liveAlertBanner.sensor_identificador || liveAlertBanner.sensor_id}</span>
+                <span className="text-[var(--text-link)] font-medium">{liveAlertBanner.sensor_nombre || liveAlertBanner.sensor_identificador || liveAlertBanner.sensor_id}</span>
               </p>
               <div className="flex items-center gap-2 pt-1">
                 <button
                   type="button"
                   onClick={() => {
-                    handleAuthorizedTabChange('alerts');
+                    handleOpenAlertDetail(liveAlertBanner);
                     setLiveAlertBanner(null);
                   }}
                   className="text-[11px] font-semibold text-[var(--text-link)] hover:underline cursor-pointer"

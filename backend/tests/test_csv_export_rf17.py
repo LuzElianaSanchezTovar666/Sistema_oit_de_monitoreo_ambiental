@@ -183,7 +183,7 @@ def test_csv_export_structure_bom_and_injection(rf17_test_context):
 
 def test_csv_export_date_validation_400():
     client = TestClient(app)
-    _ensure_user_and_login(client, "supervisor_rf17@simoa.com", "Supervisor", "Super RF17")
+    _ensure_user_and_login(client, "operador_csv17@simoa.com", "Operador", "Operador RF17")
 
     resp = client.post(
         "/api/mediciones/exportar/csv",
@@ -195,7 +195,7 @@ def test_csv_export_date_validation_400():
 
 def test_csv_export_empty_dataset_404():
     client = TestClient(app)
-    _ensure_user_and_login(client, "tecnico_rf17@simoa.com", "Técnico", "Tec RF17")
+    _ensure_user_and_login(client, "operador_empty17@simoa.com", "Operador", "Operador Empty RF17")
 
     resp = client.post(
         "/api/mediciones/exportar/csv",

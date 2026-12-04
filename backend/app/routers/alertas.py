@@ -6,7 +6,7 @@ from fastapi import APIRouter, Depends, Query, Request
 from fastapi.responses import StreamingResponse
 from pydantic import BaseModel, Field
 
-from ..dependencies import require_roles
+from ..dependencies import get_tenant_context
 from ..services.alerts_service import (
     alert_stream_broadcaster,
     alerts_service,
@@ -16,6 +16,7 @@ from ..services.alerts_service import (
     list_alertas_paginated,
     transition_alerta_estado,
 )
+from ..services.tenant_service import TenantContext
 
 router = APIRouter(prefix="/api/alertas", tags=["alertas-rf13-rf14"])
 
@@ -42,9 +43,7 @@ def get_alertas(
     page: int = Query(default=1, ge=1),
     page_size: int = Query(default=10, ge=1, le=100),
     limit: Optional[int] = Query(default=None, ge=1, le=500),
-    _current_user: Dict[str, Any] = Depends(
-        require_roles("Administrador", "Operador")
-    ),
+    ctx: TenantContext = Depends(get_tenant_context),
 ) -> Dict[str, Any]:
     effective_page_size = limit if limit is not None else page_size
     return list_alertas_paginated(
@@ -59,14 +58,15 @@ def get_alertas(
         search=search,
         page=page,
         page_size=effective_page_size,
+        organizacion_id=ctx.organizacion_id,
+        invernadero_ids=ctx.allowed_greenhouse_list(),
+        include_simulated=ctx.include_simulated,
     )
 
 
 @router.get("/estado-servicio")
 def get_alertas_service_status(
-    _current_user: Dict[str, Any] = Depends(
-        require_roles("Administrador", "Operador")
-    ),
+    _ctx: TenantContext = Depends(get_tenant_context),
 ) -> Dict[str, Any]:
     return alerts_service.get_stats()
 
@@ -74,12 +74,16 @@ def get_alertas_service_status(
 @router.get("/stream")
 async def stream_alertas(
     request: Request,
-    _current_user: Dict[str, Any] = Depends(
-        require_roles("Administrador", "Operador")
-    ),
+    ctx: TenantContext = Depends(get_tenant_context),
 ) -> StreamingResponse:
     """Canal SSE autenticado para alertas automáticas RF-13 y actualizaciones de estado RF-14."""
-    initial_alerts = list_alertas(limit=50)
+    allowed_gh = ctx.allowed_greenhouse_list()
+    initial_alerts = list_alertas(
+        limit=50,
+        organizacion_id=ctx.organizacion_id,
+        invernadero_ids=allowed_gh,
+        include_simulated=ctx.include_simulated,
+    )
     loop = asyncio.get_running_loop()
     q = alert_stream_broadcaster.subscribe(loop)
 
@@ -91,6 +95,14 @@ async def stream_alertas(
                     break
                 try:
                     alert_item = await asyncio.wait_for(q.get(), timeout=15.0)
+                    item_org = alert_item.get("organizacion_id")
+                    if item_org != ctx.organizacion_id:
+                        continue
+                    if not ctx.include_simulated and alert_item.get("es_simulado"):
+                        continue
+                    item_gh = alert_item.get("invernadero_id")
+                    if not ctx.can_access_invernadero(item_gh):
+                        continue
                     ev_name = alert_item.get("event_type") or "alerta"
                     yield f"event: {ev_name}\ndata: {json.dumps(alert_item, ensure_ascii=False)}\n\n"
                 except asyncio.TimeoutError:
@@ -112,21 +124,29 @@ async def stream_alertas(
 @router.get("/{alerta_id}")
 def get_alerta_detalle(
     alerta_id: str,
-    _current_user: Dict[str, Any] = Depends(
-        require_roles("Administrador", "Operador")
-    ),
+    ctx: TenantContext = Depends(get_tenant_context),
 ) -> Dict[str, Any]:
-    return {"alerta": get_alerta_by_id(alerta_id)}
+    return {
+        "alerta": get_alerta_by_id(
+            alerta_id,
+            organizacion_id=ctx.organizacion_id,
+            invernadero_ids=ctx.allowed_greenhouse_list(),
+            include_simulated=ctx.include_simulated,
+        )
+    }
 
 
 @router.get("/{alerta_id}/historial")
 def get_alerta_audit_historial(
     alerta_id: str,
-    _current_user: Dict[str, Any] = Depends(
-        require_roles("Administrador", "Operador")
-    ),
+    ctx: TenantContext = Depends(get_tenant_context),
 ) -> Dict[str, Any]:
-    items = get_alerta_historial(alerta_id)
+    items = get_alerta_historial(
+        alerta_id,
+        organizacion_id=ctx.organizacion_id,
+        invernadero_ids=ctx.allowed_greenhouse_list(),
+        include_simulated=ctx.include_simulated,
+    )
     return {"alerta_id": alerta_id, "historial": items, "total": len(items)}
 
 
@@ -134,18 +154,31 @@ def get_alerta_audit_historial(
 def patch_alerta_estado(
     alerta_id: str,
     payload: AlertEstadoUpdateBody,
-    current_user: Dict[str, Any] = Depends(
-        require_roles("Administrador", "Operador")
-    ),
+    ctx: TenantContext = Depends(get_tenant_context),
 ) -> Dict[str, Any]:
+    existing = get_alerta_by_id(
+        alerta_id,
+        organizacion_id=ctx.organizacion_id,
+        invernadero_ids=ctx.allowed_greenhouse_list(),
+        include_simulated=ctx.include_simulated,
+    )
+    ctx.require_permission("puede_atender_avisos", existing.get("invernadero_id"))
     updated = transition_alerta_estado(
         alerta_id=alerta_id,
         estado_nuevo_raw=payload.estado_nuevo,
-        current_user=current_user,
+        current_user={
+            "id_usuario": ctx.user_id,
+            "user_id": ctx.user_id,
+            "correo": ctx.correo,
+            "nombre": ctx.nombre or ctx.correo,
+            "rol": ctx.rol,
+            "organizacion_id": ctx.organizacion_id,
+        },
         accion_correctiva=payload.accion_correctiva,
         causa_raiz=payload.causa_raiz,
         observaciones=payload.observaciones,
         expected_version=payload.expected_version,
+        organizacion_id=ctx.organizacion_id,
     )
     return {
         "message": f"Alerta actualizada a estado {updated['estado']} y registrada en bitácora.",

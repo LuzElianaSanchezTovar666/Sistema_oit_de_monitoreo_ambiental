@@ -4,6 +4,7 @@ from datetime import datetime, timezone
 import json
 import logging
 import math
+import os
 import queue
 import threading
 import time
@@ -23,8 +24,9 @@ from .time_sync import validate_telemetry_timestamp
 
 logger = logging.getLogger("simoa.mqtt")
 
-TOPIC_WILDCARD = "simoa/dispositivos/+/telemetria"
-HEARTBEAT_WILDCARD = "simoa/dispositivos/+/heartbeat"
+MQTT_DEVICE_NS = (os.environ.get("SIMOA_MQTT_DEVICE_NS") or "dispositivos").strip("/") or "dispositivos"
+TOPIC_WILDCARD = f"simoa/{MQTT_DEVICE_NS}/+/telemetria"
+HEARTBEAT_WILDCARD = f"simoa/{MQTT_DEVICE_NS}/+/heartbeat"
 RESERVED_PAYLOAD_KEYS = {"codigo", "timestamp", "sensor_id", "identificador", "unidades", "mqtt_client_id", "rssi", "rssi_dbm", "wifi_rssi", "simulado", "origen", "modelo", "escenario"}
 SENSITIVE_KEYS = ("password", "pass", "token", "secret", "authorization", "clave")
 MAX_DLQ_ROWS = 5000
@@ -52,6 +54,7 @@ class CachedDevice:
     mqtt_client_id: Optional[str] = None
     mqtt_topic: Optional[str] = None
     es_virtual: bool = False
+    organizacion_id: Optional[str] = None
 
 
 @dataclass
@@ -75,6 +78,7 @@ class NormalizedTelemetryEvent:
     rssi: Optional[int] = None
     simulado: bool = False
     origen: Optional[str] = None
+    organizacion_id: Optional[str] = None
 
 
 @dataclass
@@ -115,7 +119,7 @@ def _sanitize_payload_preview(raw_bytes: bytes) -> str:
 
 def _extract_topic_code(topic: str) -> Optional[str]:
     parts = topic.split("/")
-    if len(parts) != 4 or parts[0] != "simoa" or parts[1] != "dispositivos" or parts[3] not in ("telemetria", "heartbeat"):
+    if len(parts) != 4 or parts[0] != "simoa" or parts[1] != MQTT_DEVICE_NS or parts[3] not in ("telemetria", "heartbeat"):
         return None
     code = parts[2].strip()
     return code if code else None
@@ -181,7 +185,7 @@ class MetadataCache:
         with db_cursor() as cursor:
             cursor.execute(
                 """
-                SELECT id_dispositivo, codigo, nombre, estado, ubicacion_id, mqtt_client_id, mqtt_topic, es_virtual
+                SELECT id_dispositivo, codigo, nombre, estado, ubicacion_id, mqtt_client_id, mqtt_topic, es_virtual, organizacion_id
                 FROM dispositivos
                 WHERE codigo IS NOT NULL AND codigo <> ''
                 """
@@ -196,6 +200,7 @@ class MetadataCache:
                     mqtt_client_id=row.get("mqtt_client_id"),
                     mqtt_topic=row.get("mqtt_topic"),
                     es_virtual=bool(row.get("es_virtual", 0)),
+                    organizacion_id=row.get("organizacion_id"),
                 )
                 devices_by_id[dev.id_dispositivo] = dev
                 devices_by_code[dev.codigo] = dev
@@ -744,7 +749,7 @@ class MqttIngestionService:
             bool(device.es_virtual)
             and bool(payload.get("simulado", False))
             and str(payload.get("origen") or "").strip() == "sensor_virtual_nodered"
-            and device.mqtt_topic == f"simoa/dispositivos/{topic_code}/telemetria"
+            and device.mqtt_topic == f"simoa/{MQTT_DEVICE_NS}/{topic_code}/telemetria"
         )
 
         event = NormalizedTelemetryEvent(
@@ -764,8 +769,9 @@ class MqttIngestionService:
             unidades={k: enabled_vars[k] for k in magnitudes},
             connectivity_evidence=(trusted or virtual_trusted) and not retained,
             rssi=ev_rssi,
-            simulado=bool(payload.get("simulado", False)),
+            simulado=bool(payload.get("simulado", False)) or bool(device.es_virtual),
             origen=str(payload["origen"]).strip()[:64] if payload.get("origen") is not None else None,
+            organizacion_id=device.organizacion_id,
         )
 
         try:

@@ -5,7 +5,8 @@ from pydantic import BaseModel
 import pymysql
 
 from ..database import db_cursor
-from ..dependencies import require_roles
+from ..dependencies import get_tenant_context, require_permission
+from ..services.tenant_service import TenantContext
 
 router = APIRouter(prefix="/api", tags=["Recursos Protegidos SIMOA (RBAC)"])
 
@@ -29,64 +30,86 @@ class AlertConfigPayload(BaseModel):
 
 @router.get("/dashboard/summary")
 def get_dashboard_summary(
-    current_user: Dict[str, Any] = Depends(
-        require_roles("Administrador", "Operador")
-    ),
+    ctx: TenantContext = Depends(get_tenant_context),
 ) -> Dict[str, Any]:
     with db_cursor() as cursor:
-        cursor.execute("SELECT COUNT(*) AS total_dispositivos FROM dispositivos")
+        sim_filter = "" if ctx.include_simulated else " AND es_virtual = 0"
+        cursor.execute(
+            f"SELECT COUNT(*) AS total_dispositivos FROM dispositivos WHERE organizacion_id = %s{sim_filter}",
+            (ctx.organizacion_id,),
+        )
         row = cursor.fetchone()
     return {
         "status": "ok",
-        "usuario": current_user["nombre"],
-        "rol": current_user["rol"],
+        "usuario": ctx.nombre or ctx.correo,
+        "rol": ctx.rol,
+        "organizacion_id": ctx.organizacion_id,
         "total_dispositivos_mysql": int(row["total_dispositivos"]) if row else 0,
         "modulos_autorizados": {
-            "Administrador": ["dashboard", "devices", "locations", "sensors", "alerts", "analytics", "ai", "maintenance", "users"],
+            "Administrador": ["dashboard", "devices", "locations", "sensors", "alerts", "analytics", "ai", "maintenance", "users", "organization"],
             "Operador": ["dashboard", "devices", "locations", "sensors", "alerts", "analytics", "ai"],
-            "Técnico": ["dashboard", "devices", "locations", "sensors", "maintenance"],
-            "Supervisor": ["dashboard", "devices", "locations", "sensors", "alerts", "analytics", "ai"],
-        }.get(current_user["rol"], ["dashboard"]),
+        }.get(ctx.rol, ["dashboard"]),
     }
 
 
 @router.get("/devices")
 def list_devices(
-    current_user: Dict[str, Any] = Depends(
-        require_roles("Administrador", "Operador")
-    ),
+    ctx: TenantContext = Depends(get_tenant_context),
 ) -> Dict[str, Any]:
     with db_cursor() as cursor:
+        sim_filter = "" if ctx.include_simulated else " AND d.es_virtual = 0"
+        allowed_gh = ctx.allowed_greenhouse_list()
+        params: list[Any] = [ctx.organizacion_id]
+        gh_filter = ""
+        if allowed_gh is not None:
+            if not allowed_gh:
+                return {"rol": ctx.rol, "permiso": "lectura_dispositivos", "items": []}
+            placeholders = ", ".join(["%s"] * len(allowed_gh))
+            gh_filter = f" AND u.invernadero_id IN ({placeholders})"
+            params.extend(allowed_gh)
         cursor.execute(
-            """
-            SELECT id_dispositivo, nombre, mac_address, ubicacion_id, estado, firmware_version, observacion_tecnica
-            FROM dispositivos
-            ORDER BY id_dispositivo ASC
-            """
+            f"""
+            SELECT d.id_dispositivo, d.nombre, d.mac_address, d.ubicacion_id, d.estado,
+                   d.firmware_version, d.observacion_tecnica
+            FROM dispositivos d
+            LEFT JOIN ubicaciones u ON u.ubicacion_id = d.ubicacion_id
+            WHERE d.organizacion_id = %s{sim_filter}{gh_filter}
+            ORDER BY d.id_dispositivo ASC
+            """,
+            tuple(params),
         )
         items = cursor.fetchall()
-    return {"rol": current_user["rol"], "permiso": "lectura_dispositivos", "items": items}
+    return {"rol": ctx.rol, "permiso": "lectura_dispositivos", "items": items}
 
 
 @router.post("/devices", status_code=status.HTTP_201_CREATED)
 def create_device(
     payload: DeviceCreatePayload,
-    current_user: Dict[str, Any] = Depends(require_roles("Administrador")),
+    ctx: TenantContext = Depends(require_permission("puede_gestionar_dispositivos")),
 ) -> Dict[str, Any]:
     device_id = f"dev-{uuid.uuid4().hex[:8]}"
     try:
         with db_cursor() as cursor:
             cursor.execute(
+                "SELECT ubicacion_id, invernadero_id FROM ubicaciones WHERE ubicacion_id = %s AND organizacion_id = %s LIMIT 1",
+                (payload.ubicacion_id.strip(), ctx.organizacion_id),
+            )
+            ub = cursor.fetchone()
+            if ub is None:
+                raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Ubicación no encontrada.")
+            ctx.require_permission("puede_gestionar_dispositivos", ub.get("invernadero_id"))
+            cursor.execute(
                 """
-                INSERT INTO dispositivos (id_dispositivo, nombre, mac_address, ubicacion_id, creado_por)
-                VALUES (%s, %s, %s, %s, %s)
+                INSERT INTO dispositivos (id_dispositivo, organizacion_id, nombre, mac_address, ubicacion_id, creado_por)
+                VALUES (%s, %s, %s, %s, %s, %s)
                 """,
                 (
                     device_id,
+                    ctx.organizacion_id,
                     payload.nombre.strip(),
                     payload.mac_address.strip().upper(),
                     payload.ubicacion_id.strip(),
-                    current_user["correo"],
+                    ctx.correo,
                 ),
             )
     except pymysql.err.IntegrityError:
@@ -96,9 +119,9 @@ def create_device(
         )
 
     return {
-        "message": "Dispositivo registrado en MySQL por Administrador.",
+        "message": "Dispositivo registrado en MySQL.",
         "id_dispositivo": device_id,
-        "creado_por": current_user["correo"],
+        "creado_por": ctx.correo,
         "dispositivo": payload.model_dump(),
     }
 
@@ -107,48 +130,58 @@ def create_device(
 def update_device_technical(
     device_id: str,
     payload: DeviceTechnicalUpdatePayload,
-    current_user: Dict[str, Any] = Depends(require_roles("Administrador")),
+    ctx: TenantContext = Depends(require_permission("puede_gestionar_dispositivos")),
 ) -> Dict[str, Any]:
     with db_cursor() as cursor:
         cursor.execute(
             """
+            SELECT d.id_dispositivo, u.invernadero_id
+            FROM dispositivos d
+            LEFT JOIN ubicaciones u ON u.ubicacion_id = d.ubicacion_id
+            WHERE d.id_dispositivo = %s AND d.organizacion_id = %s
+            LIMIT 1
+            """,
+            (device_id, ctx.organizacion_id),
+        )
+        dev = cursor.fetchone()
+        if dev is None:
+            raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Dispositivo no encontrado.")
+        ctx.require_permission("puede_gestionar_dispositivos", dev.get("invernadero_id"))
+        cursor.execute(
+            """
             UPDATE dispositivos
             SET firmware_version = %s, observacion_tecnica = %s
-            WHERE id_dispositivo = %s
+            WHERE id_dispositivo = %s AND organizacion_id = %s
             """,
-            (payload.firmware_version.strip(), payload.observacion_tecnica.strip(), device_id),
+            (payload.firmware_version.strip(), payload.observacion_tecnica.strip(), device_id, ctx.organizacion_id),
         )
     return {
         "message": "Información técnica actualizada.",
         "device_id": device_id,
-        "actualizado_por": current_user["correo"],
-        "rol": current_user["rol"],
+        "actualizado_por": ctx.correo,
+        "rol": ctx.rol,
         "datos": payload.model_dump(),
     }
 
 
 @router.get("/measurements")
 def list_measurements(
-    current_user: Dict[str, Any] = Depends(
-        require_roles("Administrador", "Operador")
-    ),
+    ctx: TenantContext = Depends(get_tenant_context),
 ) -> Dict[str, Any]:
-    return {"rol": current_user["rol"], "permiso": "consulta_mediciones"}
+    return {"rol": ctx.rol, "permiso": "consulta_mediciones"}
 
 
 @router.get("/alerts")
 def list_alerts(
-    current_user: Dict[str, Any] = Depends(
-        require_roles("Administrador", "Operador")
-    ),
+    ctx: TenantContext = Depends(get_tenant_context),
 ) -> Dict[str, Any]:
-    return {"rol": current_user["rol"], "permiso": "consulta_alertas"}
+    return {"rol": ctx.rol, "permiso": "consulta_alertas"}
 
 
 @router.put("/alerts/config")
 def configure_alerts(
     payload: AlertConfigPayload,
-    current_user: Dict[str, Any] = Depends(require_roles("Administrador")),
+    ctx: TenantContext = Depends(require_permission("puede_configurar_condiciones")),
 ) -> Dict[str, Any]:
     if payload.temp_min >= payload.temp_max:
         raise HTTPException(
@@ -158,6 +191,21 @@ def configure_alerts(
     with db_cursor() as cursor:
         cursor.execute(
             """
+            SELECT s.id_sensor, u.invernadero_id
+            FROM sensores s
+            INNER JOIN dispositivos d ON d.id_dispositivo = s.dispositivo_id
+            LEFT JOIN ubicaciones u ON u.ubicacion_id = d.ubicacion_id
+            WHERE s.id_sensor = %s AND d.organizacion_id = %s
+            LIMIT 1
+            """,
+            (payload.sensor_id, ctx.organizacion_id),
+        )
+        sen = cursor.fetchone()
+        if sen is None:
+            raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Sensor no encontrado.")
+        ctx.require_permission("puede_configurar_condiciones", sen.get("invernadero_id"))
+        cursor.execute(
+            """
             INSERT INTO umbrales_alerta (sensor_id, temp_min, temp_max, actualizado_por)
             VALUES (%s, %s, %s, %s)
             ON DUPLICATE KEY UPDATE
@@ -165,20 +213,21 @@ def configure_alerts(
               temp_max = VALUES(temp_max),
               actualizado_por = VALUES(actualizado_por)
             """,
-            (payload.sensor_id, payload.temp_min, payload.temp_max, current_user["correo"]),
+            (payload.sensor_id, payload.temp_min, payload.temp_max, ctx.correo),
         )
     return {
-        "message": "Umbrales de alerta guardados en MySQL por Administrador.",
-        "configurado_por": current_user["correo"],
+        "message": "Umbrales de alerta guardados en MySQL.",
+        "configurado_por": ctx.correo,
         "config": payload.model_dump(),
     }
 
 
 @router.get("/reports/summary")
 def get_reports_summary(
-    current_user: Dict[str, Any] = Depends(require_roles("Administrador")),
+    ctx: TenantContext = Depends(get_tenant_context),
 ) -> Dict[str, Any]:
+    ctx.require_admin_or_support()
     return {
-        "rol": current_user["rol"],
+        "rol": ctx.rol,
         "permiso": "consulta_reportes_e_indicadores",
     }

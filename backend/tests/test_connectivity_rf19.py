@@ -16,7 +16,7 @@ from app.main import app
 from app.security import hash_password, login_rate_limiter
 from app.services import device_connectivity as connectivity
 
-RF19_USER = ("Tecnico RF19", "tecnico.rf19@simoa-ejemplo.org", "TecnicoPass123!", "Técnico", "activo")
+RF19_USER = ("Admin RF19", "admin.rf19@simoa-ejemplo.org", "AdminPass123!", "Administrador", "activo")
 
 
 @pytest.fixture(scope="module", autouse=True)
@@ -180,7 +180,7 @@ def test_rf19_resumen_conectividad_endpoint(rf19_environment):
             # env["offline"]: Forzar estado OFFLINE
             cursor.execute("UPDATE dispositivos SET estado = 'OFFLINE', ultimo_ping = %s, rssi_dbm = -75 WHERE id_dispositivo = %s", (now - timedelta(seconds=200), env["offline"]))
 
-        # 3. Consultar resumen autenticado como Técnico
+        # 3. Consultar resumen autenticado como Administrador
         token = get_auth_token(client)
         headers = {"Authorization": f"Bearer {token}"}
         resp = client.get("/api/dispositivos/resumen-conectividad", headers=headers)

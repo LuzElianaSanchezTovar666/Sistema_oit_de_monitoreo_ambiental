@@ -101,7 +101,9 @@ export const HumidityKpiCard: React.FC<HumidityKpiCardProps> = React.memo(
               <h3 className="font-display text-sm font-bold text-[#26332D] leading-tight">Humedad del Aire</h3>
               <p className="text-xs text-[#4F5D56] truncate mt-0.5" title={locationName}>
                 {snapshot?.ubicacion_nombre || locationName}
-                {snapshot?.sensor_identificador ? ` · ${snapshot.sensor_identificador}` : ''}
+                {(snapshot?.sensor_nombre || snapshot?.sensor_identificador)
+                  ? ` · ${snapshot.sensor_nombre || snapshot.sensor_identificador}`
+                  : ''}
               </p>
             </div>
           </div>

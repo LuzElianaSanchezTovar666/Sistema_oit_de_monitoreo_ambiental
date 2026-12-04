@@ -96,6 +96,8 @@ export interface Alerta {
   medicion_id?: string;
   dispositivo_id: string;
   sensor_id: string;
+  sensor_identificador?: string | null;
+  sensor_nombre?: string | null;
   ubicacion_id: string;
   tipo: 'LIMITE_SUPERADO' | 'ANOMALIA_IA' | 'DISPOSITIVO_OFFLINE' | 'ERROR_PAYLOAD';
   mensaje: string;

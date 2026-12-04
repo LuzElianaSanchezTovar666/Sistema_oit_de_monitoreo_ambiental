@@ -409,6 +409,7 @@ export interface FichaSensorDTO {
   id_sensor: string;
   dispositivo_id: string;
   identificador: string;
+  nombre?: string | null;
   modelo: 'DHT22' | 'BME280' | 'SHT31';
   variables_medidas: Array<VariableMedida | string>;
   fecha_instalacion: string;

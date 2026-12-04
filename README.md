@@ -21,7 +21,7 @@ Plataforma web de monitoreo ambiental exclusiva para invernaderos y sus zonas in
    - `NODERED_MQTT_USER`, `NODERED_MQTT_PASS` (credenciales del simulador Node-RED con ACL de publicación)
    - `SIMOA_SIMULATOR_TOKEN` (token interno entre FastAPI y Node-RED)
    - `ADMIN_INIT_NAME`, `ADMIN_INIT_EMAIL`, `ADMIN_INIT_PASSWORD` (mínimo 8 caracteres)
-2. Todos los servicios internos (`db`, `mosquitto`, `backend`, `node-red`, `frontend`) se comunican mediante la red privada `simoa-net` usando DNS interno de Docker (`db:3306`, `mosquitto:1883`, `backend:8000`, `node-red:1880`), sin exponer MariaDB ni Mosquitto al exterior.
+2. Todos los servicios internos (`db`, `mosquitto`, `backend`, `node-red`, `frontend`) se comunican mediante la red privada `simoa-net` usando DNS interno de Docker (`db:3306`, `mosquitto:1883`, `backend:8000`, `node-red:1880`), sin exponer MySQL 8.4 ni Mosquitto al exterior.
 
 ---
 
@@ -33,7 +33,7 @@ Desde la raíz del proyecto:
 
 \\ash
 cp .env.example .env   # en Windows CMD: copy .env.example .env
-docker compose up -d --build
+docker compose -p sistema_oit_de_monitoreo_ambiental up -d --build
 \
 Comandos operativos frecuentes:
 
@@ -149,8 +149,8 @@ Los cuatro roles pueden consultar el inventario. Las altas, actualizaciones y ba
 | GET | `/api/ia/diagnostico`, `/api/ia/metricas` | Consulta diagnósticos de anomalías y métricas del modelo. |
 | GET | `/api/alertas`, `/api/alertas/{alerta_id}/historial` | Consulta las alertas ambientales y su bitácora. |
 | PATCH | `/api/alertas/{alerta_id}/estado` | Actualiza la atención de una alerta según las reglas del módulo. |
-| GET, POST | `/api/reportes/ambientales` | Descarga reportes PDF o Excel. Disponible para Administrador y Supervisor. |
-| GET, POST | `/api/mantenimientos` | Consulta intervenciones. El Administrador y el Técnico pueden registrarlas. |
+| GET, POST | `/api/reportes/ambientales` | Descarga reportes PDF o Excel. Disponible para Administrador y Operador. |
+| GET, POST | `/api/mantenimientos` | Consulta y registro de intervenciones técnicas. Exclusivo de Administrador. |
 
 ---
 
@@ -168,4 +168,16 @@ Los cuatro roles pueden consultar el inventario. Las altas, actualizaciones y ba
   npm run lint
   npm run build
   ```
-  Cubre mapeo de roles y redirección de RF-01 junto con el motor de telemetría/anomalías (**6/6 aprobadas**, compilación sin errores).
+  Cubre mapeo de roles y redirección de RF-01 junto con el motor de telemetría/anomalías.
+
+---
+
+## Flujo oficial de ramas Git
+
+El repositorio utiliza **exclusivamente tres ramas en minúsculas**:
+
+- `dev`: desarrollo continuo (Antigravity).
+- `qa`: pruebas y validaciones (Jules).
+- `main`: versión estable y aprobada.
+
+Flujo obligatorio: `dev` → `qa` → `main` → actualizar repositorio local → regresar a `dev`. No se deben crear ramas `DEV` o `QA` en mayúsculas ni fusionar hacia `main` sin validación y aprobación previa.

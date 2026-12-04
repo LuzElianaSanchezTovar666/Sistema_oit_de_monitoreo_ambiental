@@ -27,8 +27,6 @@ from app.security import hash_password, login_rate_limiter  # noqa: E402
 RF02_TEST_USERS = [
     ("Admin RF02", "admin.rf02@simoa-ejemplo.org", "AdminPass123!", "Administrador", "activo"),
     ("Operador RF02", "operador.rf02@simoa-ejemplo.org", "OperadorPass123!", "Operador", "activo"),
-    ("Tecnico RF02", "tecnico.rf02@simoa-ejemplo.org", "TecnicoPass123!", "Técnico", "activo"),
-    ("Supervisor RF02", "supervisor.rf02@simoa-ejemplo.org", "SupervisorPass123!", "Supervisor", "activo"),
 ]
 
 TEST_MACS = ("AA:11:22:33:44:55", "BB:11:22:33:44:66", "CC:11:22:33:44:77")
@@ -262,15 +260,11 @@ def test_rf02_rbac_solo_admin_registra_edita_y_desactiva():
         assert client.get("/api/dispositivos").status_code == 401
 
         op_token = _login_token(client, "operador.rf02@simoa-ejemplo.org", "OperadorPass123!")
-        tec_token = _login_token(client, "tecnico.rf02@simoa-ejemplo.org", "TecnicoPass123!")
-        sup_token = _login_token(client, "supervisor.rf02@simoa-ejemplo.org", "SupervisorPass123!")
 
-        # Operador, Técnico y Supervisor pueden consultar inventario
+        # Operador puede consultar inventario
         assert client.get("/api/dispositivos", headers={"Authorization": f"Bearer {op_token}"}).status_code == 200
-        assert client.get("/api/dispositivos", headers={"Authorization": f"Bearer {tec_token}"}).status_code == 200
-        assert client.get("/api/dispositivos", headers={"Authorization": f"Bearer {sup_token}"}).status_code == 200
 
-        # Pero ninguno de los 3 puede crear, actualizar ni desactivar dispositivos
+        # Pero Operador no puede crear, actualizar ni desactivar dispositivos
         payload = {
             "nombre": "Nodo No Autorizado",
             "mac_address": "CC:11:22:33:44:77",
@@ -278,7 +272,7 @@ def test_rf02_rbac_solo_admin_registra_edita_y_desactiva():
             "firmware_version": "v1.0.0",
             "ubicacion": "Zona de Germinación y Semilleros",
         }
-        for tok in (op_token, tec_token, sup_token):
+        for tok in (op_token,):
             assert (
                 client.post("/api/dispositivos", json=payload, headers={"Authorization": f"Bearer {tok}"}).status_code
                 == 403

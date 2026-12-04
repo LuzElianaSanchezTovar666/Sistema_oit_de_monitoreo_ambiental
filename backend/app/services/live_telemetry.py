@@ -87,6 +87,7 @@ def select_variable_sensor_for_location(
     cursor: Any,
     ubicacion_id: str,
     variable: str = "temperatura",
+    include_simulated: bool = True,
 ) -> Optional[Dict[str, Any]]:
     """Regla explícita RF-08 / RF-09:
     1. Considera sensores vinculados a dispositivos de la ubicación cuyo dispositivo no esté INACTIVO.
@@ -94,9 +95,10 @@ def select_variable_sensor_for_location(
     3. Prioriza sensores en estado ACTIVO (más reciente primero); si no hay activos, toma el primero
        para reportar estado no operativo / ESPERANDO DATOS sin mezclar lecturas entre sensores.
     """
+    sim_filter = "" if include_simulated else " AND d.es_virtual = 0"
     cursor.execute(
-        """
-        SELECT s.id_sensor, s.dispositivo_id, s.identificador, s.modelo, s.estado AS sensor_estado,
+        f"""
+        SELECT s.id_sensor, s.dispositivo_id, s.identificador, s.nombre, s.modelo, s.estado AS sensor_estado,
                d.nombre AS dispositivo_nombre, d.codigo AS dispositivo_codigo, d.estado AS dispositivo_estado,
                d.lecturas_desde_utc,
                c.temperatura_habilitada, c.humedad_habilitada,
@@ -106,7 +108,7 @@ def select_variable_sensor_for_location(
         LEFT JOIN configuracion_variables_sensor c ON c.sensor_id = s.id_sensor
         LEFT JOIN umbrales_alerta l ON l.sensor_id = s.id_sensor
         WHERE d.ubicacion_id = %s
-          AND d.estado <> 'INACTIVO'
+          AND d.estado <> 'INACTIVO'{sim_filter}
         ORDER BY (s.estado = 'ACTIVO') DESC,
                  (d.estado IN ('ONLINE', 'ADVERTENCIA')) DESC, s.fecha_creacion DESC, s.id_sensor ASC
         """,
@@ -132,20 +134,31 @@ def select_temperature_sensor_for_location(cursor: Any, ubicacion_id: str) -> Op
 def get_location_temperature_snapshot(
     ubicacion_id: str,
     freshness_max_seconds: int = FRESHNESS_MAX_SECONDS,
+    organizacion_id: Optional[str] = None,
+    include_simulated: bool = True,
 ) -> Optional[Dict[str, Any]]:
     with db_cursor() as cursor:
-        cursor.execute(
-            "SELECT ubicacion_id, nombre, codigo_area, estado FROM ubicaciones WHERE ubicacion_id = %s LIMIT 1",
-            (ubicacion_id,),
-        )
+        if organizacion_id:
+            cursor.execute(
+                "SELECT ubicacion_id, organizacion_id, nombre, codigo_area, estado FROM ubicaciones WHERE ubicacion_id = %s AND organizacion_id = %s LIMIT 1",
+                (ubicacion_id, organizacion_id),
+            )
+        else:
+            cursor.execute(
+                "SELECT ubicacion_id, organizacion_id, nombre, codigo_area, estado FROM ubicaciones WHERE ubicacion_id = %s LIMIT 1",
+                (ubicacion_id,),
+            )
         loc = cursor.fetchone()
         if loc is None:
             return None
 
-        sensor = select_variable_sensor_for_location(cursor, ubicacion_id, variable="temperatura")
+        sensor = select_variable_sensor_for_location(
+            cursor, ubicacion_id, variable="temperatura", include_simulated=include_simulated
+        )
         if sensor is None:
             return {
                 "ubicacion_id": loc["ubicacion_id"],
+                "organizacion_id": loc.get("organizacion_id"),
                 "ubicacion_nombre": loc["nombre"],
                 "codigo_area": loc["codigo_area"],
                 "sensor_id": None,
@@ -173,11 +186,12 @@ def get_location_temperature_snapshot(
         sensor_id = sensor["id_sensor"]
         sensor_operativo = _sensor_operational_for_snapshot(sensor)
 
+        med_sim_filter = "" if include_simulated else " AND es_simulado = 0"
         cursor.execute(
-            """
+            f"""
             SELECT id_medicion, temperatura, fecha_hora
             FROM mediciones
-            WHERE sensor_id = %s AND temperatura IS NOT NULL
+            WHERE sensor_id = %s AND temperatura IS NOT NULL{med_sim_filter}
             ORDER BY fecha_hora DESC, id_medicion DESC
             LIMIT %s
             """,
@@ -212,10 +226,12 @@ def get_location_temperature_snapshot(
 
     return {
         "ubicacion_id": loc["ubicacion_id"],
+        "organizacion_id": loc.get("organizacion_id"),
         "ubicacion_nombre": loc["nombre"],
         "codigo_area": loc["codigo_area"],
         "sensor_id": sensor_id,
         "sensor_identificador": sensor["identificador"],
+        "sensor_nombre": sensor.get("nombre") or sensor["identificador"],
         "sensor_modelo": sensor["modelo"],
         "sensor_estado": sensor["sensor_estado"],
         "dispositivo_id": sensor["dispositivo_id"],
@@ -238,20 +254,31 @@ def get_location_temperature_snapshot(
 def get_location_humidity_snapshot(
     ubicacion_id: str,
     freshness_max_seconds: int = FRESHNESS_MAX_SECONDS,
+    organizacion_id: Optional[str] = None,
+    include_simulated: bool = True,
 ) -> Optional[Dict[str, Any]]:
     with db_cursor() as cursor:
-        cursor.execute(
-            "SELECT ubicacion_id, nombre, codigo_area, estado FROM ubicaciones WHERE ubicacion_id = %s LIMIT 1",
-            (ubicacion_id,),
-        )
+        if organizacion_id:
+            cursor.execute(
+                "SELECT ubicacion_id, organizacion_id, nombre, codigo_area, estado FROM ubicaciones WHERE ubicacion_id = %s AND organizacion_id = %s LIMIT 1",
+                (ubicacion_id, organizacion_id),
+            )
+        else:
+            cursor.execute(
+                "SELECT ubicacion_id, organizacion_id, nombre, codigo_area, estado FROM ubicaciones WHERE ubicacion_id = %s LIMIT 1",
+                (ubicacion_id,),
+            )
         loc = cursor.fetchone()
         if loc is None:
             return None
 
-        sensor = select_variable_sensor_for_location(cursor, ubicacion_id, variable="humedad")
+        sensor = select_variable_sensor_for_location(
+            cursor, ubicacion_id, variable="humedad", include_simulated=include_simulated
+        )
         if sensor is None:
             return {
                 "ubicacion_id": loc["ubicacion_id"],
+                "organizacion_id": loc.get("organizacion_id"),
                 "ubicacion_nombre": loc["nombre"],
                 "codigo_area": loc["codigo_area"],
                 "sensor_id": None,
@@ -279,11 +306,12 @@ def get_location_humidity_snapshot(
         sensor_id = sensor["id_sensor"]
         sensor_operativo = _sensor_operational_for_snapshot(sensor)
 
+        med_sim_filter = "" if include_simulated else " AND es_simulado = 0"
         cursor.execute(
-            """
+            f"""
             SELECT id_medicion, humedad, fecha_hora
             FROM mediciones
-            WHERE sensor_id = %s AND humedad IS NOT NULL AND humedad >= 0 AND humedad <= 100
+            WHERE sensor_id = %s AND humedad IS NOT NULL AND humedad >= 0 AND humedad <= 100{med_sim_filter}
             ORDER BY fecha_hora DESC, id_medicion DESC
             LIMIT %s
             """,
@@ -318,10 +346,12 @@ def get_location_humidity_snapshot(
 
     return {
         "ubicacion_id": loc["ubicacion_id"],
+        "organizacion_id": loc.get("organizacion_id"),
         "ubicacion_nombre": loc["nombre"],
         "codigo_area": loc["codigo_area"],
         "sensor_id": sensor_id,
         "sensor_identificador": sensor["identificador"],
+        "sensor_nombre": sensor.get("nombre") or sensor["identificador"],
         "sensor_modelo": sensor["modelo"],
         "sensor_estado": sensor["sensor_estado"],
         "dispositivo_id": sensor["dispositivo_id"],

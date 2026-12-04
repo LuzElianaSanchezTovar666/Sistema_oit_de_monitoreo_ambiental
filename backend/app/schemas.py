@@ -1,7 +1,8 @@
-from typing import Any, Dict, Literal, Optional
+from typing import Any, Dict, List, Literal, Optional
 from pydantic import BaseModel, EmailStr, Field
 
-RoleType = Literal["Administrador", "Operador"]
+RoleType = Literal["Superadministrador", "Administrador", "Operador"]
+TenantRoleType = Literal["Administrador", "Operador"]
 UserStatusType = Literal["activo", "inactivo"]
 ThemePreferenceType = Literal["light", "dark", "auto"]
 
@@ -17,8 +18,18 @@ class UserProfile(BaseModel):
     correo: EmailStr
     rol: RoleType
     estado: UserStatusType
+    organizacion_id: Optional[str] = None
+    organizacion_nombre: Optional[str] = None
+    es_demo: Optional[bool] = None
+    onboarding_completado: Optional[bool] = None
+    permisos_invernaderos: Optional[List[Dict[str, Any]]] = None
     fecha_creacion: Optional[str] = None
     fecha_actualizacion: Optional[str] = None
+
+
+class ActivateAccountRequest(BaseModel):
+    token: str = Field(..., min_length=16, max_length=256)
+    password: str = Field(..., min_length=8, max_length=128)
 
 
 class LoginResponse(BaseModel):
@@ -33,20 +44,20 @@ class CreateUserRequest(BaseModel):
     nombre: str = Field(..., min_length=2, max_length=120)
     correo: EmailStr
     password: str = Field(..., min_length=8, max_length=128)
-    rol: RoleType = "Operador"
+    rol: TenantRoleType = "Operador"
     estado: UserStatusType = "activo"
 
 
 class UpdateUserRequest(BaseModel):
     nombre: str = Field(..., min_length=2, max_length=120)
     correo: EmailStr
-    rol: RoleType
+    rol: TenantRoleType
     estado: UserStatusType
     password: Optional[str] = Field(default=None, min_length=8, max_length=128)
 
 
 class UpdateUserRoleRequest(BaseModel):
-    rol: RoleType
+    rol: TenantRoleType
 
 
 class UpdateUserStatusRequest(BaseModel):

@@ -1159,8 +1159,11 @@ export const DeviceManagement: React.FC<DeviceManagementProps> = React.memo(
                             className="p-2 rounded-[8px] bg-deep-abyss border border-graphite-fill/60 flex items-center justify-between gap-2"
                           >
                             <div>
-                              <div className="font-mono text-neon-pulse font-medium">
-                                {s.identificador} · {s.modelo}
+                              <div className="text-neon-pulse font-medium">
+                                {s.nombre || s.identificador}
+                                <span className="ml-1.5 text-[11px] font-mono text-slate-text">
+                                  ({s.identificador} · {s.modelo})
+                                </span>
                               </div>
                               <div className="text-[11px] text-slate-text">
                                 {s.variables_medidas.map((v) => `${v.variable} (${v.unidad})`).join(', ')}

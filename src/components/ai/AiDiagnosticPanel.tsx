@@ -183,7 +183,7 @@ export const AiDiagnosticPanel: React.FC<AiDiagnosticPanelProps> = React.memo(({
           >
             {locationSensors.map((s) => (
               <option key={s.id_sensor} value={s.id_sensor}>
-                {s.identificador} ({s.modelo})
+                {s.nombre || s.identificador}
               </option>
             ))}
           </select>
@@ -254,7 +254,7 @@ export const AiDiagnosticPanel: React.FC<AiDiagnosticPanelProps> = React.memo(({
                   </span>
                   <span className="text-slate-300">·</span>
                   <span className="text-xs text-slate-500 font-medium">
-                    {report.sensor_identificador} ({report.ubicacion_nombre})
+                    {report.sensor_nombre || report.sensor_identificador} ({report.ubicacion_nombre})
                   </span>
                 </div>
                 <h3 className="text-lg font-bold text-[#26332D] mt-1">

@@ -80,6 +80,7 @@ export const SensorManagementView: React.FC<SensorManagementViewProps> = ({
   const [editing, setEditing] = useState<SensorDTO | null>(null);
   const [dispositivoId, setDispositivoId] = useState('');
   const [identificador, setIdentificador] = useState('');
+  const [nombre, setNombre] = useState('');
   const [modelo, setModelo] = useState<SensorModelo>('DHT22');
   const [variables, setVariables] = useState<VariableNombre[]>(['temperatura', 'humedad']);
   const [fechaInstalacion, setFechaInstalacion] = useState('2026-01-15');
@@ -181,6 +182,7 @@ export const SensorManagementView: React.FC<SensorManagementViewProps> = ({
   const openCreate = () => {
     setEditing(null);
     setIdentificador('');
+    setNombre('');
     setModelo('DHT22');
     setVariables(['temperatura', 'humedad']);
     const today = new Date().toISOString().slice(0, 10);
@@ -197,6 +199,7 @@ export const SensorManagementView: React.FC<SensorManagementViewProps> = ({
     setEditing(s);
     setDispositivoId(s.dispositivo_id);
     setIdentificador(s.identificador);
+    setNombre(s.nombre || '');
     setModelo(s.modelo);
     setVariables(s.variables_medidas.map((v) => v.variable));
     setFechaInstalacion(s.fecha_instalacion.slice(0, 10));
@@ -232,6 +235,7 @@ export const SensorManagementView: React.FC<SensorManagementViewProps> = ({
       if (editing) {
         const res = await updateSensor(editing.id_sensor, {
           identificador: identificador.trim(),
+          nombre: nombre.trim() || undefined,
           modelo,
           variables,
           fecha_instalacion: fechaInstalacion,
@@ -243,6 +247,7 @@ export const SensorManagementView: React.FC<SensorManagementViewProps> = ({
         const res = await createSensor({
           dispositivo_id: dispositivoId,
           identificador: identificador.trim(),
+          nombre: nombre.trim() || undefined,
           modelo,
           variables,
           fecha_instalacion: fechaInstalacion,
@@ -583,7 +588,7 @@ export const SensorManagementView: React.FC<SensorManagementViewProps> = ({
           <table className="w-full text-left border-collapse text-sm">
             <thead>
               <tr>
-                <th className="py-3.5 px-4">Identificador</th>
+                <th className="py-3.5 px-4">Sensor</th>
                 <th className="py-3.5 px-4">Modelo</th>
                 <th className="py-3.5 px-4">Dispositivo y zona</th>
                 <th className="py-3.5 px-4">Variables medidas</th>
@@ -596,7 +601,12 @@ export const SensorManagementView: React.FC<SensorManagementViewProps> = ({
                 {items.map((s) => (
                   <tr key={s.id_sensor} className="hover:bg-obsidian-shell/60 transition-colors">
                     <td className="py-3.5 px-4">
-                      <div className="font-mono text-xs text-neon-pulse font-medium">{s.identificador}</div>
+                      <div className="text-xs font-semibold text-pure-white">
+                        {s.nombre || s.identificador}
+                      </div>
+                      <div className="font-mono text-[11px] text-neon-pulse font-medium">
+                        {s.identificador}
+                      </div>
                       {s.descripcion && (
                         <div className="text-[11px] text-slate-text truncate max-w-[180px]">{s.descripcion}</div>
                       )}
@@ -709,6 +719,17 @@ export const SensorManagementView: React.FC<SensorManagementViewProps> = ({
                   </select>
                 </div>
               )}
+
+              <div>
+                <label className="block text-xs text-slate-text mb-1">Nombre descriptivo</label>
+                <input
+                  type="text"
+                  value={nombre}
+                  onChange={(e) => setNombre(e.target.value)}
+                  placeholder="Ej. Sensor Climático Germinación Norte"
+                  className="apple-pill-input w-full py-2"
+                />
+              </div>
 
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                 <div>
@@ -855,7 +876,7 @@ export const SensorManagementView: React.FC<SensorManagementViewProps> = ({
               <h3 className="text-lg font-medium">Cambiar estado operativo</h3>
             </div>
             <p className="text-xs text-slate-text">
-              Sensor: <strong className="text-pure-white font-mono">{estadoTarget.identificador}</strong>
+              Sensor: <strong className="text-pure-white">{estadoTarget.nombre || estadoTarget.identificador}</strong> <span className="font-mono text-xs text-slate-text">({estadoTarget.identificador})</span>
             </p>
             <select
               value={nuevoEstado}
@@ -904,7 +925,7 @@ export const SensorManagementView: React.FC<SensorManagementViewProps> = ({
                   LÍMITES Y UMBRALES AMBIENTALES · {cfgModalSensor.modelo}
                 </p>
                 <h3 className="text-lg font-medium">
-                  Configuración de umbrales ({cfgModalSensor.identificador})
+                  Configuración de umbrales ({cfgModalSensor.nombre || cfgModalSensor.identificador})
                 </h3>
               </div>
               <button
@@ -997,7 +1018,7 @@ export const SensorManagementView: React.FC<SensorManagementViewProps> = ({
                     )
                     .map((s) => (
                       <option key={s.id_sensor} value={s.id_sensor}>
-                        {s.identificador} ({s.modelo})
+                        {s.nombre || s.identificador} ({s.identificador} · {s.modelo})
                       </option>
                     ))}
                 </select>
@@ -1307,7 +1328,7 @@ export const SensorManagementView: React.FC<SensorManagementViewProps> = ({
               <div>
                 <p className="sauce-eyebrow text-neon-pulse">MAGNITUDES Y UNIDADES ESTÁNDAR</p>
                 <h3 className="text-lg font-medium">
-                  Variables monitoreadas ({varsModalSensor.identificador})
+                  Variables monitoreadas ({varsModalSensor.nombre || varsModalSensor.identificador})
                 </h3>
                 <p className="text-xs text-slate-text mt-0.5">
                   Modelo {varsModalSensor.modelo} · Dispositivo {varsModalSensor.dispositivo_nombre} · Estado {varsModalSensor.estado}

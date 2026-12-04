@@ -319,7 +319,7 @@ export const VirtualSimulatorPanel: React.FC<VirtualSimulatorPanelProps> = ({
               <option value="">Automático del dispositivo</option>
               {sensorsInDevice.map((s) => (
                 <option key={s.id_sensor} value={s.id_sensor}>
-                  {s.identificador} ({s.modelo}) · {s.es_virtual ? 'Virtual' : 'Físico'}
+                  {s.nombre || s.identificador} ({s.identificador} · {s.modelo}) · {s.es_virtual ? 'Virtual' : 'Físico'}
                 </option>
               ))}
             </select>
@@ -468,8 +468,8 @@ export const VirtualSimulatorPanel: React.FC<VirtualSimulatorPanelProps> = ({
                   }`}
                 >
                   <div className="min-w-0">
-                    <p className="font-bold truncate">{sen.identificador}</p>
-                    <p className="text-[10px] opacity-80">{sen.modelo} · {sen.estado}</p>
+                    <p className="font-bold truncate">{sen.nombre || sen.identificador}</p>
+                    <p className="text-[10px] opacity-80">{sen.identificador} · {sen.modelo} · {sen.estado}</p>
                   </div>
                   <span
                     className={`px-2 py-0.5 rounded-full text-[10px] font-bold shrink-0 ${

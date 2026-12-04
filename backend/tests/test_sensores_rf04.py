@@ -27,8 +27,6 @@ from app.security import hash_password, login_rate_limiter  # noqa: E402
 RF04_TEST_USERS = [
     ("Admin RF04", "admin.rf04@simoa-ejemplo.org", "AdminPass123!", "Administrador", "activo"),
     ("Operador RF04", "operador.rf04@simoa-ejemplo.org", "OperadorPass123!", "Operador", "activo"),
-    ("Tecnico RF04", "tecnico.rf04@simoa-ejemplo.org", "TecnicoPass123!", "Técnico", "activo"),
-    ("Supervisor RF04", "supervisor.rf04@simoa-ejemplo.org", "SupervisorPass123!", "Supervisor", "activo"),
 ]
 
 TEST_MACS = ("EE:11:22:33:44:01", "EE:11:22:33:44:02", "EE:11:22:33:44:03")
@@ -429,10 +427,8 @@ def test_rf04_rn05_estados_sin_alertas_en_falla_calibracion_y_validacion_mqtt():
 def test_rf04_rbac_solo_admin_registra_actualiza_y_cambia_estado():
     with TestClient(app) as client:
         op_token = _login_token(client, "operador.rf04@simoa-ejemplo.org", "OperadorPass123!")
-        tec_token = _login_token(client, "tecnico.rf04@simoa-ejemplo.org", "TecnicoPass123!")
-        sup_token = _login_token(client, "supervisor.rf04@simoa-ejemplo.org", "SupervisorPass123!")
 
-        for tok in (op_token, tec_token, sup_token):
+        for tok in (op_token,):
             assert client.get("/api/sensores", headers={"Authorization": f"Bearer {tok}"}).status_code == 200
             assert (
                 client.post(

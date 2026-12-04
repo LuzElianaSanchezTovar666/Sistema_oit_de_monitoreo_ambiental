@@ -353,8 +353,8 @@ const SingleSeriesSvgChart: React.FC<SingleSeriesSvgChartProps> = React.memo(
                 <div className="space-y-0.5">
                   <div className="text-bark font-semibold">
                     {new Date(activeCoord.point.fecha_hora_utc).toLocaleString()}
-                    {activeCoord.point.sensor_identificador
-                      ? ` · ${activeCoord.point.sensor_identificador}`
+                    {(activeCoord.point.sensor_nombre || activeCoord.point.sensor_identificador)
+                      ? ` · ${activeCoord.point.sensor_nombre || activeCoord.point.sensor_identificador}`
                       : ''}
                   </div>
                   <div className="flex flex-wrap items-center gap-3">
