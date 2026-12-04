@@ -252,6 +252,7 @@ export const LiveTelemetryView: React.FC<LiveTelemetryViewProps> = React.memo(({
     };
   }), [mysqlTelemetry]);
 
+  const [showDetailedTables, setShowDetailedTables] = useState(false);
   const recentRows = useMemo(() => chartReadings.slice().reverse(), [chartReadings]);
   const isDeviceUnavailable = (deviceId?: string | null) => !connectivity || (
     !!deviceId && !connectivity.some((device) =>
@@ -325,9 +326,9 @@ export const LiveTelemetryView: React.FC<LiveTelemetryViewProps> = React.memo(({
                   }`}
                 />
                 {rf08StreamConnected && !rf08Stale && recentRows.length > 0 && pressureAge <= 30_000
-                  ? 'Recibiendo lecturas en vivo'
+                  ? 'Datos al día'
                   : rf08StreamConnected
-                  ? 'Conexión lista · En espera de datos'
+                  ? 'Actualizando clima'
                   : 'Sin conexión en vivo'}
               </span>
 
@@ -566,8 +567,8 @@ export const LiveTelemetryView: React.FC<LiveTelemetryViewProps> = React.memo(({
                   <BrainCircuit className="w-5 h-5" />
                 </div>
                 <div>
-                  <h3 className="text-sm font-bold text-[#26332D] dark:text-[#F1F5EF]">Análisis Inteligente</h3>
-                  <p className="text-xs text-slate-500 dark:text-[#B8C9BE]">Evaluación automática del clima</p>
+                  <h3 className="text-sm font-bold text-[#26332D] dark:text-[#F1F5EF]">Estado General del Clima</h3>
+                  <p className="text-xs text-slate-500 dark:text-[#B8C9BE]">Revisión automática de lecturas</p>
                 </div>
               </div>
 
@@ -604,9 +605,7 @@ export const LiveTelemetryView: React.FC<LiveTelemetryViewProps> = React.memo(({
             <div className="pt-3 border-t border-slate-200/70 dark:border-[#35483C] flex items-center justify-between text-xs text-slate-500 dark:text-[#B8C9BE]">
               <span>
                 {activeSensorConfig
-                  ? userRole === 'admin'
-                    ? `Sensor activo: ${activeSensorConfig.nombre || activeSensorConfig.identificador} (${activeSensorConfig.identificador} · ${activeSensorConfig.modelo})`
-                    : `Sensor activo: ${activeSensorConfig.nombre || activeSensorConfig.identificador}`
+                  ? `Sensor activo: ${activeSensorConfig.nombre || activeSensorConfig.identificador}`
                   : 'Sin sensor asignado en esta zona'}
               </span>
               {onNavigateTab && canAccessTab(userRole, 'ai') && (
@@ -702,7 +701,19 @@ export const LiveTelemetryView: React.FC<LiveTelemetryViewProps> = React.memo(({
         </div>
       </div>
 
-      {/* BENTO GRID ROW 3: Lecturas Recientes + Resumen por Zonas */}
+      {/* BENTO GRID ROW 3: Detalles opcionales (Lecturas Recientes + Resumen por Zonas) */}
+      <div className="flex justify-center">
+        <button
+          type="button"
+          onClick={() => setShowDetailedTables((prev) => !prev)}
+          className="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-white dark:bg-[#1D2B23] border border-[#D5DDD0] dark:border-[#35483C] text-xs font-semibold text-[#164734] dark:text-[#A8C58F] hover:bg-[#F2F8F4] dark:hover:bg-[#24372C] transition-colors cursor-pointer shadow-xs"
+        >
+          <Activity className="w-3.5 h-3.5" />
+          <span>{showDetailedTables ? 'Ocultar lecturas recientes y resumen por zonas' : 'Ver lecturas recientes y resumen por zonas'}</span>
+        </button>
+      </div>
+
+      {showDetailedTables && (
       <div className="grid grid-cols-1 xl:grid-cols-12 gap-5">
         {/* Lecturas Recientes */}
         <div className="xl:col-span-7 h-full bg-white rounded-2xl border border-[#D5DDD0] shadow-[0_1px_3px_rgba(22,71,52,0.04)] p-5 sm:p-6 flex flex-col justify-between space-y-4">
@@ -846,6 +857,7 @@ export const LiveTelemetryView: React.FC<LiveTelemetryViewProps> = React.memo(({
           )}
         </div>
       </div>
+      )}
     </div>
   );
 });
