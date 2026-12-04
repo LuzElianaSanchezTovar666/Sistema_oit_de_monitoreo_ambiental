@@ -1,6 +1,6 @@
 import { UserRole, Usuario } from '../types/iot';
 
-export type BackendRole = 'Administrador' | 'Operador';
+export type BackendRole = 'Superadministrador' | 'Administrador' | 'Operador';
 export type BackendUserStatus = 'activo' | 'inactivo';
 export type UserThemePreference = 'light' | 'dark' | 'auto';
 
@@ -44,11 +44,13 @@ export interface LoginResult {
 }
 
 const ROLE_MAP: Record<BackendRole, UserRole> = {
+  Superadministrador: 'superadmin',
   Administrador: 'admin',
   Operador: 'cliente',
 };
 
 const ROLE_CARGO: Record<BackendRole, string> = {
+  Superadministrador: 'Superadministradora de Plataforma',
   Administrador: 'Administrador del Sistema',
   Operador: 'Operador de Monitoreo',
 };
@@ -74,6 +76,7 @@ function getCookie(name: string): string {
 }
 
 export const ROLE_ALLOWED_TABS: Record<UserRole, readonly string[]> = {
+  superadmin: ['platform'],
   admin: ['dashboard', 'devices', 'locations', 'sensors', 'alerts', 'analytics', 'ai', 'maintenance', 'users', 'simulator'],
   cliente: ['dashboard', 'alerts', 'analytics', 'reports'],
 };
@@ -83,8 +86,8 @@ export function canAccessTab(role: UserRole, tab: string): boolean {
   return allowed.includes(tab);
 }
 
-export function getDefaultTabForRole(_role: UserRole): string {
-  return 'dashboard';
+export function getDefaultTabForRole(role: UserRole): string {
+  return role === 'superadmin' ? 'platform' : 'dashboard';
 }
 
 export async function loginWithCredentials(
@@ -135,7 +138,7 @@ export async function logoutSession(): Promise<void> {
   }).catch(() => {});
 }
 
-function buildJsonAuthHeaders(): Record<string, string> {
+export function buildJsonAuthHeaders(): Record<string, string> {
   const csrfToken = getCookie('simoa_csrf');
   return csrfToken
     ? { 'Content-Type': 'application/json', 'X-CSRF-Token': csrfToken }

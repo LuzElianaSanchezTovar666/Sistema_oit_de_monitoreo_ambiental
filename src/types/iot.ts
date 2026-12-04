@@ -3,7 +3,7 @@
  * Conforme a especificaciones PRD, TRD y Modelo Entidad-Relación
  */
 
-export type UserRole = 'admin' | 'cliente';
+export type UserRole = 'superadmin' | 'admin' | 'cliente';
 
 export interface Usuario {
   id_usuario: string;

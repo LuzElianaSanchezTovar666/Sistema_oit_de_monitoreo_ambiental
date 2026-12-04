@@ -377,6 +377,15 @@ def list_platform_audit(_sa: Dict[str, Any] = Depends(_require_superadmin)) -> D
 @router.get("/catalogo-hardware")
 def list_hardware_catalog(_sa: Dict[str, Any] = Depends(_require_superadmin)) -> Dict[str, Any]:
     with db_cursor() as cursor:
-        cursor.execute("SELECT * FROM catalogo_hardware_metadatos ORDER BY tipo_hardware, modelo")
+        cursor.execute(
+            """
+            SELECT modelo, categoria, categoria AS tipo, fabricante,
+                   protocolo_comunicacion AS protocolo,
+                   descripcion_tecnica AS especificaciones_tecnicas,
+                   interfaz_conexion, voltaje_operacion, frecuencia_muestreo
+            FROM catalogo_hardware_metadatos
+            ORDER BY categoria, modelo
+            """
+        )
         rows = cursor.fetchall()
     return {"items": rows, "total": len(rows)}
