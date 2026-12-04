@@ -104,6 +104,7 @@ def test_rnf07_foreign_key_on_delete_restrict_prevents_orphan_sensors():
 
     # Limpieza limpia en orden inverso (hijo primero, luego padre)
     with db_cursor() as cursor:
+        cursor.execute("DELETE FROM historial_conectividad_dispositivos WHERE dispositivo_id = %s", (dev_id,))
         cursor.execute("DELETE FROM sensores WHERE id_sensor = %s", (sen_id,))
         cursor.execute("DELETE FROM dispositivos WHERE id_dispositivo = %s", (dev_id,))
 

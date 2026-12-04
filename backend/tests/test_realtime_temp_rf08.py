@@ -167,9 +167,10 @@ def test_rf08_realtime_mqtt_sse_evaluacion_ubicaciones_y_seguridad():
             pub.loop_start()
             try:
                 now_ts = int(time.time()) - 12
+                dev_ns = os.environ.get("SIMOA_MQTT_DEVICE_NS", "dispositivos")
                 # Publicar lectura NOMINAL real por MQTT para loc1
                 pub.publish(
-                    f"simoa/dispositivos/{code1}/telemetria",
+                    f"simoa/{dev_ns}/{code1}/telemetria",
                     json.dumps({"codigo": code1, "temperatura": 21.5, "humedad": 55.0, "timestamp": now_ts}),
                     qos=1,
                 ).wait_for_publish()
@@ -182,7 +183,7 @@ def test_rf08_realtime_mqtt_sse_evaluacion_ubicaciones_y_seguridad():
 
                 # Publicar lectura FUERA DE RANGO (> 25.0) para loc1 y verificar cambio inmediato
                 pub.publish(
-                    f"simoa/dispositivos/{code1}/telemetria",
+                    f"simoa/{dev_ns}/{code1}/telemetria",
                     json.dumps({"codigo": code1, "temperatura": 26.8, "humedad": 55.0, "timestamp": now_ts + 1}),
                     qos=1,
                 ).wait_for_publish()
@@ -193,7 +194,7 @@ def test_rf08_realtime_mqtt_sse_evaluacion_ubicaciones_y_seguridad():
 
                 # Publicar lectura en loc2 (17.2 < 18.0 -> FUERA DE RANGO) y verificar aislamiento entre ubicaciones
                 pub.publish(
-                    f"simoa/dispositivos/{code2}/telemetria",
+                    f"simoa/{dev_ns}/{code2}/telemetria",
                     json.dumps({"codigo": code2, "temperatura": 17.2, "humedad": 52.0, "timestamp": now_ts + 2}),
                     qos=1,
                 ).wait_for_publish()

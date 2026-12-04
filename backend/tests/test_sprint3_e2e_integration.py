@@ -6,6 +6,7 @@ tópico/servicio MQTT aislado en memoria/Mosquitto de pruebas para no contaminar
 
 from datetime import datetime, timedelta, timezone
 import json
+import os
 import uuid
 
 from fastapi.testclient import TestClient
@@ -118,7 +119,8 @@ def test_sprint3_full_e2e_and_negative_scenarios():
 
         # 6 y 7. Enviar mediciones simuladas (estilo Node-RED) mediante pipeline MQTT RF-06 y verificar persistencia
         mqtt_service.invalidate_cache()
-        topic = f"simoa/dispositivos/{dev_code}/telemetria"
+        dev_ns = os.environ.get("SIMOA_MQTT_DEVICE_NS", "dispositivos")
+        topic = f"simoa/{dev_ns}/{dev_code}/telemetria"
 
         # Sembrar 55 muestras nominales para habilitar Isolation Forest (>= 50) + enviar lecturas recientes vía MQTT
         now_utc = datetime.now(timezone.utc)
@@ -251,7 +253,7 @@ def test_sprint3_full_e2e_and_negative_scenarios():
 
         # Pruebas negativas: mensajes MQTT inválidos -> DLQ en MariaDB
         _publish_local_msg(topic, b'{"codigo":"' + dev_code.encode() + b'","temperatura":"BAD"', retained=False)
-        _publish_local_msg("simoa/dispositivos/NO-EXISTE-999/telemetria", b'{"codigo":"NO-EXISTE-999","temperatura":22.0}', retained=False)
+        _publish_local_msg(f"simoa/{dev_ns}/NO-EXISTE-999/telemetria", b'{"codigo":"NO-EXISTE-999","temperatura":22.0}', retained=False)
         _publish_local_msg(
             topic,
             json.dumps({

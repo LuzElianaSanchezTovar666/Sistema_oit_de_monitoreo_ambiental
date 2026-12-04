@@ -187,9 +187,10 @@ def test_rf09_realtime_humedad_sincronizada_rf08_validaciones_y_seguridad():
             pub.loop_start()
             try:
                 now_ts = int(time.time()) - 12
+                dev_ns = os.environ.get("SIMOA_MQTT_DEVICE_NS", "dispositivos")
                 # Publicar lectura combinada (temperatura + humedad NOMINAL) -> actualiza RF-08 y RF-09
                 pub.publish(
-                    f"simoa/dispositivos/{code1}/telemetria",
+                    f"simoa/{dev_ns}/{code1}/telemetria",
                     json.dumps({"codigo": code1, "temperatura": 22.0, "humedad": 55.4, "timestamp": now_ts}),
                     qos=1,
                 ).wait_for_publish()
@@ -202,7 +203,7 @@ def test_rf09_realtime_humedad_sincronizada_rf08_validaciones_y_seguridad():
 
                 # Publicar humedad FUERA DE RANGO por encima (> 70.0)
                 pub.publish(
-                    f"simoa/dispositivos/{code1}/telemetria",
+                    f"simoa/{dev_ns}/{code1}/telemetria",
                     json.dumps({"codigo": code1, "temperatura": 22.1, "humedad": 78.5, "timestamp": now_ts + 1}),
                     qos=1,
                 ).wait_for_publish()
@@ -213,12 +214,12 @@ def test_rf09_realtime_humedad_sincronizada_rf08_validaciones_y_seguridad():
 
                 # Publicar humedad físicamente inválida (-5 y 108) -> rechazada en RF-06, NO modifica tarjeta ni genera medición
                 pub.publish(
-                    f"simoa/dispositivos/{code1}/telemetria",
+                    f"simoa/{dev_ns}/{code1}/telemetria",
                     json.dumps({"codigo": code1, "temperatura": 22.2, "humedad": -5.0, "timestamp": now_ts + 2}),
                     qos=1,
                 ).wait_for_publish()
                 pub.publish(
-                    f"simoa/dispositivos/{code1}/telemetria",
+                    f"simoa/{dev_ns}/{code1}/telemetria",
                     json.dumps({"codigo": code1, "temperatura": 22.3, "humedad": 108.0, "timestamp": now_ts + 3}),
                     qos=1,
                 ).wait_for_publish()
@@ -234,7 +235,7 @@ def test_rf09_realtime_humedad_sincronizada_rf08_validaciones_y_seguridad():
 
                 # Publicar en loc2 (32.0 < 40.0 -> FUERA DE RANGO) y verificar aislamiento entre ubicaciones
                 pub.publish(
-                    f"simoa/dispositivos/{code2}/telemetria",
+                    f"simoa/{dev_ns}/{code2}/telemetria",
                     json.dumps({"codigo": code2, "temperatura": 21.0, "humedad": 32.0, "timestamp": now_ts + 4}),
                     qos=1,
                 ).wait_for_publish()

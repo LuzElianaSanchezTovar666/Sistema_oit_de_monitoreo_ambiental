@@ -142,8 +142,9 @@ def test_rf07_flujo_mqtt_persistencia_utc_umbrales_ia_inmutabilidad_indice_y_ren
         pub.loop_start()
         try:
             ts_utc = int(datetime(2026, 11, 20, 12, 30, 0, tzinfo=timezone.utc).timestamp())
+            dev_ns = os.environ.get("SIMOA_MQTT_DEVICE_NS", "dispositivos")
             pub.publish(
-                f"simoa/dispositivos/{code}/telemetria",
+                f"simoa/{dev_ns}/{code}/telemetria",
                 json.dumps({"codigo": code, "temperatura": 23.4, "humedad": 58.1, "timestamp": ts_utc}),
                 qos=1,
             ).wait_for_publish()

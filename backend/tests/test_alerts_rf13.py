@@ -292,7 +292,9 @@ def test_rf13_debouncing_escalation_concurrency_recovery_mqtt_latency_and_rbac(t
                 "humedad": 55.0,
                 "timestamp": int(time.time()),
             }
-            info = pub.publish(mqtt_topic, json.dumps(payload), qos=1)
+            dev_ns = os.environ.get("SIMOA_MQTT_DEVICE_NS", "dispositivos")
+            pub_topic = mqtt_topic.replace("simoa/dispositivos/", f"simoa/{dev_ns}/", 1)
+            info = pub.publish(pub_topic, json.dumps(payload), qos=1)
             info.wait_for_publish(timeout=3.0)
             pub.loop_stop()
             pub.disconnect()

@@ -6,7 +6,7 @@ SET `rol` = 'Operador'
 WHERE `rol` IN ('Técnico', 'Supervisor');
 
 ALTER TABLE `usuarios`
-  MODIFY COLUMN `rol` ENUM('Administrador', 'Operador') NOT NULL DEFAULT 'Operador';
+  MODIFY COLUMN `rol` ENUM('Superadministrador', 'Administrador', 'Operador') NOT NULL DEFAULT 'Operador';
 
 ALTER TABLE `usuarios`
   ADD COLUMN IF NOT EXISTS `token_version` INT UNSIGNED NOT NULL DEFAULT 1 AFTER `estado`;

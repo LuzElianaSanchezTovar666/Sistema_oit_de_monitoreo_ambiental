@@ -21,6 +21,7 @@ os.environ.setdefault("DB_NAME", "simoa")
 os.environ.setdefault("MQTT_ENABLED", "true")
 os.environ.setdefault("MQTT_BROKER_HOST", "127.0.0.1")
 os.environ.setdefault("MQTT_BROKER_PORT", "1883")
+DEV_NS = os.environ.get("SIMOA_MQTT_DEVICE_NS", "dispositivos")
 
 from app.database import db_cursor  # noqa: E402
 from app.main import app  # noqa: E402
@@ -150,12 +151,12 @@ def test_rf06_real_mosquitto_lifecycle_validaciones_enrutamiento_y_rendimiento()
             base_routed = len(routed_rf07)
             now_ts = int(time.time())
             pub.publish(
-                f"simoa/dispositivos/{code1}/telemetria",
+                f"simoa/{DEV_NS}/{code1}/telemetria",
                 json.dumps({"codigo": code1, "temperatura": 24.5, "humedad": 65.2, "timestamp": now_ts}),
                 qos=1,
             ).wait_for_publish()
             pub.publish(
-                f"simoa/dispositivos/{code2}/telemetria",
+                f"simoa/{DEV_NS}/{code2}/telemetria",
                 json.dumps({"codigo": code2, "temperatura": 21.8, "humedad": 54.0, "presion": 1012.4, "timestamp": now_ts}),
                 qos=1,
             ).wait_for_publish()
@@ -167,39 +168,39 @@ def test_rf06_real_mosquitto_lifecycle_validaciones_enrutamiento_y_rendimiento()
             assert ev_bme.unidades["presion"] == "hPa"
 
             # 3. Rechazos obligatorios (JSON malformado, código inconsistente, dispositivo desconocido, inactivo, sin sensor, NaN/Inf, timestamp inválido, cruce sensor)
-            pub.publish(f"simoa/dispositivos/{code1}/telemetria", "{json_malformado", qos=1).wait_for_publish()
+            pub.publish(f"simoa/{DEV_NS}/{code1}/telemetria", "{json_malformado", qos=1).wait_for_publish()
             pub.publish(
-                f"simoa/dispositivos/{code1}/telemetria",
+                f"simoa/{DEV_NS}/{code1}/telemetria",
                 json.dumps({"codigo": code2, "temperatura": 24.0, "humedad": 50.0, "timestamp": now_ts}),
                 qos=1,
             ).wait_for_publish()
             pub.publish(
-                f"simoa/dispositivos/DESCONOCIDO-{uid}/telemetria",
+                f"simoa/{DEV_NS}/DESCONOCIDO-{uid}/telemetria",
                 json.dumps({"codigo": f"DESCONOCIDO-{uid}", "temperatura": 24.0, "humedad": 50.0, "timestamp": now_ts}),
                 qos=1,
             ).wait_for_publish()
             pub.publish(
-                f"simoa/dispositivos/{code_inact}/telemetria",
+                f"simoa/{DEV_NS}/{code_inact}/telemetria",
                 json.dumps({"codigo": code_inact, "temperatura": 24.0, "humedad": 50.0, "timestamp": now_ts}),
                 qos=1,
             ).wait_for_publish()
             pub.publish(
-                f"simoa/dispositivos/{code_nosensor}/telemetria",
+                f"simoa/{DEV_NS}/{code_nosensor}/telemetria",
                 json.dumps({"codigo": code_nosensor, "temperatura": 24.0, "humedad": 50.0, "timestamp": now_ts}),
                 qos=1,
             ).wait_for_publish()
             pub.publish(
-                f"simoa/dispositivos/{code1}/telemetria",
+                f"simoa/{DEV_NS}/{code1}/telemetria",
                 json.dumps({"codigo": code1, "sensor_id": sen2, "temperatura": 24.0, "humedad": 50.0, "timestamp": now_ts}),
                 qos=1,
             ).wait_for_publish()
             pub.publish(
-                f"simoa/dispositivos/{code1}/telemetria",
+                f"simoa/{DEV_NS}/{code1}/telemetria",
                 f'{{"codigo": "{code1}", "temperatura": NaN, "humedad": 50.0, "timestamp": {now_ts}}}',
                 qos=1,
             ).wait_for_publish()
             pub.publish(
-                f"simoa/dispositivos/{code1}/telemetria",
+                f"simoa/{DEV_NS}/{code1}/telemetria",
                 json.dumps({"codigo": code1, "temperatura": 24.0, "humedad": 50.0, "timestamp": "fecha-mala"}),
                 qos=1,
             ).wait_for_publish()
@@ -230,7 +231,7 @@ def test_rf06_real_mosquitto_lifecycle_validaciones_enrutamiento_y_rendimiento()
             assert client.patch(f"/api/sensores/{sen1}/estado", headers=headers, json={"estado": "FALLA"}).status_code == 200
             mqtt_service.invalidate_cache()
             pub.publish(
-                f"simoa/dispositivos/{code1}/telemetria",
+                f"simoa/{DEV_NS}/{code1}/telemetria",
                 json.dumps({"codigo": code1, "temperatura": 25.0, "humedad": 60.0, "timestamp": now_ts}),
                 qos=1,
             ).wait_for_publish()
@@ -259,7 +260,7 @@ def test_rf06_real_mosquitto_lifecycle_validaciones_enrutamiento_y_rendimiento()
             )
             mqtt_service.invalidate_cache()
             pub.publish(
-                f"simoa/dispositivos/{code1}/telemetria",
+                f"simoa/{DEV_NS}/{code1}/telemetria",
                 json.dumps({"codigo": code1, "temperatura": 25.0, "humedad": 60.0, "timestamp": now_ts}),
                 qos=1,
             ).wait_for_publish()
@@ -291,12 +292,12 @@ def test_rf06_real_mosquitto_lifecycle_validaciones_enrutamiento_y_rendimiento()
             total_load = 20  # 10 mensajes por cada dispositivo en ráfaga (<1s)
             for i in range(10):
                 pub.publish(
-                    f"simoa/dispositivos/{code1}/telemetria",
+                    f"simoa/{DEV_NS}/{code1}/telemetria",
                     json.dumps({"codigo": code1, "temperatura": 22.0 + i * 0.1, "humedad": 50.0, "timestamp": now_ts + i}),
                     qos=1,
                 )
                 pub.publish(
-                    f"simoa/dispositivos/{code2}/telemetria",
+                    f"simoa/{DEV_NS}/{code2}/telemetria",
                     json.dumps(
                         {
                             "codigo": code2,
@@ -327,7 +328,7 @@ def test_rf06_real_mosquitto_lifecycle_validaciones_enrutamiento_y_rendimiento()
             mqtt_service.telemetry_queue.put_nowait(routed_rf07[-1])
             try:
                 pub.publish(
-                    f"simoa/dispositivos/{code1}/telemetria",
+                    f"simoa/{DEV_NS}/{code1}/telemetria",
                     json.dumps({"codigo": code1, "temperatura": 23.0, "humedad": 52.0, "timestamp": now_ts + 99}),
                     qos=1,
                 ).wait_for_publish()
@@ -351,7 +352,7 @@ def test_rf06_real_mosquitto_lifecycle_validaciones_enrutamiento_y_rendimiento()
             )
             after_reconn_before = len(routed_rf07)
             pub.publish(
-                f"simoa/dispositivos/{code1}/telemetria",
+                f"simoa/{DEV_NS}/{code1}/telemetria",
                 json.dumps({"codigo": code1, "temperatura": 24.1, "humedad": 55.0, "timestamp": now_ts + 200}),
                 qos=1,
             ).wait_for_publish()
