@@ -40,6 +40,7 @@ interface NavbarProps {
 }
 
 const MODULE_TITLES: Record<string, { title: string; subtitle: string }> = {
+  platform: { title: 'Plataforma SIMOA', subtitle: 'Gestión comercial de organizaciones, licencias, soporte y auditoría' },
   dashboard: { title: 'Monitoreo en Vivo', subtitle: 'Lecturas de temperatura y humedad en invernaderos' },
   devices: { title: 'Dispositivos', subtitle: 'Inventario, estado de conexión y fichas técnicas' },
   locations: { title: 'Zonas e Invernaderos', subtitle: 'Catálogo de invernaderos y zonas de cultivo' },
@@ -69,11 +70,13 @@ export const Navbar: React.FC<NavbarProps> = ({
   hasSimulatedData = false,
 }) => {
   const roleIcons: Record<UserRole, React.ReactNode> = {
+    superadmin: <Shield className="w-3.5 h-3.5 text-brand-forest" />,
     admin: <Shield className="w-3.5 h-3.5 text-brand-forest" />,
     cliente: <UserIcon className="w-3.5 h-3.5 text-brand-forest" />,
   };
 
   const roleLabels: Record<UserRole, string> = {
+    superadmin: 'Superadministrador',
     admin: 'Administrador',
     cliente: 'Operador',
   };
@@ -158,7 +161,7 @@ export const Navbar: React.FC<NavbarProps> = ({
               <span>Datos simulados</span>
             </span>
           )}
-          {onToggleStreaming && (
+          {onToggleStreaming && currentUser.rol !== 'superadmin' && (
             <button
               onClick={onToggleStreaming}
               title={isStreaming ? 'Pausar transmisión en vivo' : 'Reanudar transmisión en vivo'}

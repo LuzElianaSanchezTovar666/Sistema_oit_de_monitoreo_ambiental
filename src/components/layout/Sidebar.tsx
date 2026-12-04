@@ -16,6 +16,7 @@ import {
   ChevronLeft,
   ChevronRight,
   X,
+  Shield,
 } from 'lucide-react';
 import { UserRole } from '../../types/iot';
 import { canAccessTab } from '../../services/authService';
@@ -97,7 +98,23 @@ export const Sidebar: React.FC<SidebarProps> = ({
     },
   ];
 
-  const navGroups: NavGroupConfig[] = userRole === 'cliente' ? operatorGroups : [
+  const superadminGroups: NavGroupConfig[] = [
+    {
+      id: 'platform-main',
+      title: 'Proveedora SIMOA',
+      items: [
+        {
+          id: 'platform',
+          label: 'Plataforma y Clientes',
+          icon: <Shield className="w-[18px] h-[18px]" />,
+          badge: null,
+        },
+      ],
+    },
+  ];
+
+  const navGroups: NavGroupConfig[] =
+    userRole === 'superadmin' ? superadminGroups : userRole === 'cliente' ? operatorGroups : [
     {
       id: 'live',
       title: 'Operación en vivo',
@@ -219,7 +236,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
               <div className="flex items-center gap-2">
                 <Sprout className="w-4 h-4 text-[#A8C58F] shrink-0" aria-hidden="true" />
                 <span className="font-display text-[11px] font-bold uppercase tracking-[0.12em] text-[#A8C58F]">
-                  Consola Agrícola
+                  {userRole === 'superadmin' ? 'Plataforma SIMOA' : 'Consola Agrícola'}
                 </span>
               </div>
             )}
@@ -315,6 +332,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
         </div>
 
         {/* Bottom System Status Card */}
+        {userRole !== 'superadmin' && (
         <div className="space-y-3 pt-4 border-t border-white/10">
           {!collapsed && (
             <div className="p-4 rounded-2xl bg-gradient-to-br from-white/10 to-white/[0.04] border border-white/15 text-xs space-y-3 backdrop-blur-sm">
@@ -392,6 +410,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
             )}
           </div>
         </div>
+        )}
       </aside>
     </>
   );

@@ -106,6 +106,11 @@ const DeviceManagement = React.lazy(() =>
     default: m.DeviceManagement,
   }))
 );
+const SuperadminPlatformView = React.lazy(() =>
+  import('./components/platform/SuperadminPlatformView').then((m) => ({
+    default: m.SuperadminPlatformView,
+  }))
+);
 const AlertsManager = React.lazy(() =>
   import('./components/alerts/AlertsManager').then((m) => ({
     default: m.AlertsManager,
@@ -239,14 +244,14 @@ export default function App() {
   }, []);
 
   useEffect(() => {
-    if (currentUser) return watchSiteData();
+    if (currentUser && currentUser.rol !== 'superadmin') return watchSiteData();
     locationRequest.current += 1;
     setLocations([]);
     setSelectedLocationId('');
   }, [currentUser]);
 
   useEffect(() => {
-    if (currentUser) void loadLocationsFromMySQL();
+    if (currentUser && currentUser.rol !== 'superadmin') void loadLocationsFromMySQL();
   }, [currentUser, locationsRevision, loadLocationsFromMySQL]);
 
   const [devices, setDevices] = useState<Dispositivo[]>(() => FIELD_SIMULATOR_ENABLED ? getStoredDispositivos() : []);
@@ -254,7 +259,7 @@ export default function App() {
   const [connectivity, setConnectivity] = useState<DeviceConnectivity[] | null>(null);
   useEffect(() => {
     setConnectivity(null);
-    if (currentUser) return watchDeviceConnectivity(setConnectivity);
+    if (currentUser && currentUser.rol !== 'superadmin') return watchDeviceConnectivity(setConnectivity);
   }, [currentUser]);
   const [alerts, setAlerts] = useState<LiveAlertRecord[]>(() => FIELD_SIMULATOR_ENABLED ? getStoredAlertas() : []);
   const [liveAlertBanner, setLiveAlertBanner] = useState<LiveAlertRecord | null>(null);
@@ -279,6 +284,7 @@ export default function App() {
       .then((user) => {
         if (active && user) {
           setCurrentUser(user);
+          setActiveTab(getDefaultTabForRole(user.rol));
         }
       })
       .finally(() => {
@@ -322,7 +328,12 @@ export default function App() {
         tema: theme,
         zona_preferida_id: selectedLocationId || null,
         preferencias_visualizacion: {
-          rol_vista: currentUser.rol === 'admin' ? 'administrador' : 'operador',
+          rol_vista:
+            currentUser.rol === 'superadmin'
+              ? 'superadministrador'
+              : currentUser.rol === 'admin'
+                ? 'administrador'
+                : 'operador',
         },
       }).catch(() => {});
     }, 300);
@@ -432,7 +443,7 @@ export default function App() {
   }, []);
 
   useEffect(() => {
-    if (!currentUser) return;
+    if (!currentUser || currentUser.rol === 'superadmin') return;
     let active = true;
     fetchAlertas().then((persisted) => {
       if (active) {
@@ -448,8 +459,7 @@ export default function App() {
     if (!currentUser) return;
     const canViewAlerts =
       currentUser.rol === 'admin' ||
-      currentUser.rol === 'cliente' ||
-      currentUser.rol === 'supervisor';
+      currentUser.rol === 'cliente';
     if (!canViewAlerts) return;
 
     let active = true;
@@ -761,6 +771,10 @@ export default function App() {
                     <Suspense
                       fallback={<CardGridSkeleton count={4} cols="grid-cols-1 sm:grid-cols-2 lg:grid-cols-4" />}
                     >
+                    {activeTab === 'platform' && currentUser.rol === 'superadmin' && (
+                      <SuperadminPlatformView onNotify={showToast} />
+                    )}
+
                     {activeTab === 'dashboard' &&
                       (currentUser.rol === 'cliente' ? (
                         <OperatorGreenhouseView
@@ -836,7 +850,7 @@ export default function App() {
                     )}
 
                     {activeTab === 'analytics' && (
-                      <HistoricalAnalytics userRole={currentUser.rol} />
+                      <HistoricalAnalytics userRole={currentUser.rol === 'admin' ? 'admin' : 'cliente'} />
                     )}
 
                     {activeTab === 'ai' && (
