@@ -259,7 +259,7 @@ export const SuperadminPlatformView: React.FC<SuperadminPlatformViewProps> = ({ 
             <Activity className="w-4 h-4 text-emerald-600 dark:text-emerald-400" />
           </div>
           <p className="text-2xl font-bold text-emerald-700 dark:text-emerald-300 mt-2">
-            {health?.status === 'ok' ? 'Operativo' : 'Verificando'}
+            {health?.backend === 'ok' || health?.status === 'ok' ? 'Operativo' : 'Verificando'}
           </p>
           <p className="text-[11px] text-[#4F5D56] dark:text-[#B4C5B9] mt-0.5">
             MySQL y mensajería en línea
