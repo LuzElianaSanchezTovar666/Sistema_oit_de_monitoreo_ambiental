@@ -7,7 +7,8 @@ from pydantic import BaseModel, Field, field_validator
 import pymysql
 
 from ..database import db_cursor
-from ..dependencies import require_roles
+from ..dependencies import get_tenant_context, require_permission
+from ..services.tenant_service import TenantContext, check_license_quota
 
 router = APIRouter(prefix="/api/ubicaciones", tags=["Ubicaciones Físicas (RF-03)"])
 
@@ -46,6 +47,7 @@ class UbicacionCreateRequest(BaseModel):
     codigo_area: str = Field(..., min_length=3, max_length=32)
     tipo: str = Field(..., min_length=2, max_length=60)
     descripcion: Optional[str] = Field(default=None, max_length=255)
+    invernadero_id: Optional[str] = Field(default=None, max_length=64)
 
     @field_validator("nombre", "codigo_area", "tipo")
     @classmethod
@@ -61,6 +63,7 @@ class UbicacionUpdateRequest(BaseModel):
     codigo_area: str = Field(..., min_length=3, max_length=32)
     tipo: str = Field(..., min_length=2, max_length=60)
     descripcion: Optional[str] = Field(default=None, max_length=255)
+    invernadero_id: Optional[str] = Field(default=None, max_length=64)
 
     @field_validator("nombre", "codigo_area", "tipo")
     @classmethod
@@ -90,6 +93,8 @@ def _serialize_ubicacion(row: Dict[str, Any]) -> Dict[str, Any]:
     fa = row.get("fecha_actualizacion")
     return {
         "ubicacion_id": row["ubicacion_id"],
+        "organizacion_id": row.get("organizacion_id"),
+        "invernadero_id": row.get("invernadero_id"),
         "nombre": row["nombre"],
         "codigo_area": row["codigo_area"],
         "tipo": row["tipo"],
@@ -106,13 +111,22 @@ def _serialize_ubicacion(row: Dict[str, Any]) -> Dict[str, Any]:
 def list_ubicaciones(
     estado: Optional[str] = Query(default=None),
     search: Optional[str] = Query(default=None),
-    _current_user: Dict[str, Any] = Depends(
-        require_roles("Administrador", "Operador")
-    ),
+    invernadero_id: Optional[str] = Query(default=None),
+    ctx: TenantContext = Depends(get_tenant_context),
 ) -> Dict[str, Any]:
-    conditions: List[str] = []
-    params: List[Any] = []
+    conditions: List[str] = ["u.organizacion_id = %s"]
+    params: List[Any] = [ctx.organizacion_id]
 
+    if ctx.invernadero_ids is not None:
+        if not ctx.invernadero_ids:
+            return {"items": [], "total": 0}
+        placeholders = ",".join(["%s"] * len(ctx.invernadero_ids))
+        conditions.append(f"u.invernadero_id IN ({placeholders})")
+        params.extend(sorted(ctx.invernadero_ids))
+
+    if invernadero_id and invernadero_id.strip():
+        conditions.append("u.invernadero_id = %s")
+        params.append(invernadero_id.strip())
     if estado and estado.strip() and estado != "ALL":
         conditions.append("u.estado = %s")
         params.append(estado.strip().upper())
@@ -121,13 +135,13 @@ def list_ubicaciones(
         conditions.append("(u.nombre LIKE %s OR u.codigo_area LIKE %s OR u.tipo LIKE %s)")
         params.extend([q, q, q])
 
-    where_clause = f"WHERE {' AND '.join(conditions)}" if conditions else ""
+    where_clause = f"WHERE {' AND '.join(conditions)}"
 
     with db_cursor() as cursor:
         cursor.execute(
             f"""
             SELECT
-              u.ubicacion_id, u.nombre, u.codigo_area, u.tipo, u.descripcion, u.estado,
+              u.ubicacion_id, u.organizacion_id, u.invernadero_id, u.nombre, u.codigo_area, u.tipo, u.descripcion, u.estado,
               u.fecha_creacion, u.fecha_actualizacion,
               COUNT(d.id_dispositivo) AS dispositivos_count,
               SUM(CASE WHEN d.id_dispositivo IS NOT NULL AND d.estado <> 'INACTIVO' THEN 1 ELSE 0 END) AS dispositivos_activos_count
@@ -150,18 +164,24 @@ def list_ubicaciones(
 @router.get("/dashboard/mediciones")
 def get_dashboard_mediciones_por_ubicacion(
     ubicacion_id: Optional[str] = Query(default=None),
-    _current_user: Dict[str, Any] = Depends(
-        require_roles("Administrador", "Operador")
-    ),
+    ctx: TenantContext = Depends(get_tenant_context),
 ) -> Dict[str, Any]:
     """Consulta mediciones reales en MySQL filtradas y agrupadas por ubicación histórica."""
-    conditions: List[str] = []
-    params: List[Any] = []
+    conditions: List[str] = ["m.organizacion_id = %s"]
+    params: List[Any] = [ctx.organizacion_id]
+    if not ctx.include_simulated:
+        conditions.append("m.es_simulado = 0")
+    if ctx.invernadero_ids is not None:
+        if not ctx.invernadero_ids:
+            return {"items": [], "mediciones": [], "total": 0}
+        placeholders = ",".join(["%s"] * len(ctx.invernadero_ids))
+        conditions.append(f"u.invernadero_id IN ({placeholders})")
+        params.extend(sorted(ctx.invernadero_ids))
     if ubicacion_id and ubicacion_id.strip() and ubicacion_id != "ALL":
         conditions.append("COALESCE(m.ubicacion_id, d.ubicacion_id) = %s")
         params.append(ubicacion_id.strip())
 
-    where_clause = f"WHERE {' AND '.join(conditions)}" if conditions else ""
+    where_clause = f"WHERE {' AND '.join(conditions)}"
 
     with db_cursor() as cursor:
         cursor.execute(
@@ -225,29 +245,27 @@ def get_dashboard_mediciones_por_ubicacion(
 @router.get("/{ubicacion_id}")
 def get_ubicacion(
     ubicacion_id: str,
-    _current_user: Dict[str, Any] = Depends(
-        require_roles("Administrador", "Operador")
-    ),
+    ctx: TenantContext = Depends(get_tenant_context),
 ) -> Dict[str, Any]:
     with db_cursor() as cursor:
         cursor.execute(
             """
             SELECT
-              u.ubicacion_id, u.nombre, u.codigo_area, u.tipo, u.descripcion, u.estado,
+              u.ubicacion_id, u.organizacion_id, u.invernadero_id, u.nombre, u.codigo_area, u.tipo, u.descripcion, u.estado,
               u.fecha_creacion, u.fecha_actualizacion,
               COUNT(d.id_dispositivo) AS dispositivos_count,
               SUM(CASE WHEN d.id_dispositivo IS NOT NULL AND d.estado <> 'INACTIVO' THEN 1 ELSE 0 END) AS dispositivos_activos_count
             FROM ubicaciones u
             LEFT JOIN dispositivos d ON d.ubicacion_id = u.ubicacion_id
-            WHERE u.ubicacion_id = %s
+            WHERE u.ubicacion_id = %s AND u.organizacion_id = %s
             GROUP BY u.ubicacion_id
             LIMIT 1
             """,
-            (ubicacion_id,),
+            (ubicacion_id, ctx.organizacion_id),
         )
         row = cursor.fetchone()
 
-    if row is None:
+    if row is None or not ctx.can_access_invernadero(row.get("invernadero_id")):
         raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Ubicación no encontrada.")
 
     return {"ubicacion": _serialize_ubicacion(row)}
@@ -256,7 +274,7 @@ def get_ubicacion(
 @router.post("", status_code=status.HTTP_201_CREATED)
 def create_ubicacion(
     payload: UbicacionCreateRequest,
-    _admin: Dict[str, Any] = Depends(require_roles("Administrador")),
+    ctx: TenantContext = Depends(require_permission("puede_gestionar_zonas")),
 ) -> Dict[str, Any]:
     codigo_area = _normalize_codigo_area(payload.codigo_area)
     tipo_normalizado = _normalize_tipo_ubicacion(payload.tipo)
@@ -264,13 +282,34 @@ def create_ubicacion(
 
     try:
         with db_cursor() as cursor:
+            target_inv = payload.invernadero_id.strip() if payload.invernadero_id else None
+            if target_inv:
+                cursor.execute(
+                    "SELECT invernadero_id FROM invernaderos WHERE invernadero_id = %s AND organizacion_id = %s LIMIT 1",
+                    (target_inv, ctx.organizacion_id),
+                )
+                if cursor.fetchone() is None:
+                    raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Invernadero no encontrado.")
+            else:
+                cursor.execute(
+                    "SELECT invernadero_id FROM invernaderos WHERE organizacion_id = %s AND estado = 'ACTIVO' ORDER BY fecha_creacion ASC LIMIT 1",
+                    (ctx.organizacion_id,),
+                )
+                first_inv = cursor.fetchone()
+                if first_inv is None:
+                    raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail="Registra primero un invernadero.")
+                target_inv = first_inv["invernadero_id"]
+
+            ctx.require_permission("puede_gestionar_zonas", target_inv)
+            check_license_quota(cursor, ctx.organizacion_id, "zonas")
+
             cursor.execute(
                 """
                 SELECT ubicacion_id FROM ubicaciones
-                WHERE nombre = %s OR codigo_area = %s
+                WHERE organizacion_id = %s AND (nombre = %s OR codigo_area = %s)
                 LIMIT 1
                 """,
-                (payload.nombre, codigo_area),
+                (ctx.organizacion_id, payload.nombre, codigo_area),
             )
             if cursor.fetchone() is not None:
                 raise HTTPException(
@@ -280,11 +319,13 @@ def create_ubicacion(
 
             cursor.execute(
                 """
-                INSERT INTO ubicaciones (ubicacion_id, nombre, codigo_area, tipo, descripcion, estado)
-                VALUES (%s, %s, %s, %s, %s, 'ACTIVA')
+                INSERT INTO ubicaciones (ubicacion_id, organizacion_id, invernadero_id, nombre, codigo_area, tipo, descripcion, estado)
+                VALUES (%s, %s, %s, %s, %s, %s, %s, 'ACTIVA')
                 """,
                 (
                     ubicacion_id,
+                    ctx.organizacion_id,
+                    target_inv,
                     payload.nombre,
                     codigo_area,
                     tipo_normalizado,
@@ -294,7 +335,7 @@ def create_ubicacion(
             cursor.execute(
                 """
                 SELECT
-                  ubicacion_id, nombre, codigo_area, tipo, descripcion, estado,
+                  ubicacion_id, organizacion_id, invernadero_id, nombre, codigo_area, tipo, descripcion, estado,
                   fecha_creacion, fecha_actualizacion,
                   0 AS dispositivos_count, 0 AS dispositivos_activos_count
                 FROM ubicaciones WHERE ubicacion_id = %s LIMIT 1
@@ -318,7 +359,7 @@ def create_ubicacion(
 def update_ubicacion(
     ubicacion_id: str,
     payload: UbicacionUpdateRequest,
-    _admin: Dict[str, Any] = Depends(require_roles("Administrador")),
+    ctx: TenantContext = Depends(require_permission("puede_gestionar_zonas")),
 ) -> Dict[str, Any]:
     codigo_area = _normalize_codigo_area(payload.codigo_area)
     tipo_normalizado = _normalize_tipo_ubicacion(payload.tipo)
@@ -326,11 +367,13 @@ def update_ubicacion(
     try:
         with db_cursor() as cursor:
             cursor.execute(
-                "SELECT ubicacion_id FROM ubicaciones WHERE ubicacion_id = %s LIMIT 1",
-                (ubicacion_id,),
+                "SELECT ubicacion_id, invernadero_id FROM ubicaciones WHERE ubicacion_id = %s AND organizacion_id = %s LIMIT 1",
+                (ubicacion_id, ctx.organizacion_id),
             )
-            if cursor.fetchone() is None:
+            existing = cursor.fetchone()
+            if existing is None:
                 raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Ubicación no encontrada.")
+            ctx.require_permission("puede_gestionar_zonas", existing["invernadero_id"])
 
             cursor.execute(
                 """
@@ -397,15 +440,17 @@ def update_ubicacion(
 def update_ubicacion_estado(
     ubicacion_id: str,
     payload: UbicacionEstadoRequest,
-    _admin: Dict[str, Any] = Depends(require_roles("Administrador")),
+    ctx: TenantContext = Depends(require_permission("puede_gestionar_zonas")),
 ) -> Dict[str, Any]:
     with db_cursor() as cursor:
         cursor.execute(
-            "SELECT ubicacion_id FROM ubicaciones WHERE ubicacion_id = %s LIMIT 1",
-            (ubicacion_id,),
+            "SELECT ubicacion_id, invernadero_id FROM ubicaciones WHERE ubicacion_id = %s AND organizacion_id = %s LIMIT 1",
+            (ubicacion_id, ctx.organizacion_id),
         )
-        if cursor.fetchone() is None:
+        existing = cursor.fetchone()
+        if existing is None:
             raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Ubicación no encontrada.")
+        ctx.require_permission("puede_gestionar_zonas", existing["invernadero_id"])
 
         if payload.estado == "INACTIVA":
             cursor.execute(
@@ -456,17 +501,15 @@ def update_ubicacion_estado(
 @router.get("/{ubicacion_id}/dispositivos")
 def list_dispositivos_by_ubicacion(
     ubicacion_id: str,
-    _current_user: Dict[str, Any] = Depends(
-        require_roles("Administrador", "Operador")
-    ),
+    ctx: TenantContext = Depends(get_tenant_context),
 ) -> Dict[str, Any]:
     with db_cursor() as cursor:
         cursor.execute(
-            "SELECT ubicacion_id, nombre, codigo_area, estado FROM ubicaciones WHERE ubicacion_id = %s LIMIT 1",
-            (ubicacion_id,),
+            "SELECT ubicacion_id, invernadero_id, nombre, codigo_area, estado FROM ubicaciones WHERE ubicacion_id = %s AND organizacion_id = %s LIMIT 1",
+            (ubicacion_id, ctx.organizacion_id),
         )
         ubi = cursor.fetchone()
-        if ubi is None:
+        if ubi is None or not ctx.can_access_invernadero(ubi.get("invernadero_id")):
             raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Ubicación no encontrada.")
 
         cursor.execute(

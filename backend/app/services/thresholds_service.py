@@ -278,10 +278,29 @@ def evaluate_measurement_thresholds(
     }
 
 
-def list_all_threshold_configs() -> List[Dict[str, Any]]:
+def list_all_threshold_configs(
+    organizacion_id: Optional[str] = None,
+    invernadero_ids: Optional[List[str]] = None,
+    include_simulated: bool = True,
+) -> List[Dict[str, Any]]:
+    conditions: List[str] = []
+    params: List[Any] = []
+    if organizacion_id:
+        conditions.append("d.organizacion_id = %s")
+        params.append(organizacion_id)
+    if not include_simulated:
+        conditions.append("d.es_virtual = 0")
+    if invernadero_ids is not None:
+        if not invernadero_ids:
+            return []
+        placeholders = ", ".join(["%s"] * len(invernadero_ids))
+        conditions.append(f"u.invernadero_id IN ({placeholders})")
+        params.extend(invernadero_ids)
+    where_sql = f"WHERE {' AND '.join(conditions)}" if conditions else ""
+
     with db_cursor() as cursor:
         cursor.execute(
-            """
+            f"""
             SELECT s.id_sensor, s.identificador, s.modelo, s.estado AS sensor_estado,
                    s.variables_medidas,
                    d.id_dispositivo, d.nombre AS dispositivo_nombre,
@@ -294,8 +313,10 @@ def list_all_threshold_configs() -> List[Dict[str, Any]]:
             INNER JOIN dispositivos d ON d.id_dispositivo = s.dispositivo_id
             LEFT JOIN ubicaciones u ON u.ubicacion_id = d.ubicacion_id
             LEFT JOIN umbrales_alerta l ON l.sensor_id = s.id_sensor
+            {where_sql}
             ORDER BY u.nombre ASC, d.nombre ASC, s.identificador ASC
-            """
+            """,
+            tuple(params),
         )
         rows = cursor.fetchall()
 

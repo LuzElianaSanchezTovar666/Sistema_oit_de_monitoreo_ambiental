@@ -5,12 +5,13 @@ from fastapi import APIRouter, Depends, HTTPException, Query, Response, status
 from fastapi.responses import Response
 from pydantic import BaseModel, Field
 
-from ..dependencies import require_roles
+from ..dependencies import get_tenant_context
 from ..services.reports_service import (
     get_environmental_report_data,
     generate_environmental_pdf,
     generate_environmental_excel,
 )
+from ..services.tenant_service import TenantContext
 
 router = APIRouter(prefix="/api/reportes", tags=["Reportes Ambientales (RF-16)"])
 
@@ -33,8 +34,9 @@ def _build_report_response(
     ubicacion_id: Optional[str],
     dispositivo_id: Optional[str],
     sensor_id: Optional[str],
-    current_user: Dict[str, Any],
+    ctx: TenantContext,
 ) -> Response:
+    ctx.require_permission("puede_descargar_informes")
     fmt = formato.lower().strip()
     if fmt not in ("pdf", "excel", "xlsx"):
         raise HTTPException(
@@ -42,7 +44,7 @@ def _build_report_response(
             detail="Formato no soportado. Seleccione 'pdf' o 'excel'.",
         )
 
-    # 1. Obtener datos completos de mediciones y alertas
+    # 1. Obtener datos completos de mediciones y alertas aislados por organización e invernadero
     data = get_environmental_report_data(
         fecha_inicio=fecha_inicio,
         fecha_fin=fecha_fin,
@@ -50,7 +52,14 @@ def _build_report_response(
         ubicacion_id=ubicacion_id,
         dispositivo_id=dispositivo_id,
         sensor_id=sensor_id,
-        current_user=current_user,
+        current_user={
+            "user_id": ctx.user_id,
+            "correo": ctx.correo,
+            "nombre": ctx.nombre or ctx.correo,
+            "rol": ctx.rol,
+            "organizacion_id": ctx.organizacion_id,
+        },
+        tenant_ctx=ctx,
     )
 
     timestamp_str = datetime.now(timezone.utc).strftime("%Y%m%d_%H%M%S")
@@ -82,9 +91,7 @@ def _build_report_response(
 @router.post("/ambientales")
 def generate_environmental_report_post(
     payload: EnvironmentalReportRequest,
-    current_user: Dict[str, Any] = Depends(
-        require_roles("Administrador", "Operador")
-    ),
+    ctx: TenantContext = Depends(get_tenant_context),
 ) -> Response:
     """RF-16: Generación y descarga de reporte ambiental (PDF o Excel) mediante POST."""
     return _build_report_response(
@@ -95,7 +102,7 @@ def generate_environmental_report_post(
         ubicacion_id=payload.ubicacion_id,
         dispositivo_id=payload.dispositivo_id,
         sensor_id=payload.sensor_id,
-        current_user=current_user,
+        ctx=ctx,
     )
 
 
@@ -108,9 +115,7 @@ def generate_environmental_report_get(
     ubicacion_id: Optional[str] = Query(default=None, max_length=64),
     dispositivo_id: Optional[str] = Query(default=None, max_length=64),
     sensor_id: Optional[str] = Query(default=None, max_length=64),
-    current_user: Dict[str, Any] = Depends(
-        require_roles("Administrador", "Operador")
-    ),
+    ctx: TenantContext = Depends(get_tenant_context),
 ) -> Response:
     """RF-16: Generación y descarga de reporte ambiental (PDF o Excel) mediante GET."""
     return _build_report_response(
@@ -121,5 +126,5 @@ def generate_environmental_report_get(
         ubicacion_id=ubicacion_id,
         dispositivo_id=dispositivo_id,
         sensor_id=sensor_id,
-        current_user=current_user,
+        ctx=ctx,
     )

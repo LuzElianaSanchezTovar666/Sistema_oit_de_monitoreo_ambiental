@@ -168,6 +168,7 @@ class VirtualSimulatorService:
                 LEFT JOIN sensores s ON s.dispositivo_id = d.id_dispositivo AND s.estado = 'ACTIVO'
                 LEFT JOIN umbrales_alerta u ON u.sensor_id = s.id_sensor
                 WHERE d.activo_administrativamente = 1
+                  AND d.organizacion_id = 'org-simoa-demo'
                   AND (%s = '' OR d.ubicacion_id = %s)
                 ORDER BY d.es_virtual DESC, d.codigo ASC, s.id_sensor ASC
                 LIMIT 1
@@ -291,6 +292,7 @@ class VirtualSimulatorService:
                 INNER JOIN dispositivos d ON d.id_dispositivo = s.dispositivo_id
                 LEFT JOIN umbrales_alerta u ON u.sensor_id = s.id_sensor
                 WHERE d.activo_administrativamente = 1
+                  AND d.organizacion_id = 'org-simoa-demo'
                   AND s.estado = 'ACTIVO'
             """
             params: List[Any] = []

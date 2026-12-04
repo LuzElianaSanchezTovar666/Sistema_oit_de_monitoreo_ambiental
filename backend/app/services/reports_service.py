@@ -93,6 +93,7 @@ def get_environmental_report_data(
     dispositivo_id: Optional[str],
     sensor_id: Optional[str],
     current_user: Dict[str, Any],
+    tenant_ctx: Optional[Any] = None,
 ) -> Dict[str, Any]:
     """Consulta consolidada sobre el conjunto COMPLETO de mediciones y alertas coincidentes con los filtros."""
     start_parsed = _parse_historical_bound(fecha_inicio, tz_offset_minutes, is_end=False)
@@ -107,8 +108,26 @@ def get_environmental_report_data(
             detail="La fecha inicial no puede ser mayor a la final",
         )
 
+    org_id = getattr(tenant_ctx, "organizacion_id", None) if tenant_ctx is not None else current_user.get("organizacion_id")
+    include_simulated = getattr(tenant_ctx, "include_simulated", True) if tenant_ctx is not None else True
+    allowed_gh = tenant_ctx.allowed_greenhouse_list() if tenant_ctx is not None else None
+
     conditions_m: List[str] = []
     params_m: List[Any] = []
+    if org_id:
+        conditions_m.append("m.organizacion_id = %s")
+        params_m.append(org_id)
+    if not include_simulated:
+        conditions_m.append("m.es_simulado = 0")
+    if allowed_gh is not None:
+        if not allowed_gh:
+            raise HTTPException(
+                status_code=status.HTTP_404_NOT_FOUND,
+                detail="No se encontraron mediciones para el período y los filtros seleccionados",
+            )
+        placeholders = ", ".join(["%s"] * len(allowed_gh))
+        conditions_m.append(f"u.invernadero_id IN ({placeholders})")
+        params_m.extend(allowed_gh)
 
     if ubicacion_id and ubicacion_id.strip():
         conditions_m.append("COALESCE(m.ubicacion_id, d.ubicacion_id) = %s")
@@ -185,6 +204,7 @@ def get_environmental_report_data(
               SUM(CASE WHEN m.es_fuera_de_umbral = 0 THEN 1 ELSE 0 END) AS mediciones_conformes
             FROM mediciones m
             INNER JOIN dispositivos d ON d.id_dispositivo = m.dispositivo_id
+            LEFT JOIN ubicaciones u ON u.ubicacion_id = COALESCE(m.ubicacion_id, d.ubicacion_id)
             {where_m}
             """,
             tuple(params_m),
@@ -201,6 +221,15 @@ def get_environmental_report_data(
         # 3. Consulta de incidencias (alertas generadas en el período)
         conditions_a: List[str] = []
         params_a: List[Any] = []
+        if org_id:
+            conditions_a.append("a.organizacion_id = %s")
+            params_a.append(org_id)
+        if not include_simulated:
+            conditions_a.append("a.es_simulado = 0")
+        if allowed_gh is not None and allowed_gh:
+            placeholders = ", ".join(["%s"] * len(allowed_gh))
+            conditions_a.append(f"u.invernadero_id IN ({placeholders})")
+            params_a.extend(allowed_gh)
         if ubicacion_id and ubicacion_id.strip():
             conditions_a.append("a.ubicacion_id = %s")
             params_a.append(ubicacion_id.strip())
@@ -229,6 +258,7 @@ def get_environmental_report_data(
               SUM(CASE WHEN a.estado = 'ATENDIDA' THEN 1 ELSE 0 END) AS atendidas,
               SUM(CASE WHEN a.estado = 'RESUELTA' THEN 1 ELSE 0 END) AS resueltas
             FROM alertas a
+            LEFT JOIN ubicaciones u ON u.ubicacion_id = a.ubicacion_id
             {where_a}
             """,
             tuple(params_a),

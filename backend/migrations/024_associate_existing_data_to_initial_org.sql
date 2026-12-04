@@ -36,7 +36,8 @@ SELECT
   1, 1, 1, 1, 1, 0, 0, 1, 1
 FROM usuarios
 WHERE rol = 'Operador'
-  AND organizacion_id = 'org-simoa-demo';
+  AND organizacion_id = 'org-simoa-demo'
+  AND LOWER(correo) IN ('operador@simoa.org', 'tecnico@simoa.org', 'supervisor@simoa.org');
 
 -- Asociar ubicaciones (zonas) a organización e invernadero
 ALTER TABLE ubicaciones

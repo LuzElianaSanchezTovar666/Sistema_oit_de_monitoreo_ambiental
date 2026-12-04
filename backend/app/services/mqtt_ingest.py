@@ -54,6 +54,7 @@ class CachedDevice:
     mqtt_client_id: Optional[str] = None
     mqtt_topic: Optional[str] = None
     es_virtual: bool = False
+    organizacion_id: Optional[str] = None
 
 
 @dataclass
@@ -77,6 +78,7 @@ class NormalizedTelemetryEvent:
     rssi: Optional[int] = None
     simulado: bool = False
     origen: Optional[str] = None
+    organizacion_id: Optional[str] = None
 
 
 @dataclass
@@ -183,7 +185,7 @@ class MetadataCache:
         with db_cursor() as cursor:
             cursor.execute(
                 """
-                SELECT id_dispositivo, codigo, nombre, estado, ubicacion_id, mqtt_client_id, mqtt_topic, es_virtual
+                SELECT id_dispositivo, codigo, nombre, estado, ubicacion_id, mqtt_client_id, mqtt_topic, es_virtual, organizacion_id
                 FROM dispositivos
                 WHERE codigo IS NOT NULL AND codigo <> ''
                 """
@@ -198,6 +200,7 @@ class MetadataCache:
                     mqtt_client_id=row.get("mqtt_client_id"),
                     mqtt_topic=row.get("mqtt_topic"),
                     es_virtual=bool(row.get("es_virtual", 0)),
+                    organizacion_id=row.get("organizacion_id"),
                 )
                 devices_by_id[dev.id_dispositivo] = dev
                 devices_by_code[dev.codigo] = dev
@@ -766,8 +769,9 @@ class MqttIngestionService:
             unidades={k: enabled_vars[k] for k in magnitudes},
             connectivity_evidence=(trusted or virtual_trusted) and not retained,
             rssi=ev_rssi,
-            simulado=bool(payload.get("simulado", False)),
+            simulado=bool(payload.get("simulado", False)) or bool(device.es_virtual),
             origen=str(payload["origen"]).strip()[:64] if payload.get("origen") is not None else None,
+            organizacion_id=device.organizacion_id,
         )
 
         try:

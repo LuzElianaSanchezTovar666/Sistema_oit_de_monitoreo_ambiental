@@ -45,11 +45,22 @@ def setup_mysql_test_users():
         for nombre, correo, plain_pw, rol, estado in TEST_USERS:
             cursor.execute(
                 """
-                INSERT INTO usuarios (nombre, correo, password_hash, rol, estado)
-                VALUES (%s, %s, %s, %s, %s)
+                INSERT INTO usuarios (nombre, correo, password_hash, rol, organizacion_id, estado)
+                VALUES (%s, %s, %s, %s, 'org-simoa-demo', %s)
                 """,
                 (nombre, correo, hash_password(plain_pw), rol, estado),
             )
+            uid = cursor.lastrowid
+            if rol == "Operador":
+                cursor.execute(
+                    """
+                    INSERT IGNORE INTO usuarios_invernaderos (
+                      id_usuario, invernadero_id, puede_consultar_estado, puede_consultar_historiales, puede_descargar_informes
+                    )
+                    VALUES (%s, 'inv-simoa-demo-01', 1, 1, 1)
+                    """,
+                    (uid,),
+                )
     yield
     with db_cursor() as cursor:
         placeholders = ",".join(["%s"] * len(emails))
@@ -213,9 +224,13 @@ def test_rbac_permisos_por_rol_en_backend():
         )
 
         # Administrador SÍ puede actualizar info técnica, consultar reportes y crear dispositivos
+        with db_cursor() as cursor:
+            cursor.execute("SELECT id_dispositivo FROM dispositivos WHERE organizacion_id = 'org-simoa-demo' LIMIT 1")
+            dev_row = cursor.fetchone()
+        target_dev_id = dev_row["id_dispositivo"] if dev_row else "dev-1"
         assert (
             client.patch(
-                "/api/devices/dev-1/technical",
+                f"/api/devices/{target_dev_id}/technical",
                 json={"firmware_version": "v2.5", "observacion_tecnica": "Antena calibrada"},
                 headers={"Authorization": f"Bearer {adm_token}"},
             ).status_code
@@ -225,10 +240,14 @@ def test_rbac_permisos_por_rol_en_backend():
             client.get("/api/reports/summary", headers={"Authorization": f"Bearer {adm_token}"}).status_code
             == 200
         )
+        with db_cursor() as cursor:
+            cursor.execute("SELECT ubicacion_id FROM ubicaciones WHERE organizacion_id = 'org-simoa-demo' AND estado = 'ACTIVA' LIMIT 1")
+            ubi_row = cursor.fetchone()
+        target_ubi_id = ubi_row["ubicacion_id"] if ubi_row else "ubi-germ-01"
         assert (
             client.post(
                 "/api/devices",
-                json={"nombre": "ESP32-Admin", "mac_address": "AA:BB:CC:11:22:99", "ubicacion_id": "loc-1"},
+                json={"nombre": "ESP32-Admin", "mac_address": "AA:BB:CC:11:22:99", "ubicacion_id": target_ubi_id},
                 headers={"Authorization": f"Bearer {adm_token}"},
             ).status_code
             == 201

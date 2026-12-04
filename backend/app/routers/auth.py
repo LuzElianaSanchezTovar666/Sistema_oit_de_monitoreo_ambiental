@@ -1,4 +1,5 @@
 from datetime import datetime, timezone
+import hashlib
 import json
 from typing import Any, Dict, List
 from fastapi import APIRouter, Depends, HTTPException, Request, Response, status
@@ -8,6 +9,7 @@ from ..config import get_settings
 from ..database import db_cursor
 from ..dependencies import get_current_user, require_roles
 from ..schemas import (
+    ActivateAccountRequest,
     CreateUserRequest,
     LoginRequest,
     LoginResponse,
@@ -26,11 +28,38 @@ from ..security import (
     login_rate_limiter,
     verify_password,
 )
+from ..services.tenant_service import ALL_OPERATOR_PERMISSIONS, check_license_quota
 
 router = APIRouter(prefix="/api/auth", tags=["Autenticación y RBAC"])
 
 
-def _serialize_user(row: Dict[str, Any]) -> UserProfile:
+def _load_operator_greenhouse_perms(cursor: Any, user_id: int, org_id: str | None) -> List[Dict[str, Any]]:
+    if not org_id:
+        return []
+    cursor.execute(
+        """
+        SELECT ui.*, i.nombre AS invernadero_nombre, i.codigo AS invernadero_codigo
+        FROM usuarios_invernaderos ui
+        INNER JOIN invernaderos i ON i.invernadero_id = ui.invernadero_id
+        WHERE ui.id_usuario = %s AND i.organizacion_id = %s AND i.estado = 'ACTIVO'
+        ORDER BY i.nombre ASC
+        """,
+        (user_id, org_id),
+    )
+    items: List[Dict[str, Any]] = []
+    for r in cursor.fetchall():
+        item: Dict[str, Any] = {
+            "invernadero_id": r["invernadero_id"],
+            "invernadero_nombre": r["invernadero_nombre"],
+            "invernadero_codigo": r["invernadero_codigo"],
+        }
+        for perm in ALL_OPERATOR_PERMISSIONS:
+            item[perm] = bool(r.get(perm))
+        items.append(item)
+    return items
+
+
+def _serialize_user(row: Dict[str, Any], permisos_invernaderos: List[Dict[str, Any]] | None = None) -> UserProfile:
     fc = row.get("fecha_creacion")
     fa = row.get("fecha_actualizacion")
     return UserProfile(
@@ -39,6 +68,13 @@ def _serialize_user(row: Dict[str, Any]) -> UserProfile:
         correo=row["correo"],
         rol=row["rol"],
         estado=row["estado"],
+        organizacion_id=row.get("organizacion_id"),
+        organizacion_nombre=row.get("organizacion_nombre"),
+        es_demo=bool(row["es_demo"]) if row.get("es_demo") is not None else None,
+        onboarding_completado=(
+            bool(row["onboarding_completado"]) if row.get("onboarding_completado") is not None else None
+        ),
+        permisos_invernaderos=permisos_invernaderos,
         fecha_creacion=fc.isoformat() if hasattr(fc, "isoformat") else (str(fc) if fc else None),
         fecha_actualizacion=fa.isoformat() if hasattr(fa, "isoformat") else (str(fa) if fa else None),
     )
@@ -59,14 +95,23 @@ def login(payload: LoginRequest, request: Request, response: Response) -> LoginR
     with db_cursor() as cursor:
         cursor.execute(
             """
-            SELECT id_usuario, nombre, correo, password_hash, rol, estado, token_version, fecha_creacion, fecha_actualizacion
-            FROM usuarios
-            WHERE correo = %s
+            SELECT
+              u.id_usuario, u.nombre, u.correo, u.password_hash, u.rol, u.organizacion_id,
+              u.estado, u.token_version, u.fecha_creacion, u.fecha_actualizacion,
+              o.nombre AS organizacion_nombre, o.es_demo, o.onboarding_completado, o.estado AS organizacion_estado
+            FROM usuarios u
+            LEFT JOIN organizaciones o ON o.organizacion_id = u.organizacion_id
+            WHERE u.correo = %s
             LIMIT 1
             """,
             (payload.correo.strip().lower(),),
         )
         user = cursor.fetchone()
+        op_perms = (
+            _load_operator_greenhouse_perms(cursor, int(user["id_usuario"]), user.get("organizacion_id"))
+            if user and user["rol"] == "Operador"
+            else None
+        )
 
     if user is None or not verify_password(payload.password, user["password_hash"]):
         login_rate_limiter.record_failure(rate_key)
@@ -81,6 +126,12 @@ def login(payload: LoginRequest, request: Request, response: Response) -> LoginR
             detail="Cuenta deshabilitada. Contacte al administrador",
         )
 
+    if user["rol"] != "Superadministrador" and user.get("organizacion_estado") in ("SUSPENDIDA", "CANCELADA"):
+        raise HTTPException(
+            status_code=status.HTTP_403_FORBIDDEN,
+            detail="La organización se encuentra suspendida o inactiva. Contacte al proveedor de SIMOA.",
+        )
+
     login_rate_limiter.reset(rate_key)
 
     access_token, _jti, _expires_at = create_access_token(
@@ -88,6 +139,7 @@ def login(payload: LoginRequest, request: Request, response: Response) -> LoginR
         rol=user["rol"],
         correo=user["correo"],
         token_version=int(user.get("token_version", 1)),
+        organizacion_id=user.get("organizacion_id"),
     )
     max_age = settings.jwt_expire_hours * 3600
     csrf_token = generate_csrf_token()
@@ -116,14 +168,63 @@ def login(payload: LoginRequest, request: Request, response: Response) -> LoginR
         access_token=access_token,
         token_type="bearer",
         expires_in_seconds=max_age,
-        user=_serialize_user(user),
+        user=_serialize_user(user, op_perms),
         message="Autenticación exitosa",
     )
 
 
+@router.post("/activar-cuenta", response_model=MessageResponse)
+def activate_account(payload: ActivateAccountRequest) -> MessageResponse:
+    """Completa la activación segura de una cuenta nueva definiendo su contraseña personal."""
+    try:
+        pw_hash = hash_password(payload.password)
+    except ValueError as exc:
+        raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail=str(exc))
+
+    token_hash = hashlib.sha256(payload.token.strip().encode("utf-8")).hexdigest()
+    now_utc = datetime.now(timezone.utc).replace(tzinfo=None)
+
+    with db_cursor() as cursor:
+        cursor.execute(
+            """
+            SELECT id, id_usuario, expira_en, usado_en
+            FROM tokens_activacion_cuenta
+            WHERE token_hash = %s
+            LIMIT 1
+            """,
+            (token_hash,),
+        )
+        tok = cursor.fetchone()
+        if tok is None or tok["usado_en"] is not None or tok["expira_en"] <= now_utc:
+            raise HTTPException(
+                status_code=status.HTTP_400_BAD_REQUEST,
+                detail="El enlace o código de activación es inválido o ha expirado.",
+            )
+        cursor.execute(
+            """
+            UPDATE usuarios
+            SET password_hash = %s, estado = 'activo', token_version = token_version + 1
+            WHERE id_usuario = %s
+            """,
+            (pw_hash, int(tok["id_usuario"])),
+        )
+        cursor.execute(
+            "UPDATE tokens_activacion_cuenta SET usado_en = %s WHERE id = %s",
+            (now_utc, int(tok["id"])),
+        )
+
+    return MessageResponse(message="Cuenta activada correctamente. Ya puedes iniciar sesión con tu contraseña.")
+
+
 @router.get("/me", response_model=UserProfile)
 def get_me(current_user: Dict[str, Any] = Depends(get_current_user)) -> UserProfile:
-    return _serialize_user(current_user)
+    op_perms = None
+    if current_user["rol"] == "Operador":
+        with db_cursor() as cursor:
+            op_perms = _load_operator_greenhouse_perms(
+                cursor, int(current_user["id_usuario"]), current_user.get("organizacion_id")
+            )
+    return _serialize_user(current_user, op_perms)
 
 
 @router.post("/logout", response_model=MessageResponse)
@@ -157,13 +258,20 @@ def logout(
 def list_users(
     _admin: Dict[str, Any] = Depends(require_roles("Administrador")),
 ) -> List[UserProfile]:
+    org_id = _admin.get("organizacion_id")
+    if not org_id:
+        raise HTTPException(status_code=status.HTTP_403_FORBIDDEN, detail="Administrador sin organización asignada.")
     with db_cursor() as cursor:
         cursor.execute(
             """
-            SELECT id_usuario, nombre, correo, rol, estado, fecha_creacion, fecha_actualizacion
-            FROM usuarios
-            ORDER BY id_usuario ASC
-            """
+            SELECT u.id_usuario, u.nombre, u.correo, u.rol, u.organizacion_id, u.estado,
+                   u.fecha_creacion, u.fecha_actualizacion, o.nombre AS organizacion_nombre
+            FROM usuarios u
+            LEFT JOIN organizaciones o ON o.organizacion_id = u.organizacion_id
+            WHERE u.organizacion_id = %s AND u.rol IN ('Administrador', 'Operador')
+            ORDER BY u.id_usuario ASC
+            """,
+            (org_id,),
         )
         rows = cursor.fetchall()
     return [_serialize_user(r) for r in rows]
@@ -174,6 +282,9 @@ def create_user(
     payload: CreateUserRequest,
     _admin: Dict[str, Any] = Depends(require_roles("Administrador")),
 ) -> UserProfile:
+    org_id = _admin.get("organizacion_id")
+    if not org_id:
+        raise HTTPException(status_code=status.HTTP_403_FORBIDDEN, detail="Administrador sin organización asignada.")
     try:
         pw_hash = hash_password(payload.password)
     except ValueError as exc:
@@ -181,25 +292,54 @@ def create_user(
 
     try:
         with db_cursor() as cursor:
+            check_license_quota(cursor, org_id, "usuarios")
             cursor.execute(
                 """
-                INSERT INTO usuarios (nombre, correo, password_hash, rol, estado)
-                VALUES (%s, %s, %s, %s, %s)
+                INSERT INTO usuarios (nombre, correo, password_hash, rol, organizacion_id, estado)
+                VALUES (%s, %s, %s, %s, %s, %s)
                 """,
                 (
                     payload.nombre.strip(),
                     payload.correo.strip().lower(),
                     pw_hash,
                     payload.rol,
+                    org_id,
                     payload.estado,
                 ),
             )
             new_id = cursor.lastrowid
+            if payload.rol == "Operador":
+                # Permisos mínimos predeterminados en el invernadero principal de la organización
+                cursor.execute(
+                    """
+                    SELECT invernadero_id FROM invernaderos
+                    WHERE organizacion_id = %s AND estado = 'ACTIVO'
+                    ORDER BY fecha_creacion ASC LIMIT 1
+                    """,
+                    (org_id,),
+                )
+                inv = cursor.fetchone()
+                if inv:
+                    cursor.execute(
+                        """
+                        INSERT IGNORE INTO usuarios_invernaderos (
+                          id_usuario, invernadero_id,
+                          puede_consultar_estado, puede_atender_avisos,
+                          puede_gestionar_zonas, puede_gestionar_sensores, puede_gestionar_dispositivos,
+                          puede_configurar_condiciones, puede_registrar_mantenimientos,
+                          puede_consultar_historiales, puede_descargar_informes
+                        )
+                        VALUES (%s, %s, 1, 1, 0, 0, 0, 0, 0, 1, 1)
+                        """,
+                        (new_id, inv["invernadero_id"]),
+                    )
             cursor.execute(
                 """
-                SELECT id_usuario, nombre, correo, rol, estado, fecha_creacion, fecha_actualizacion
-                FROM usuarios
-                WHERE id_usuario = %s
+                SELECT u.id_usuario, u.nombre, u.correo, u.rol, u.organizacion_id, u.estado,
+                       u.fecha_creacion, u.fecha_actualizacion, o.nombre AS organizacion_nombre
+                FROM usuarios u
+                LEFT JOIN organizaciones o ON o.organizacion_id = u.organizacion_id
+                WHERE u.id_usuario = %s
                 """,
                 (new_id,),
             )
@@ -213,16 +353,20 @@ def create_user(
     return _serialize_user(created)
 
 
-def _fetch_user_or_404(cursor: Any, id_usuario: int) -> Dict[str, Any]:
-    cursor.execute(
-        """
-        SELECT id_usuario, nombre, correo, rol, estado, fecha_creacion, fecha_actualizacion
-        FROM usuarios
-        WHERE id_usuario = %s
-        LIMIT 1
-        """,
-        (id_usuario,),
-    )
+def _fetch_user_or_404(cursor: Any, id_usuario: int, org_id: str | None = None) -> Dict[str, Any]:
+    sql = """
+        SELECT u.id_usuario, u.nombre, u.correo, u.rol, u.organizacion_id, u.estado,
+               u.fecha_creacion, u.fecha_actualizacion, o.nombre AS organizacion_nombre
+        FROM usuarios u
+        LEFT JOIN organizaciones o ON o.organizacion_id = u.organizacion_id
+        WHERE u.id_usuario = %s
+    """
+    params: List[Any] = [id_usuario]
+    if org_id is not None:
+        sql += " AND u.organizacion_id = %s AND u.rol IN ('Administrador', 'Operador')"
+        params.append(org_id)
+    sql += " LIMIT 1"
+    cursor.execute(sql, tuple(params))
     row = cursor.fetchone()
     if row is None:
         raise HTTPException(
@@ -247,16 +391,17 @@ def _ensure_not_last_active_admin(
             """
             SELECT COUNT(*) AS total
             FROM usuarios
-            WHERE rol = 'Administrador' AND estado = 'activo' AND id_usuario <> %s
+            WHERE rol = 'Administrador' AND estado = 'activo'
+              AND organizacion_id = %s AND id_usuario <> %s
             """,
-            (int(existing_user["id_usuario"]),),
+            (existing_user.get("organizacion_id"), int(existing_user["id_usuario"])),
         )
         row = cursor.fetchone()
         remaining = int(row["total"]) if row else 0
         if remaining == 0:
             raise HTTPException(
                 status_code=status.HTTP_409_CONFLICT,
-                detail="No es posible desactivar o cambiar el rol del último administrador activo del sistema.",
+                detail="No es posible desactivar o cambiar el rol del último administrador activo de la organización.",
             )
 
 
@@ -275,7 +420,8 @@ def update_user(
 
     try:
         with db_cursor() as cursor:
-            existing = _fetch_user_or_404(cursor, id_usuario)
+            org_id = _admin.get("organizacion_id")
+            existing = _fetch_user_or_404(cursor, id_usuario, org_id)
             _ensure_not_last_active_admin(cursor, existing, payload.rol, payload.estado)
 
             permissions_changed = existing["rol"] != payload.rol or existing["estado"] != payload.estado
@@ -312,7 +458,7 @@ def update_user(
                         id_usuario,
                     ),
                 )
-            updated = _fetch_user_or_404(cursor, id_usuario)
+            updated = _fetch_user_or_404(cursor, id_usuario, org_id)
     except pymysql.err.IntegrityError:
         raise HTTPException(
             status_code=status.HTTP_409_CONFLICT,
@@ -329,13 +475,14 @@ def update_user_role(
     _admin: Dict[str, Any] = Depends(require_roles("Administrador")),
 ) -> UserProfile:
     with db_cursor() as cursor:
-        existing = _fetch_user_or_404(cursor, id_usuario)
+        org_id = _admin.get("organizacion_id")
+        existing = _fetch_user_or_404(cursor, id_usuario, org_id)
         _ensure_not_last_active_admin(cursor, existing, payload.rol, existing["estado"])
         cursor.execute(
-            "UPDATE usuarios SET rol = %s, token_version = token_version + 1 WHERE id_usuario = %s",
-            (payload.rol, id_usuario),
+            "UPDATE usuarios SET rol = %s, token_version = token_version + 1 WHERE id_usuario = %s AND organizacion_id = %s",
+            (payload.rol, id_usuario, org_id),
         )
-        updated = _fetch_user_or_404(cursor, id_usuario)
+        updated = _fetch_user_or_404(cursor, id_usuario, org_id)
     return _serialize_user(updated)
 
 
@@ -346,13 +493,14 @@ def update_user_status(
     _admin: Dict[str, Any] = Depends(require_roles("Administrador")),
 ) -> UserProfile:
     with db_cursor() as cursor:
-        existing = _fetch_user_or_404(cursor, id_usuario)
+        org_id = _admin.get("organizacion_id")
+        existing = _fetch_user_or_404(cursor, id_usuario, org_id)
         _ensure_not_last_active_admin(cursor, existing, existing["rol"], payload.estado)
         cursor.execute(
-            "UPDATE usuarios SET estado = %s, token_version = token_version + 1 WHERE id_usuario = %s",
-            (payload.estado, id_usuario),
+            "UPDATE usuarios SET estado = %s, token_version = token_version + 1 WHERE id_usuario = %s AND organizacion_id = %s",
+            (payload.estado, id_usuario, org_id),
         )
-        updated = _fetch_user_or_404(cursor, id_usuario)
+        updated = _fetch_user_or_404(cursor, id_usuario, org_id)
     return _serialize_user(updated)
 
 

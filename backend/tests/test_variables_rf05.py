@@ -40,10 +40,28 @@ def _ensure_role_user(email: str, role: str, password: str) -> None:
                 """,
                 (f"QA {role}", email, pwd_hash, role),
             )
+            uid = cursor.lastrowid
         else:
             cursor.execute(
-                "UPDATE usuarios SET password_hash = %s, rol = %s, estado = 'activo' WHERE correo = %s",
+                "UPDATE usuarios SET password_hash = %s, rol = %s, organizacion_id = 'org-simoa-demo', estado = 'activo' WHERE correo = %s",
                 (pwd_hash, role, email),
+            )
+            uid = row["id_usuario"]
+        if role == "Operador":
+            cursor.execute(
+                """
+                INSERT INTO usuarios_invernaderos (
+                  id_usuario, invernadero_id, puede_consultar_estado, puede_consultar_historiales,
+                  puede_gestionar_sensores, puede_configurar_condiciones
+                )
+                VALUES (%s, 'inv-simoa-demo-01', 1, 1, 0, 0)
+                ON DUPLICATE KEY UPDATE
+                  puede_consultar_estado = 1,
+                  puede_consultar_historiales = 1,
+                  puede_gestionar_sensores = 0,
+                  puede_configurar_condiciones = 0
+                """,
+                (uid,),
             )
 
 

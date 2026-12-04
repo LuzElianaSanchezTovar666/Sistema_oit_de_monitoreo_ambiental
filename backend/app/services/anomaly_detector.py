@@ -481,15 +481,16 @@ class AnomalyDetectionService:
             cursor.execute(
                 """
                 INSERT INTO evaluaciones_ia (
-                  medicion_id, sensor_id, dispositivo_id, ubicacion_id,
+                  organizacion_id, medicion_id, sensor_id, dispositivo_id, ubicacion_id,
                   temperatura, humedad, es_anomalia, score_ia,
                   z_score_temp, z_score_hum, metodo, modelo_version,
                   tipo_anomalia, explicacion, posibles_causas, recomendaciones,
-                  tiempo_inferencia_ms, fecha_hora
+                  tiempo_inferencia_ms, es_simulado, fecha_hora
                 )
-                VALUES (%s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s)
+                VALUES (%s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s)
                 """,
                 (
+                    target_medicion.get("organizacion_id"),
                     medicion_id,
                     sensor_id,
                     target_medicion.get("dispositivo_id"),
@@ -507,6 +508,7 @@ class AnomalyDetectionService:
                     json.dumps(eval_result.possible_causes, ensure_ascii=False),
                     json.dumps(eval_result.recommendations, ensure_ascii=False),
                     eval_result.inference_time_ms,
+                    1 if target_medicion.get("es_simulado") else 0,
                     target_medicion.get("fecha_hora") or datetime.now(timezone.utc),
                 ),
             )

@@ -31,15 +31,29 @@ def _create_user_and_login(client: TestClient, correo: str, rol: str) -> str:
     with db_cursor() as cursor:
         cursor.execute(
             """
-            INSERT INTO usuarios (nombre, correo, password_hash, rol, estado)
-            VALUES (%s, %s, %s, %s, 'activo')
+            INSERT INTO usuarios (nombre, correo, password_hash, rol, organizacion_id, estado)
+            VALUES (%s, %s, %s, %s, 'org-simoa-demo', 'activo')
             ON DUPLICATE KEY UPDATE
               password_hash = VALUES(password_hash),
               rol = VALUES(rol),
+              organizacion_id = 'org-simoa-demo',
               estado = 'activo'
             """,
             (f"E2E {rol}", correo, hash_password(password), rol),
         )
+        if rol == "Operador":
+            cursor.execute("SELECT id_usuario FROM usuarios WHERE correo = %s LIMIT 1", (correo,))
+            u_row = cursor.fetchone()
+            if u_row:
+                cursor.execute(
+                    """
+                    INSERT IGNORE INTO usuarios_invernaderos (
+                      id_usuario, invernadero_id, puede_consultar_estado, puede_atender_avisos, puede_consultar_historiales
+                    )
+                    VALUES (%s, 'inv-simoa-demo-01', 1, 1, 1)
+                    """,
+                    (u_row["id_usuario"],),
+                )
     res = client.post("/api/auth/login", json={"correo": correo, "password": password})
     assert res.status_code == 200, res.text
     return res.json()["access_token"]

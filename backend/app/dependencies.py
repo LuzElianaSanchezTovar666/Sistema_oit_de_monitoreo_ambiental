@@ -5,6 +5,7 @@ import jwt
 
 from .database import db_cursor
 from .security import decode_access_token
+from .services.tenant_service import TenantContext, resolve_tenant_context
 
 SAFE_MUTATING_METHODS = {"POST", "PUT", "PATCH", "DELETE"}
 _BEARER_SCHEME = HTTPBearer(
@@ -104,9 +105,23 @@ def get_current_user(
 
         cursor.execute(
             """
-            SELECT id_usuario, nombre, correo, rol, estado, token_version, fecha_creacion, fecha_actualizacion
-            FROM usuarios
-            WHERE id_usuario = %s
+            SELECT
+              u.id_usuario,
+              u.nombre,
+              u.correo,
+              u.rol,
+              u.organizacion_id,
+              u.estado,
+              u.token_version,
+              u.fecha_creacion,
+              u.fecha_actualizacion,
+              o.nombre AS organizacion_nombre,
+              o.es_demo,
+              o.onboarding_completado,
+              o.estado AS organizacion_estado
+            FROM usuarios u
+            LEFT JOIN organizaciones o ON o.organizacion_id = u.organizacion_id
+            WHERE u.id_usuario = %s
             LIMIT 1
             """,
             (user_id,),
@@ -121,10 +136,14 @@ def get_current_user(
             headers={"WWW-Authenticate": "Bearer"},
         )
 
-    if int(payload.get("ver", 1)) != int(user.get("token_version", 1)) or payload.get("rol") != user["rol"]:
+    if (
+        int(payload.get("ver", 1)) != int(user.get("token_version", 1))
+        or payload.get("rol") != user["rol"]
+        or payload.get("org_id") != user.get("organizacion_id")
+    ):
         raise HTTPException(
             status_code=status.HTTP_401_UNAUTHORIZED,
-            detail="La sesión fue invalidada por un cambio de rol o permisos. Inicia sesión nuevamente.",
+            detail="La sesión fue invalidada por un cambio de rol, organización o permisos. Inicia sesión nuevamente.",
             headers={"WWW-Authenticate": "Bearer"},
         )
 
@@ -132,6 +151,12 @@ def get_current_user(
         raise HTTPException(
             status_code=status.HTTP_403_FORBIDDEN,
             detail="Cuenta deshabilitada. Contacte al administrador",
+        )
+
+    if user["rol"] != "Superadministrador" and user.get("organizacion_estado") in ("SUSPENDIDA", "CANCELADA"):
+        raise HTTPException(
+            status_code=status.HTTP_403_FORBIDDEN,
+            detail="La organización se encuentra suspendida o inactiva.",
         )
 
     user["token_jti"] = jti
@@ -151,3 +176,27 @@ def require_roles(*allowed_roles: str) -> Callable[[Dict[str, Any]], Dict[str, A
         return current_user
 
     return _role_checker
+
+
+def get_tenant_context(
+    request: Request,
+    current_user: Dict[str, Any] = Depends(get_current_user),
+) -> TenantContext:
+    """Resuelve el contexto multiempresa verificado en BD (nunca confía en IDs enviados por el frontend)."""
+    support_sid = request.headers.get("X-Support-Session-Id")
+    return resolve_tenant_context(
+        current_user,
+        support_session_id=support_sid,
+        request_path=request.url.path,
+        request_method=request.method,
+    )
+
+
+def require_permission(permission: str) -> Callable[[TenantContext], TenantContext]:
+    """Valida el permiso granular antes de la validación del cuerpo o búsqueda de recursos."""
+
+    def _perm_checker(ctx: TenantContext = Depends(get_tenant_context)) -> TenantContext:
+        ctx.require_permission(permission)
+        return ctx
+
+    return _perm_checker

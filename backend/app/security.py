@@ -30,7 +30,11 @@ def verify_password(plain_password: str, password_hash: str) -> bool:
 
 
 def create_access_token(
-    user_id: int, rol: str, correo: str, token_version: int = 1
+    user_id: int,
+    rol: str,
+    correo: str,
+    token_version: int = 1,
+    organizacion_id: str | None = None,
 ) -> tuple[str, str, datetime]:
     """Emite un JWT firmado con HS256 y vigencia de 8 horas (RN-06)."""
     settings = get_settings()
@@ -42,6 +46,7 @@ def create_access_token(
         "sub": str(user_id),
         "rol": rol,
         "correo": correo,
+        "org_id": organizacion_id,
         "ver": int(token_version),
         "jti": jti,
         "iat": int(now.timestamp()),

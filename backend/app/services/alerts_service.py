@@ -334,8 +334,8 @@ class AlertsService:
             cursor.execute(
                 """
                 SELECT s.id_sensor, s.identificador AS sensor_identificador, s.modelo AS sensor_modelo,
-                       d.id_dispositivo, d.nombre AS dispositivo_nombre,
-                       u.ubicacion_id, u.nombre AS ubicacion_nombre,
+                       d.id_dispositivo, d.nombre AS dispositivo_nombre, d.organizacion_id, d.es_virtual,
+                       u.ubicacion_id, u.nombre AS ubicacion_nombre, u.invernadero_id,
                        l.temp_min, l.temp_max, l.temp_critico_min, l.temp_critico_max,
                        l.hum_min, l.hum_max, l.hum_critico_min, l.hum_critico_max
                 FROM sensores s
@@ -374,6 +374,9 @@ class AlertsService:
                         "sensor_modelo": row.get("sensor_modelo"),
                         "dispositivo_nombre": row.get("dispositivo_nombre"),
                         "ubicacion_nombre": row.get("ubicacion_nombre"),
+                        "organizacion_id": row.get("organizacion_id"),
+                        "invernadero_id": row.get("invernadero_id"),
+                        "es_simulado": 1 if row.get("es_virtual") else 0,
                     },
                 }
 
@@ -382,6 +385,9 @@ class AlertsService:
             "sensor_modelo": row.get("sensor_modelo"),
             "dispositivo_nombre": row.get("dispositivo_nombre"),
             "ubicacion_nombre": row.get("ubicacion_nombre"),
+            "organizacion_id": row.get("organizacion_id"),
+            "invernadero_id": row.get("invernadero_id"),
+            "es_simulado": 1 if row.get("es_virtual") else 0,
         }
         return limits, ctx
 
@@ -395,9 +401,12 @@ class AlertsService:
         with db_cursor() as cursor:
             # Serializa la primera alerta de una ventana y conserva el orden de bloqueo de RF-07.
             cursor.execute(
-                "SELECT id_dispositivo FROM dispositivos WHERE id_dispositivo = %s FOR UPDATE",
+                "SELECT id_dispositivo, organizacion_id, es_virtual FROM dispositivos WHERE id_dispositivo = %s FOR UPDATE",
                 (candidate["dispositivo_id"],),
             )
+            dev_lock = cursor.fetchone()
+            org_id = candidate.get("organizacion_id") or (dev_lock.get("organizacion_id") if dev_lock else None)
+            es_sim_db = 1 if (candidate.get("es_simulado") or (dev_lock and dev_lock.get("es_virtual"))) else 0
             cursor.execute(
                 """
                 SELECT id_alerta, severidad, ocurrencias_en_ventana
@@ -451,16 +460,17 @@ class AlertsService:
                 cursor.execute(
                     """
                     INSERT INTO alertas (
-                      id_alerta, medicion_id, dispositivo_id, sensor_id, ubicacion_id,
+                      id_alerta, organizacion_id, medicion_id, dispositivo_id, sensor_id, ubicacion_id,
                       tipo, variable, condicion, valor_detectado, umbral_superado,
                       severidad, estado, mensaje, ocurrencias_en_ventana,
                       ultimo_valor_detectado, ultima_ocurrencia_utc,
-                      clave_idempotencia, fecha_hora
+                      clave_idempotencia, es_simulado, fecha_hora
                     )
-                    VALUES (%s, %s, %s, %s, %s, 'LIMITE_SUPERADO', %s, %s, %s, %s, %s, 'PENDIENTE', %s, 1, %s, %s, %s, %s)
+                    VALUES (%s, %s, %s, %s, %s, %s, 'LIMITE_SUPERADO', %s, %s, %s, %s, %s, 'PENDIENTE', %s, 1, %s, %s, %s, %s, %s)
                     """,
                     (
                         alert_id,
+                        org_id,
                         candidate.get("medicion_id"),
                         candidate["dispositivo_id"],
                         candidate["sensor_id"],
@@ -474,6 +484,7 @@ class AlertsService:
                         candidate["valor_detectado"],
                         event_dt,
                         candidate["clave_idempotencia"],
+                        es_sim_db,
                         event_dt,
                     ),
                 )
@@ -548,6 +559,9 @@ class AlertsService:
                 "dispositivo_id": dispositivo_id,
                 "sensor_id": sensor_id,
                 "ubicacion_id": ubicacion_id,
+                "organizacion_id": ctx.get("organizacion_id"),
+                "invernadero_id": ctx.get("invernadero_id"),
+                "es_simulado": bool(ctx.get("es_simulado")),
                 "sensor_identificador": ctx.get("sensor_identificador"),
                 "sensor_modelo": ctx.get("sensor_modelo"),
                 "dispositivo_nombre": ctx.get("dispositivo_nombre"),
@@ -643,13 +657,13 @@ class AlertsService:
 
 
 _ALERTA_SELECT = """
-    SELECT a.id_alerta, a.medicion_id, a.dispositivo_id, a.sensor_id, a.ubicacion_id,
+    SELECT a.id_alerta, a.organizacion_id, a.medicion_id, a.dispositivo_id, a.sensor_id, a.ubicacion_id,
            a.tipo, a.variable, a.condicion, a.valor_detectado, a.umbral_superado,
            a.severidad, a.estado, a.usuario_responsable_id, a.usuario_responsable_correo,
            a.fecha_atencion, a.fecha_resolucion, a.accion_correctiva, a.causa_raiz,
            a.observaciones, a.version, a.mensaje, a.ocurrencias_en_ventana,
-           a.ultimo_valor_detectado, a.ultima_ocurrencia_utc, a.fecha_hora,
-           u.nombre AS ubicacion_nombre,
+           a.ultimo_valor_detectado, a.ultima_ocurrencia_utc, a.es_simulado, a.fecha_hora,
+           u.nombre AS ubicacion_nombre, u.invernadero_id,
            d.nombre AS dispositivo_nombre,
            s.identificador AS sensor_identificador,
            COALESCE(NULLIF(s.nombre, ''), s.identificador) AS sensor_nombre,
@@ -667,6 +681,9 @@ def _serialize_alerta_row(r: Dict[str, Any]) -> Dict[str, Any]:
     estado = "ATENDIDA" if r["estado"] == "EN_ATENCION" else r["estado"]
     return {
         "id_alerta": r["id_alerta"],
+        "organizacion_id": r.get("organizacion_id"),
+        "invernadero_id": r.get("invernadero_id"),
+        "es_simulado": bool(r.get("es_simulado")),
         "medicion_id": r.get("medicion_id"),
         "dispositivo_id": r["dispositivo_id"],
         "sensor_id": r["sensor_id"],
@@ -737,9 +754,34 @@ def list_alertas_paginated(
     search: Optional[str] = None,
     page: int = 1,
     page_size: int = 10,
+    organizacion_id: Optional[str] = None,
+    invernadero_ids: Optional[List[str]] = None,
+    include_simulated: bool = True,
 ) -> Dict[str, Any]:
-    clauses: List[str] = []
-    params: List[Any] = []
+    scope_clauses: List[str] = []
+    scope_params: List[Any] = []
+    if organizacion_id:
+        scope_clauses.append("a.organizacion_id = %s")
+        scope_params.append(organizacion_id)
+    if not include_simulated:
+        scope_clauses.append("a.es_simulado = 0")
+    if invernadero_ids is not None:
+        if not invernadero_ids:
+            return {
+                "alertas": [],
+                "page": page,
+                "page_size": page_size,
+                "total": 0,
+                "total_records": 0,
+                "total_pages": 0,
+                "resumen": {"total": 0, "pendientes": 0, "atendidas": 0, "resueltas": 0, "criticas": 0, "criticas_activas": 0, "activas": 0},
+            }
+        placeholders = ", ".join(["%s"] * len(invernadero_ids))
+        scope_clauses.append(f"u.invernadero_id IN ({placeholders})")
+        scope_params.extend(invernadero_ids)
+
+    clauses: List[str] = list(scope_clauses)
+    params: List[Any] = list(scope_params)
     if estado:
         norm_estado = "ATENDIDA" if estado == "EN_ATENCION" else estado
         clauses.append("a.estado = %s")
@@ -809,18 +851,22 @@ def list_alertas_paginated(
             )
             rows = cursor.fetchall()
 
+        scope_where = f"WHERE {' AND '.join(scope_clauses)}" if scope_clauses else ""
         cursor.execute(
-            """
+            f"""
             SELECT
               COUNT(*) AS total,
-              SUM(CASE WHEN estado = 'PENDIENTE' THEN 1 ELSE 0 END) AS pendientes,
-              SUM(CASE WHEN estado = 'ATENDIDA' THEN 1 ELSE 0 END) AS atendidas,
-              SUM(CASE WHEN estado = 'RESUELTA' THEN 1 ELSE 0 END) AS resueltas,
-              SUM(CASE WHEN severidad = 'CRITICA' AND estado <> 'RESUELTA' THEN 1 ELSE 0 END) AS criticas_activas,
-              SUM(CASE WHEN severidad = 'CRITICA' THEN 1 ELSE 0 END) AS criticas,
-              SUM(CASE WHEN estado IN ('PENDIENTE', 'ATENDIDA') THEN 1 ELSE 0 END) AS activas
-            FROM alertas
-            """
+              SUM(CASE WHEN a.estado = 'PENDIENTE' THEN 1 ELSE 0 END) AS pendientes,
+              SUM(CASE WHEN a.estado = 'ATENDIDA' THEN 1 ELSE 0 END) AS atendidas,
+              SUM(CASE WHEN a.estado = 'RESUELTA' THEN 1 ELSE 0 END) AS resueltas,
+              SUM(CASE WHEN a.severidad = 'CRITICA' AND a.estado <> 'RESUELTA' THEN 1 ELSE 0 END) AS criticas_activas,
+              SUM(CASE WHEN a.severidad = 'CRITICA' THEN 1 ELSE 0 END) AS criticas,
+              SUM(CASE WHEN a.estado IN ('PENDIENTE', 'ATENDIDA') THEN 1 ELSE 0 END) AS activas
+            FROM alertas a
+            LEFT JOIN ubicaciones u ON u.ubicacion_id = a.ubicacion_id
+            {scope_where}
+            """,
+            tuple(scope_params),
         )
         agg = cursor.fetchone() or {}
 
@@ -848,6 +894,9 @@ def list_alertas(
     severidad: Optional[str] = None,
     ubicacion_id: Optional[str] = None,
     limit: int = 100,
+    organizacion_id: Optional[str] = None,
+    invernadero_ids: Optional[List[str]] = None,
+    include_simulated: bool = True,
 ) -> List[Dict[str, Any]]:
     res = list_alertas_paginated(
         estado=estado,
@@ -855,24 +904,48 @@ def list_alertas(
         ubicacion_id=ubicacion_id,
         page=1,
         page_size=limit,
+        organizacion_id=organizacion_id,
+        invernadero_ids=invernadero_ids,
+        include_simulated=include_simulated,
     )
     return res["alertas"]
 
 
-def get_alerta_by_id(alerta_id: str) -> Dict[str, Any]:
+def get_alerta_by_id(
+    alerta_id: str,
+    organizacion_id: Optional[str] = None,
+    invernadero_ids: Optional[List[str]] = None,
+    include_simulated: bool = True,
+) -> Dict[str, Any]:
     with db_cursor() as cursor:
         cursor.execute(f"{_ALERTA_SELECT} WHERE a.id_alerta = %s LIMIT 1", (alerta_id,))
         row = cursor.fetchone()
     if row is None:
         raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Alerta no encontrada.")
+    if organizacion_id and row.get("organizacion_id") != organizacion_id:
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Alerta no encontrada.")
+    if not include_simulated and bool(row.get("es_simulado")):
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Alerta no encontrada.")
+    if invernadero_ids is not None:
+        gh_id = row.get("invernadero_id")
+        if not gh_id or gh_id not in set(invernadero_ids):
+            raise HTTPException(status_code=status.HTTP_403_FORBIDDEN, detail="Sin acceso al invernadero de esta alerta.")
     return _serialize_alerta_row(row)
 
 
-def get_alerta_historial(alerta_id: str) -> List[Dict[str, Any]]:
+def get_alerta_historial(
+    alerta_id: str,
+    organizacion_id: Optional[str] = None,
+    invernadero_ids: Optional[List[str]] = None,
+    include_simulated: bool = True,
+) -> List[Dict[str, Any]]:
+    get_alerta_by_id(
+        alerta_id,
+        organizacion_id=organizacion_id,
+        invernadero_ids=invernadero_ids,
+        include_simulated=include_simulated,
+    )
     with db_cursor() as cursor:
-        cursor.execute("SELECT id_alerta FROM alertas WHERE id_alerta = %s LIMIT 1", (alerta_id,))
-        if cursor.fetchone() is None:
-            raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Alerta no encontrada.")
         cursor.execute(
             """
             SELECT id_historial, alerta_id, usuario_id, usuario_correo, usuario_nombre,
@@ -914,6 +987,7 @@ def transition_alerta_estado(
     causa_raiz: Optional[str] = None,
     observaciones: Optional[str] = None,
     expected_version: Optional[int] = None,
+    organizacion_id: Optional[str] = None,
 ) -> Dict[str, Any]:
     estado_nuevo = "ATENDIDA" if estado_nuevo_raw == "EN_ATENCION" else estado_nuevo_raw
     if estado_nuevo not in ("ATENDIDA", "RESUELTA"):
@@ -931,7 +1005,7 @@ def transition_alerta_estado(
     with db_cursor() as cursor:
         cursor.execute(
             """
-            SELECT id_alerta, severidad, estado, fecha_atencion, fecha_resolucion,
+            SELECT id_alerta, organizacion_id, severidad, estado, fecha_atencion, fecha_resolucion,
                    accion_correctiva, causa_raiz, observaciones, version
             FROM alertas
             WHERE id_alerta = %s
@@ -941,7 +1015,7 @@ def transition_alerta_estado(
             (alerta_id,),
         )
         existing = cursor.fetchone()
-        if existing is None:
+        if existing is None or (organizacion_id and existing.get("organizacion_id") != organizacion_id):
             raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Alerta no encontrada.")
 
         estado_anterior = "ATENDIDA" if existing["estado"] == "EN_ATENCION" else existing["estado"]

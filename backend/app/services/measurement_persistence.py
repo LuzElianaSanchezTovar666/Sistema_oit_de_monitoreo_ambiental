@@ -283,6 +283,10 @@ class MeasurementPersistenceService:
                 (getattr(event, "origen", None) if hasattr(event, "origen") else (event.get("origen") if isinstance(event, dict) else None))
                 or ("SIMULACION_VIRTUAL" if (getattr(event, "simulado", False) if hasattr(event, "simulado") else (event.get("simulado", False) if isinstance(event, dict) else False)) else "HARDWARE")
             )[:64],
+            "organizacion_id": (
+                getattr(event, "organizacion_id", None) if hasattr(event, "organizacion_id")
+                else (event.get("organizacion_id") if isinstance(event, dict) else None)
+            ),
         }
 
     def _insert_atomic_mysql(self, rec: Dict[str, Any]) -> Tuple[Optional[int], bool, Optional[bool]]:
@@ -297,6 +301,19 @@ class MeasurementPersistenceService:
             device = lock_device(cursor, rec["dispositivo_id"]) if receipt else None
             if receipt and (not device or not device["activo_administrativamente"]):
                 return None, False, None
+
+            org_id = rec.get("organizacion_id")
+            if not org_id:
+                cursor.execute(
+                    "SELECT organizacion_id, es_virtual FROM dispositivos WHERE id_dispositivo = %s LIMIT 1",
+                    (rec["dispositivo_id"],),
+                )
+                d_org = cursor.fetchone()
+                if d_org:
+                    org_id = d_org.get("organizacion_id")
+                    if d_org.get("es_virtual"):
+                        rec["es_simulada"] = True
+            es_simulado_db = 1 if rec.get("es_simulada") else 0
 
             cursor.execute(
                 """
@@ -354,22 +371,24 @@ class MeasurementPersistenceService:
                 cursor.execute(
                     """
                     INSERT INTO mediciones (
-                      dispositivo_id, sensor_id, ubicacion_id,
+                      organizacion_id, dispositivo_id, sensor_id, ubicacion_id,
                       temperatura, humedad, presion,
-                      alerta_generada, es_simulada, origen_dato,
+                      alerta_generada, es_simulada, es_simulado, origen_dato,
                       es_fuera_de_umbral, valor_anomalo, score_anomalia_ia,
                       configuracion_id, variables_activas_snapshot, clave_idempotencia, fecha_hora
                     )
-                    VALUES (%s, %s, %s, %s, %s, %s, 0, %s, %s, %s, %s, %s, %s, %s, %s, %s)
+                    VALUES (%s, %s, %s, %s, %s, %s, %s, 0, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s)
                     """,
                     (
+                        org_id,
                         rec["dispositivo_id"],
                         rec["sensor_id"],
                         rec["ubicacion_id"],
                         rec["temperatura"],
                         rec["humedad"],
                         rec["presion"],
-                        1 if rec.get("es_simulada") else 0,
+                        es_simulado_db,
+                        es_simulado_db,
                         rec.get("origen_dato") or "HARDWARE",
                         es_fuera_db,
                         valor_anomalo_db,
@@ -389,6 +408,8 @@ class MeasurementPersistenceService:
                             medicion_id=med_id,
                             sensor_id=rec["sensor_id"],
                             target_medicion={
+                                "organizacion_id": org_id,
+                                "es_simulado": es_simulado_db,
                                 "temperatura": rec["temperatura"],
                                 "humedad": rec["humedad"],
                                 "fecha_hora": fecha_dt,

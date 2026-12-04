@@ -2,28 +2,30 @@ from typing import Any, Dict, Optional
 from fastapi import APIRouter, Depends, Query
 
 from ..database import db_cursor
-from ..dependencies import require_roles
+from ..dependencies import get_tenant_context
 from ..services.mqtt_ingest import mqtt_service
+from ..services.tenant_service import TenantContext
 
 router = APIRouter(prefix="/api/mqtt", tags=["Ingestión MQTT (RF-06)"])
 
 
 @router.get("/status")
 def get_mqtt_status(
-    _current_user: Dict[str, Any] = Depends(
-        require_roles("Administrador")
-    ),
+    ctx: TenantContext = Depends(get_tenant_context),
 ) -> Dict[str, Any]:
+    ctx.require_admin_or_support()
     return mqtt_service.get_status()
 
 
 @router.get("/enrutados")
 def get_recent_routed_events(
-    _current_user: Dict[str, Any] = Depends(
-        require_roles("Administrador")
-    ),
+    ctx: TenantContext = Depends(get_tenant_context),
 ) -> Dict[str, Any]:
-    items = mqtt_service.get_recent_routed()
+    ctx.require_admin_or_support()
+    items = [
+        item for item in mqtt_service.get_recent_routed()
+        if item.get("organizacion_id") in (None, ctx.organizacion_id) and item.get("organizacion_id") == ctx.organizacion_id
+    ]
     return {"items": items, "total": len(items)}
 
 
@@ -31,25 +33,25 @@ def get_recent_routed_events(
 def list_rejected_mqtt_messages(
     motivo: Optional[str] = Query(default=None),
     limit: int = Query(default=50, ge=1, le=200),
-    _current_user: Dict[str, Any] = Depends(
-        require_roles("Administrador")
-    ),
+    ctx: TenantContext = Depends(get_tenant_context),
 ) -> Dict[str, Any]:
-    conditions = []
-    params = []
+    ctx.require_admin_or_support()
+    conditions = ["(d.organizacion_id = %s OR (%s = 1 AND d.organizacion_id IS NULL))"]
+    params: list[Any] = [ctx.organizacion_id, 1 if ctx.es_demo else 0]
     if motivo and motivo.strip():
-        conditions.append("motivo = %s")
+        conditions.append("r.motivo = %s")
         params.append(motivo.strip())
 
-    where_clause = f"WHERE {' AND '.join(conditions)}" if conditions else ""
+    where_clause = f"WHERE {' AND '.join(conditions)}"
 
     with db_cursor() as cursor:
         cursor.execute(
             f"""
-            SELECT id_rechazo, topico, codigo_dispositivo, motivo, detalle, payload_resumido, fecha_hora
-            FROM mqtt_mensajes_rechazados
+            SELECT r.id_rechazo, r.topico, r.codigo_dispositivo, r.motivo, r.detalle, r.payload_resumido, r.fecha_hora
+            FROM mqtt_mensajes_rechazados r
+            LEFT JOIN dispositivos d ON d.codigo = r.codigo_dispositivo
             {where_clause}
-            ORDER BY id_rechazo DESC
+            ORDER BY r.id_rechazo DESC
             LIMIT %s
             """,
             tuple(params + [limit]),
@@ -65,7 +67,8 @@ def list_rejected_mqtt_messages(
 
 @router.post("/cache/invalidate")
 def invalidate_mqtt_metadata_cache(
-    _admin: Dict[str, Any] = Depends(require_roles("Administrador")),
+    ctx: TenantContext = Depends(get_tenant_context),
 ) -> Dict[str, Any]:
+    ctx.require_admin_or_support()
     mqtt_service.invalidate_cache()
     return {"message": "Caché de metadatos MQTT invalidada."}

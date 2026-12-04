@@ -343,11 +343,16 @@ def test_rf06_real_mosquitto_lifecycle_validaciones_enrutamiento_y_rendimiento()
                 mqtt_service.telemetry_queue = orig_queue
 
             # 6. Desconexión inesperada (caída de socket), reconexión automática y recuperación de suscripción
+            reconn_before = mqtt_service.get_status()["metrics"]["reconnect_count"]
             sock = mqtt_service._client.socket()
             assert sock is not None
             sock.close()
             assert _wait_until(
-                lambda: mqtt_service.get_status()["connected"] and mqtt_service.get_status()["subscribed"],
+                lambda: (
+                    mqtt_service.get_status()["metrics"]["reconnect_count"] > reconn_before
+                    and mqtt_service.get_status()["connected"]
+                    and mqtt_service.get_status()["subscribed"]
+                ),
                 timeout=8.0,
             )
             after_reconn_before = len(routed_rf07)

@@ -9,7 +9,8 @@ from pydantic import BaseModel, Field, field_validator
 import pymysql
 
 from ..database import db_cursor
-from ..dependencies import require_roles
+from ..dependencies import get_tenant_context, require_permission
+from ..services.tenant_service import TenantContext, check_license_quota
 
 router = APIRouter(tags=["Sensores Ambientales (RF-04)"])
 
@@ -348,7 +349,8 @@ _SENSOR_SELECT = """
       s.fecha_instalacion, s.ultima_calibracion, s.estado, s.descripcion,
       s.fecha_creacion, s.fecha_actualizacion,
       d.nombre AS dispositivo_nombre, d.codigo AS dispositivo_codigo, d.estado AS dispositivo_estado,
-      d.ubicacion_id, d.ubicacion, u.nombre AS ubicacion_nombre,
+      d.ubicacion_id, d.ubicacion, d.organizacion_id, d.es_virtual,
+      u.nombre AS ubicacion_nombre, u.invernadero_id,
       COUNT(m.id_medicion) AS historial_mediciones_count
     FROM sensores s
     INNER JOIN dispositivos d ON d.id_dispositivo = s.dispositivo_id
@@ -363,12 +365,20 @@ def list_sensores(
     modelo: Optional[str] = Query(default=None),
     estado: Optional[str] = Query(default=None),
     search: Optional[str] = Query(default=None),
-    _current_user: Dict[str, Any] = Depends(
-        require_roles("Administrador", "Operador")
-    ),
+    ctx: TenantContext = Depends(get_tenant_context),
 ) -> Dict[str, Any]:
-    conditions: List[str] = []
-    params: List[Any] = []
+    conditions: List[str] = ["d.organizacion_id = %s"]
+    params: List[Any] = [ctx.organizacion_id]
+
+    if not ctx.include_simulated:
+        conditions.append("d.es_virtual = 0")
+    allowed_gh = ctx.allowed_greenhouse_list()
+    if allowed_gh is not None:
+        if not allowed_gh:
+            return {"items": [], "total": 0, "capacidades_modelos": MODEL_CAPABILITIES}
+        placeholders = ", ".join(["%s"] * len(allowed_gh))
+        conditions.append(f"u.invernadero_id IN ({placeholders})")
+        params.extend(allowed_gh)
 
     if dispositivo_id and dispositivo_id.strip():
         conditions.append("s.dispositivo_id = %s")
@@ -408,19 +418,19 @@ def list_sensores(
 @router.get("/api/sensores/{id_sensor}")
 def get_sensor(
     id_sensor: str,
-    _current_user: Dict[str, Any] = Depends(
-        require_roles("Administrador", "Operador")
-    ),
+    ctx: TenantContext = Depends(get_tenant_context),
 ) -> Dict[str, Any]:
     with db_cursor() as cursor:
         cursor.execute(
-            f"{_SENSOR_SELECT} WHERE s.id_sensor = %s GROUP BY s.id_sensor LIMIT 1",
-            (id_sensor,),
+            f"{_SENSOR_SELECT} WHERE s.id_sensor = %s AND d.organizacion_id = %s GROUP BY s.id_sensor LIMIT 1",
+            (id_sensor, ctx.organizacion_id),
         )
         row = cursor.fetchone()
 
-    if row is None:
+    if row is None or (not ctx.include_simulated and bool(row.get("es_virtual"))):
         raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Sensor no encontrado.")
+    if not ctx.can_access_invernadero(row.get("invernadero_id")):
+        raise HTTPException(status_code=status.HTTP_403_FORBIDDEN, detail="Sin acceso al invernadero de este sensor.")
 
     return {"sensor": _serialize_sensor(row)}
 
@@ -428,22 +438,28 @@ def get_sensor(
 @router.get("/api/dispositivos/{id_dispositivo}/sensores")
 def list_sensores_by_dispositivo(
     id_dispositivo: str,
-    _current_user: Dict[str, Any] = Depends(
-        require_roles("Administrador", "Operador")
-    ),
+    ctx: TenantContext = Depends(get_tenant_context),
 ) -> Dict[str, Any]:
     with db_cursor() as cursor:
         cursor.execute(
-            "SELECT id_dispositivo, nombre, codigo, estado FROM dispositivos WHERE id_dispositivo = %s LIMIT 1",
-            (id_dispositivo,),
+            """
+            SELECT d.id_dispositivo, d.nombre, d.codigo, d.estado, d.organizacion_id, d.es_virtual, u.invernadero_id
+            FROM dispositivos d
+            LEFT JOIN ubicaciones u ON u.ubicacion_id = d.ubicacion_id
+            WHERE d.id_dispositivo = %s AND d.organizacion_id = %s
+            LIMIT 1
+            """,
+            (id_dispositivo, ctx.organizacion_id),
         )
         dev = cursor.fetchone()
-        if dev is None:
+        if dev is None or (not ctx.include_simulated and bool(dev.get("es_virtual"))):
             raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Dispositivo no encontrado.")
+        if not ctx.can_access_invernadero(dev.get("invernadero_id")):
+            raise HTTPException(status_code=status.HTTP_403_FORBIDDEN, detail="Sin acceso al invernadero de este dispositivo.")
 
         cursor.execute(
-            f"{_SENSOR_SELECT} WHERE s.dispositivo_id = %s GROUP BY s.id_sensor ORDER BY s.identificador ASC",
-            (id_dispositivo,),
+            f"{_SENSOR_SELECT} WHERE s.dispositivo_id = %s AND d.organizacion_id = %s GROUP BY s.id_sensor ORDER BY s.identificador ASC",
+            (id_dispositivo, ctx.organizacion_id),
         )
         rows = cursor.fetchall()
 
@@ -457,7 +473,7 @@ def list_sensores_by_dispositivo(
 @router.post("/api/sensores", status_code=status.HTTP_201_CREATED)
 def create_sensor(
     payload: SensorCreateRequest,
-    current_user: Dict[str, Any] = Depends(require_roles("Administrador")),
+    ctx: TenantContext = Depends(require_permission("puede_gestionar_sensores")),
 ) -> Dict[str, Any]:
     vars_meta = _validate_model_variables_and_dates(
         payload.modelo,
@@ -472,13 +488,14 @@ def create_sensor(
         with db_cursor() as cursor:
             cursor.execute(
                 """
-                SELECT d.id_dispositivo, d.estado AS dispositivo_estado, d.ubicacion_id, u.estado AS ubicacion_estado
+                SELECT d.id_dispositivo, d.estado AS dispositivo_estado, d.ubicacion_id,
+                       d.organizacion_id, u.estado AS ubicacion_estado, u.invernadero_id
                 FROM dispositivos d
                 LEFT JOIN ubicaciones u ON u.ubicacion_id = d.ubicacion_id
-                WHERE d.id_dispositivo = %s
+                WHERE d.id_dispositivo = %s AND d.organizacion_id = %s
                 LIMIT 1
                 """,
-                (payload.dispositivo_id,),
+                (payload.dispositivo_id, ctx.organizacion_id),
             )
             dev = cursor.fetchone()
             if dev is None:
@@ -486,6 +503,8 @@ def create_sensor(
                     status_code=status.HTTP_404_NOT_FOUND,
                     detail="El dispositivo padre no existe.",
                 )
+            ctx.require_permission("puede_gestionar_sensores", dev.get("invernadero_id"))
+            check_license_quota(cursor, ctx.organizacion_id, "sensores")
             if dev["dispositivo_estado"] == "INACTIVO":
                 raise HTTPException(
                     status_code=status.HTTP_400_BAD_REQUEST,
@@ -510,13 +529,14 @@ def create_sensor(
             cursor.execute(
                 """
                 INSERT INTO sensores (
-                  id_sensor, dispositivo_id, identificador, nombre, modelo, variables_medidas,
+                  id_sensor, organizacion_id, dispositivo_id, identificador, nombre, modelo, variables_medidas,
                   fecha_instalacion, ultima_calibracion, estado, descripcion
                 )
-                VALUES (%s, %s, %s, %s, %s, %s, %s, %s, %s, %s)
+                VALUES (%s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s)
                 """,
                 (
                     sensor_id,
+                    ctx.organizacion_id,
                     payload.dispositivo_id,
                     payload.identificador,
                     payload.nombre.strip() if payload.nombre and payload.nombre.strip() else None,
@@ -545,7 +565,7 @@ def create_sensor(
                     limits["hum_max"],
                     limits["presion_min"],
                     limits["presion_max"],
-                    current_user["correo"],
+                    ctx.correo,
                 ),
             )
 
@@ -555,7 +575,7 @@ def create_sensor(
             )
             created = cursor.fetchone()
             if created is not None:
-                _ensure_sensor_variables_config(cursor, created, current_user["correo"])
+                _ensure_sensor_variables_config(cursor, created, ctx.correo)
     except pymysql.err.IntegrityError:
         raise HTTPException(
             status_code=status.HTTP_409_CONFLICT,
@@ -578,7 +598,7 @@ def create_sensor(
 def update_sensor(
     id_sensor: str,
     payload: SensorUpdateRequest,
-    _admin: Dict[str, Any] = Depends(require_roles("Administrador")),
+    ctx: TenantContext = Depends(require_permission("puede_gestionar_sensores")),
 ) -> Dict[str, Any]:
     vars_meta = _validate_model_variables_and_dates(
         payload.modelo,
@@ -589,9 +609,21 @@ def update_sensor(
 
     try:
         with db_cursor() as cursor:
-            cursor.execute("SELECT id_sensor FROM sensores WHERE id_sensor = %s LIMIT 1", (id_sensor,))
-            if cursor.fetchone() is None:
+            cursor.execute(
+                """
+                SELECT s.id_sensor, d.organizacion_id, u.invernadero_id
+                FROM sensores s
+                INNER JOIN dispositivos d ON d.id_dispositivo = s.dispositivo_id
+                LEFT JOIN ubicaciones u ON u.ubicacion_id = d.ubicacion_id
+                WHERE s.id_sensor = %s AND d.organizacion_id = %s
+                LIMIT 1
+                """,
+                (id_sensor, ctx.organizacion_id),
+            )
+            existing = cursor.fetchone()
+            if existing is None:
                 raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Sensor no encontrado.")
+            ctx.require_permission("puede_gestionar_sensores", existing.get("invernadero_id"))
 
             cursor.execute(
                 "SELECT id_sensor FROM sensores WHERE identificador = %s AND id_sensor <> %s LIMIT 1",
@@ -645,12 +677,24 @@ def update_sensor(
 def update_sensor_estado(
     id_sensor: str,
     payload: SensorEstadoRequest,
-    _admin: Dict[str, Any] = Depends(require_roles("Administrador")),
+    ctx: TenantContext = Depends(require_permission("puede_gestionar_sensores")),
 ) -> Dict[str, Any]:
     with db_cursor() as cursor:
-        cursor.execute("SELECT id_sensor FROM sensores WHERE id_sensor = %s LIMIT 1", (id_sensor,))
-        if cursor.fetchone() is None:
+        cursor.execute(
+            """
+            SELECT s.id_sensor, d.organizacion_id, u.invernadero_id
+            FROM sensores s
+            INNER JOIN dispositivos d ON d.id_dispositivo = s.dispositivo_id
+            LEFT JOIN ubicaciones u ON u.ubicacion_id = d.ubicacion_id
+            WHERE s.id_sensor = %s AND d.organizacion_id = %s
+            LIMIT 1
+            """,
+            (id_sensor, ctx.organizacion_id),
+        )
+        existing = cursor.fetchone()
+        if existing is None:
             raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Sensor no encontrado.")
+        ctx.require_permission("puede_gestionar_sensores", existing.get("invernadero_id"))
 
         cursor.execute(
             "UPDATE sensores SET estado = %s WHERE id_sensor = %s",
@@ -676,18 +720,26 @@ def update_sensor_estado(
 @router.get("/api/sensores/{id_sensor}/configuraciones")
 def get_sensor_configuraciones(
     id_sensor: str,
-    _current_user: Dict[str, Any] = Depends(
-        require_roles("Administrador", "Operador")
-    ),
+    ctx: TenantContext = Depends(get_tenant_context),
 ) -> Dict[str, Any]:
     with db_cursor() as cursor:
         cursor.execute(
-            "SELECT id_sensor, identificador, modelo, variables_medidas, estado FROM sensores WHERE id_sensor = %s LIMIT 1",
-            (id_sensor,),
+            """
+            SELECT s.id_sensor, s.identificador, s.modelo, s.variables_medidas, s.estado,
+                   d.organizacion_id, u.invernadero_id
+            FROM sensores s
+            INNER JOIN dispositivos d ON d.id_dispositivo = s.dispositivo_id
+            LEFT JOIN ubicaciones u ON u.ubicacion_id = d.ubicacion_id
+            WHERE s.id_sensor = %s AND d.organizacion_id = %s
+            LIMIT 1
+            """,
+            (id_sensor, ctx.organizacion_id),
         )
         sensor = cursor.fetchone()
         if sensor is None:
             raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Sensor no encontrado.")
+        if not ctx.can_access_invernadero(sensor.get("invernadero_id")):
+            raise HTTPException(status_code=status.HTTP_403_FORBIDDEN, detail="Sin acceso al invernadero de este sensor.")
 
         cursor.execute(
             """
@@ -738,9 +790,7 @@ def get_sensor_configuraciones(
 @router.post("/api/sensores/validar-ingesta")
 def validate_and_record_telemetry_rn05(
     payload: TelemetryIngestValidationRequest,
-    _current_user: Dict[str, Any] = Depends(
-        require_roles("Administrador")
-    ),
+    ctx: TenantContext = Depends(get_tenant_context),
 ) -> Dict[str, Any]:
     """Valida relación dispositivo-sensor-variable-unidad y aplica RN-05 (sin alertas en FALLA/CALIBRACION)."""
     capture_dt = (
@@ -753,17 +803,19 @@ def validate_and_record_telemetry_rn05(
         cursor.execute(
             """
             SELECT s.id_sensor, s.dispositivo_id, s.modelo, s.variables_medidas, s.estado,
-                   d.ubicacion_id, d.estado AS dispositivo_estado
+                   d.ubicacion_id, d.estado AS dispositivo_estado, d.organizacion_id, u.invernadero_id
             FROM sensores s
             INNER JOIN dispositivos d ON d.id_dispositivo = s.dispositivo_id
-            WHERE s.id_sensor = %s
+            LEFT JOIN ubicaciones u ON u.ubicacion_id = d.ubicacion_id
+            WHERE s.id_sensor = %s AND d.organizacion_id = %s
             LIMIT 1
             """,
-            (payload.sensor_id,),
+            (payload.sensor_id, ctx.organizacion_id),
         )
         sensor = cursor.fetchone()
         if sensor is None:
             raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Sensor no encontrado.")
+        ctx.require_permission("puede_gestionar_sensores", sensor.get("invernadero_id"))
 
         if sensor["dispositivo_id"] != payload.dispositivo_id:
             raise HTTPException(
@@ -848,19 +900,19 @@ def validate_and_record_telemetry_rn05(
 @router.get("/api/sensores/{id_sensor}/variables")
 def get_sensor_variables_config(
     id_sensor: str,
-    current_user: Dict[str, Any] = Depends(
-        require_roles("Administrador", "Operador")
-    ),
+    ctx: TenantContext = Depends(get_tenant_context),
 ) -> Dict[str, Any]:
     with db_cursor() as cursor:
         cursor.execute(
-            f"{_SENSOR_SELECT} WHERE s.id_sensor = %s GROUP BY s.id_sensor LIMIT 1",
-            (id_sensor,),
+            f"{_SENSOR_SELECT} WHERE s.id_sensor = %s AND d.organizacion_id = %s GROUP BY s.id_sensor LIMIT 1",
+            (id_sensor, ctx.organizacion_id),
         )
         sensor = cursor.fetchone()
         if sensor is None:
             raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Sensor no encontrado.")
-        cfg = _ensure_sensor_variables_config(cursor, sensor, current_user["correo"])
+        if not ctx.can_access_invernadero(sensor.get("invernadero_id")):
+            raise HTTPException(status_code=status.HTTP_403_FORBIDDEN, detail="Sin acceso al invernadero de este sensor.")
+        cfg = _ensure_sensor_variables_config(cursor, sensor, ctx.correo)
 
     return {"configuracion": _serialize_variables_config(sensor, cfg)}
 
@@ -869,7 +921,7 @@ def get_sensor_variables_config(
 def update_sensor_variables_config(
     id_sensor: str,
     payload: SensorVariablesUpdateRequest,
-    current_user: Dict[str, Any] = Depends(require_roles("Administrador")),
+    ctx: TenantContext = Depends(require_permission("puede_gestionar_sensores")),
 ) -> Dict[str, Any]:
     temp_on = bool(payload.temperatura_habilitada)
     hum_on = bool(payload.humedad_habilitada)
@@ -889,10 +941,13 @@ def update_sensor_variables_config(
 
     with db_cursor() as cursor:
         cursor.execute(
-            f"{_SENSOR_SELECT} WHERE s.id_sensor = %s GROUP BY s.id_sensor LIMIT 1",
-            (id_sensor,),
+            f"{_SENSOR_SELECT} WHERE s.id_sensor = %s AND d.organizacion_id = %s GROUP BY s.id_sensor LIMIT 1",
+            (id_sensor, ctx.organizacion_id),
         )
         sensor = cursor.fetchone()
+        if sensor is None:
+            raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Sensor no encontrado.")
+        ctx.require_permission("puede_gestionar_sensores", sensor.get("invernadero_id"))
         if sensor is None:
             raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Sensor no encontrado.")
 
@@ -926,7 +981,7 @@ def update_sensor_variables_config(
                 detail="RN-06: La unidad estándar para presión atmosférica es hPa.",
             )
 
-        existing_cfg = _ensure_sensor_variables_config(cursor, sensor, current_user["correo"])
+        existing_cfg = _ensure_sensor_variables_config(cursor, sensor, ctx.correo)
         cfg_id = existing_cfg["id_configuracion"]
         unidad_pres = STANDARD_UNITS["presion"] if "presion" in allowed else None
         pres_effective = pres_on if "presion" in allowed else False
@@ -950,7 +1005,7 @@ def update_sensor_variables_config(
                 STANDARD_UNITS["temperatura"],
                 STANDARD_UNITS["humedad"],
                 unidad_pres,
-                current_user["correo"],
+                ctx.correo,
                 id_sensor,
             ),
         )
@@ -976,7 +1031,7 @@ def update_sensor_variables_config(
             temp_on,
             hum_on,
             pres_effective,
-            current_user["correo"],
+            ctx.correo,
         )
 
         cursor.execute(
@@ -999,14 +1054,25 @@ def update_sensor_variables_config(
 @router.get("/api/sensores/{id_sensor}/historial-configuraciones")
 def get_sensor_variables_history(
     id_sensor: str,
-    _current_user: Dict[str, Any] = Depends(
-        require_roles("Administrador", "Operador")
-    ),
+    ctx: TenantContext = Depends(get_tenant_context),
 ) -> Dict[str, Any]:
     with db_cursor() as cursor:
-        cursor.execute("SELECT id_sensor FROM sensores WHERE id_sensor = %s LIMIT 1", (id_sensor,))
-        if cursor.fetchone() is None:
+        cursor.execute(
+            """
+            SELECT s.id_sensor, d.organizacion_id, u.invernadero_id
+            FROM sensores s
+            INNER JOIN dispositivos d ON d.id_dispositivo = s.dispositivo_id
+            LEFT JOIN ubicaciones u ON u.ubicacion_id = d.ubicacion_id
+            WHERE s.id_sensor = %s AND d.organizacion_id = %s
+            LIMIT 1
+            """,
+            (id_sensor, ctx.organizacion_id),
+        )
+        sensor = cursor.fetchone()
+        if sensor is None:
             raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Sensor no encontrado.")
+        if not ctx.can_access_invernadero(sensor.get("invernadero_id")):
+            raise HTTPException(status_code=status.HTTP_403_FORBIDDEN, detail="Sin acceso al invernadero de este sensor.")
 
         cursor.execute(
             """
@@ -1052,9 +1118,7 @@ def get_sensor_variables_history(
 @router.post("/api/sensores/telemetria")
 def ingest_telemetry_by_sensor_config(
     payload: TelemetryPayloadRequest,
-    current_user: Dict[str, Any] = Depends(
-        require_roles("Administrador", "Operador")
-    ),
+    ctx: TenantContext = Depends(get_tenant_context),
 ) -> Dict[str, Any]:
     """Procesa telemetría real consultando las variables habilitadas del sensor en RF-05."""
     capture_dt = (
@@ -1067,17 +1131,21 @@ def ingest_telemetry_by_sensor_config(
         cursor.execute(
             """
             SELECT s.id_sensor, s.dispositivo_id, s.identificador, s.nombre, s.modelo, s.variables_medidas,
-                   s.estado, d.ubicacion_id, d.estado AS dispositivo_estado
+                   s.estado, d.ubicacion_id, d.estado AS dispositivo_estado,
+                   d.organizacion_id, d.es_virtual, u.invernadero_id
             FROM sensores s
             INNER JOIN dispositivos d ON d.id_dispositivo = s.dispositivo_id
-            WHERE s.id_sensor = %s
+            LEFT JOIN ubicaciones u ON u.ubicacion_id = d.ubicacion_id
+            WHERE s.id_sensor = %s AND d.organizacion_id = %s
             LIMIT 1
             """,
-            (payload.sensor_id,),
+            (payload.sensor_id, ctx.organizacion_id),
         )
         sensor = cursor.fetchone()
         if sensor is None:
             raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Sensor no encontrado.")
+        if not ctx.can_access_invernadero(sensor.get("invernadero_id")):
+            raise HTTPException(status_code=status.HTTP_403_FORBIDDEN, detail="Sin acceso al invernadero de este sensor.")
 
         if sensor["dispositivo_id"] != payload.dispositivo_id:
             raise HTTPException(
@@ -1091,7 +1159,7 @@ def ingest_telemetry_by_sensor_config(
                 detail="Sensor o dispositivo inactivo; no participa en nuevas operaciones de monitoreo.",
             )
 
-        var_cfg = _ensure_sensor_variables_config(cursor, sensor, current_user["correo"])
+        var_cfg = _ensure_sensor_variables_config(cursor, sensor, ctx.correo)
         temp_on = bool(var_cfg["temperatura_habilitada"])
         hum_on = bool(var_cfg["humedad_habilitada"])
         pres_on = bool(var_cfg["presion_habilitada"]) and ("presion" in MODEL_CAPABILITIES.get(sensor["modelo"], {}))
@@ -1170,12 +1238,13 @@ def ingest_telemetry_by_sensor_config(
         cursor.execute(
             """
             INSERT INTO mediciones (
-              dispositivo_id, sensor_id, ubicacion_id, temperatura, humedad, presion,
-              alerta_generada, configuracion_id, variables_activas_snapshot, fecha_hora
+              organizacion_id, dispositivo_id, sensor_id, ubicacion_id, temperatura, humedad, presion,
+              alerta_generada, configuracion_id, variables_activas_snapshot, es_simulado, fecha_hora
             )
-            VALUES (%s, %s, %s, %s, %s, %s, %s, %s, %s, %s)
+            VALUES (%s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s)
             """,
             (
+                ctx.organizacion_id,
                 payload.dispositivo_id,
                 payload.sensor_id,
                 sensor["ubicacion_id"],
@@ -1185,6 +1254,7 @@ def ingest_telemetry_by_sensor_config(
                 1 if alerta_produccion else 0,
                 var_cfg["id_configuracion"],
                 snapshot_str,
+                1 if sensor.get("es_virtual") else 0,
                 capture_dt,
             ),
         )
@@ -1211,13 +1281,20 @@ def get_dashboard_telemetria(
     dispositivo_id: Optional[str] = Query(default=None),
     sensor_id: Optional[str] = Query(default=None),
     limit: int = Query(default=60, ge=1, le=500),
-    current_user: Dict[str, Any] = Depends(
-        require_roles("Administrador", "Operador")
-    ),
+    ctx: TenantContext = Depends(get_tenant_context),
 ) -> Dict[str, Any]:
     """Devuelve mediciones reales en MySQL y configuración de variables activas por sensor para el Dashboard."""
-    conditions: List[str] = []
-    params: List[Any] = []
+    conditions: List[str] = ["m.organizacion_id = %s"]
+    params: List[Any] = [ctx.organizacion_id]
+    if not ctx.include_simulated:
+        conditions.append("m.es_simulado = 0")
+    allowed_gh = ctx.allowed_greenhouse_list()
+    if allowed_gh is not None:
+        if not allowed_gh:
+            return {"sensores": [], "mediciones": []}
+        placeholders = ", ".join(["%s"] * len(allowed_gh))
+        conditions.append(f"u.invernadero_id IN ({placeholders})")
+        params.extend(allowed_gh)
     if ubicacion_id and ubicacion_id.strip() and ubicacion_id != "ALL":
         conditions.append("COALESCE(m.ubicacion_id, d.ubicacion_id) = %s")
         params.append(ubicacion_id.strip())
@@ -1228,10 +1305,16 @@ def get_dashboard_telemetria(
         conditions.append("m.sensor_id = %s")
         params.append(sensor_id.strip())
 
-    where_clause = f"WHERE {' AND '.join(conditions)}" if conditions else ""
+    where_clause = f"WHERE {' AND '.join(conditions)}"
 
-    sensor_conditions: List[str] = []
-    sensor_params: List[Any] = []
+    sensor_conditions: List[str] = ["d.organizacion_id = %s"]
+    sensor_params: List[Any] = [ctx.organizacion_id]
+    if not ctx.include_simulated:
+        sensor_conditions.append("d.es_virtual = 0")
+    if allowed_gh is not None:
+        placeholders = ", ".join(["%s"] * len(allowed_gh))
+        sensor_conditions.append(f"u.invernadero_id IN ({placeholders})")
+        sensor_params.extend(allowed_gh)
     if ubicacion_id and ubicacion_id.strip() and ubicacion_id != "ALL":
         sensor_conditions.append("d.ubicacion_id = %s")
         sensor_params.append(ubicacion_id.strip())
@@ -1241,7 +1324,7 @@ def get_dashboard_telemetria(
     if sensor_id and sensor_id.strip() and sensor_id != "ALL":
         sensor_conditions.append("s.id_sensor = %s")
         sensor_params.append(sensor_id.strip())
-    sensor_where = f"WHERE {' AND '.join(sensor_conditions)}" if sensor_conditions else ""
+    sensor_where = f"WHERE {' AND '.join(sensor_conditions)}"
 
     with db_cursor() as cursor:
         cursor.execute(
@@ -1261,7 +1344,7 @@ def get_dashboard_telemetria(
         sensor_rows = cursor.fetchall()
         sensor_configs: List[Dict[str, Any]] = []
         for s_row in sensor_rows:
-            cfg = _ensure_sensor_variables_config(cursor, s_row, current_user["correo"])
+            cfg = _ensure_sensor_variables_config(cursor, s_row, ctx.correo)
             serialized_cfg = _serialize_variables_config(s_row, cfg)
             serialized_cfg["limites"] = {
                 "temp_min": float(s_row["temp_min"]) if s_row.get("temp_min") is not None else None,
@@ -1282,6 +1365,7 @@ def get_dashboard_telemetria(
                    m.configuracion_id, m.variables_activas_snapshot, m.fecha_hora
             FROM mediciones m
             INNER JOIN dispositivos d ON d.id_dispositivo = m.dispositivo_id
+            LEFT JOIN ubicaciones u ON u.ubicacion_id = COALESCE(m.ubicacion_id, d.ubicacion_id)
             {where_clause}
             ORDER BY m.fecha_hora DESC, m.id_medicion DESC
             LIMIT %s

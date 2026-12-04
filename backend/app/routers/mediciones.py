@@ -12,7 +12,7 @@ import pymysql
 
 from ..database import db_cursor
 from ..config import get_settings
-from ..dependencies import require_roles
+from ..dependencies import get_tenant_context
 from ..services.device_connectivity import inventory_snapshot
 from ..services.live_telemetry import (
     FRESHNESS_MAX_SECONDS,
@@ -21,6 +21,7 @@ from ..services.live_telemetry import (
     live_temperature_broadcaster,
 )
 from ..services.measurement_persistence import measurement_persister
+from ..services.tenant_service import TenantContext
 
 router = APIRouter(prefix="/api/mediciones", tags=["Mediciones Persistentes UTC (RF-07)"])
 logger = logging.getLogger("simoa.mediciones")
@@ -124,9 +125,7 @@ def _serialize_medicion(row: Dict[str, Any]) -> Dict[str, Any]:
 
 @router.get("/rf07/status")
 def get_rf07_status(
-    _current_user: Dict[str, Any] = Depends(
-        require_roles("Administrador", "Operador")
-    ),
+    _ctx: TenantContext = Depends(get_tenant_context),
 ) -> Dict[str, Any]:
     return measurement_persister.get_status()
 
@@ -139,47 +138,57 @@ def list_mediciones(
     desde: Optional[str] = Query(default=None),
     hasta: Optional[str] = Query(default=None),
     limit: int = Query(default=100, ge=1, le=500),
-    _current_user: Dict[str, Any] = Depends(
-        require_roles("Administrador", "Operador")
-    ),
+    ctx: TenantContext = Depends(get_tenant_context),
 ) -> Dict[str, Any]:
     """Consulta mediciones almacenadas en UTC (compatible con RF-10, RF-11, RF-16 y RF-18).
     RN-09: Solo lectura; no existen endpoints de modificación o eliminación.
     """
-    conditions: List[str] = []
-    params: List[Any] = []
+    conditions: List[str] = ["m.organizacion_id = %s"]
+    params: List[Any] = [ctx.organizacion_id]
+
+    if not ctx.include_simulated:
+        conditions.append("m.es_simulado = 0")
+    allowed_gh = ctx.allowed_greenhouse_list()
+    if allowed_gh is not None:
+        if not allowed_gh:
+            return {"items": [], "total": 0, "zona_horaria": "UTC"}
+        placeholders = ", ".join(["%s"] * len(allowed_gh))
+        conditions.append(f"u.invernadero_id IN ({placeholders})")
+        params.extend(allowed_gh)
 
     if sensor_id and sensor_id.strip():
-        conditions.append("sensor_id = %s")
+        conditions.append("m.sensor_id = %s")
         params.append(sensor_id.strip())
     if dispositivo_id and dispositivo_id.strip():
-        conditions.append("dispositivo_id = %s")
+        conditions.append("m.dispositivo_id = %s")
         params.append(dispositivo_id.strip())
     if ubicacion_id and ubicacion_id.strip():
-        conditions.append("ubicacion_id = %s")
+        conditions.append("COALESCE(m.ubicacion_id, d.ubicacion_id) = %s")
         params.append(ubicacion_id.strip())
 
     desde_dt = _parse_utc_query_dt(desde)
     hasta_dt = _parse_utc_query_dt(hasta)
     if desde_dt is not None:
-        conditions.append("fecha_hora >= %s")
+        conditions.append("m.fecha_hora >= %s")
         params.append(desde_dt)
     if hasta_dt is not None:
-        conditions.append("fecha_hora <= %s")
+        conditions.append("m.fecha_hora <= %s")
         params.append(hasta_dt)
 
-    where_clause = f"WHERE {' AND '.join(conditions)}" if conditions else ""
+    where_clause = f"WHERE {' AND '.join(conditions)}"
 
     with db_cursor() as cursor:
         cursor.execute(
             f"""
-            SELECT id_medicion, dispositivo_id, sensor_id, ubicacion_id,
-                   temperatura, humedad, presion,
-                   alerta_generada, es_fuera_de_umbral, valor_anomalo, score_anomalia_ia,
-                   configuracion_id, variables_activas_snapshot, fecha_hora
-            FROM mediciones
+            SELECT m.id_medicion, m.dispositivo_id, m.sensor_id, COALESCE(m.ubicacion_id, d.ubicacion_id) AS ubicacion_id,
+                   m.temperatura, m.humedad, m.presion,
+                   m.alerta_generada, m.es_fuera_de_umbral, m.valor_anomalo, m.score_anomalia_ia,
+                   m.configuracion_id, m.variables_activas_snapshot, m.fecha_hora
+            FROM mediciones m
+            INNER JOIN dispositivos d ON d.id_dispositivo = m.dispositivo_id
+            LEFT JOIN ubicaciones u ON u.ubicacion_id = COALESCE(m.ubicacion_id, d.ubicacion_id)
             {where_clause}
-            ORDER BY fecha_hora DESC, id_medicion DESC
+            ORDER BY m.fecha_hora DESC, m.id_medicion DESC
             LIMIT %s
             """,
             tuple(params + [limit]),
@@ -200,9 +209,7 @@ def get_historico_mediciones(
     sensor_id: Optional[str] = Query(default=None, max_length=64),
     page: int = Query(default=1, ge=1),
     page_size: int = Query(default=20, ge=1, le=100),
-    _current_user: Dict[str, Any] = Depends(
-        require_roles("Administrador", "Operador")
-    ),
+    ctx: TenantContext = Depends(get_tenant_context),
 ) -> Dict[str, Any]:
     """RF-10: Consulta y filtrado histórico paginado en MySQL con estadísticas consolidadas y cumplimiento RF-07."""
     start_parsed = _parse_historical_bound(fecha_inicio, tz_offset_minutes, is_end=False)
@@ -217,8 +224,23 @@ def get_historico_mediciones(
             detail="La fecha inicial no puede ser mayor a la final",
         )
 
-    conditions: List[str] = []
-    params: List[Any] = []
+    conditions: List[str] = ["m.organizacion_id = %s"]
+    params: List[Any] = [ctx.organizacion_id]
+
+    if not ctx.include_simulated:
+        conditions.append("m.es_simulado = 0")
+    allowed_gh = ctx.allowed_greenhouse_list()
+    if allowed_gh is not None:
+        if not allowed_gh:
+            return {
+                "items": [],
+                "pagination": {"page": page, "page_size": page_size, "total_records": 0, "total_pages": 0},
+                "estadisticas": {},
+                "zona_horaria_origen": "UTC",
+            }
+        placeholders = ", ".join(["%s"] * len(allowed_gh))
+        conditions.append(f"u.invernadero_id IN ({placeholders})")
+        params.extend(allowed_gh)
 
     if ubicacion_id and ubicacion_id.strip():
         conditions.append("COALESCE(m.ubicacion_id, d.ubicacion_id) = %s")
@@ -236,7 +258,7 @@ def get_historico_mediciones(
         conditions.append("m.fecha_hora < %s")
         params.append(end_utc_excl)
 
-    where_clause = f"WHERE {' AND '.join(conditions)}" if conditions else ""
+    where_clause = f"WHERE {' AND '.join(conditions)}"
     offset = (page - 1) * page_size
 
     try:
@@ -259,6 +281,7 @@ def get_historico_mediciones(
                   SUM(CASE WHEN m.es_fuera_de_umbral = 0 THEN 1 ELSE 0 END) AS mediciones_conformes
                 FROM mediciones m
                 INNER JOIN dispositivos d ON d.id_dispositivo = m.dispositivo_id
+                LEFT JOIN ubicaciones u ON u.ubicacion_id = COALESCE(m.ubicacion_id, d.ubicacion_id)
                 {where_clause}
                 """,
                 tuple(params),
@@ -441,9 +464,7 @@ def get_tendencias_mediciones(
     dispositivo_id: Optional[str] = Query(default=None, max_length=64),
     sensor_id: Optional[str] = Query(default=None, max_length=64),
     max_points: int = Query(default=300, ge=20, le=1000),
-    _current_user: Dict[str, Any] = Depends(
-        require_roles("Administrador", "Operador")
-    ),
+    ctx: TenantContext = Depends(get_tenant_context),
 ) -> Dict[str, Any]:
     """RF-11: Serie temporal cronológica real (SVG) integrada con filtros RF-10, límites reales y anomalías RF-18."""
     start_parsed = _parse_historical_bound(fecha_inicio, tz_offset_minutes, is_end=False)
@@ -458,8 +479,17 @@ def get_tendencias_mediciones(
             detail="La fecha inicial no puede ser mayor a la final",
         )
 
-    conditions: List[str] = []
-    params: List[Any] = []
+    conditions: List[str] = ["m.organizacion_id = %s"]
+    params: List[Any] = [ctx.organizacion_id]
+    if not ctx.include_simulated:
+        conditions.append("m.es_simulado = 0")
+    allowed_gh = ctx.allowed_greenhouse_list()
+    if allowed_gh is not None:
+        if not allowed_gh:
+            return {"series": [], "total_puntos": 0, "limites": {}, "resumen_anomalias": {"total": 0}}
+        placeholders = ", ".join(["%s"] * len(allowed_gh))
+        conditions.append(f"u.invernadero_id IN ({placeholders})")
+        params.extend(allowed_gh)
     if ubicacion_id and ubicacion_id.strip():
         conditions.append("COALESCE(m.ubicacion_id, d.ubicacion_id) = %s")
         params.append(ubicacion_id.strip())
@@ -476,7 +506,7 @@ def get_tendencias_mediciones(
         conditions.append("m.fecha_hora < %s")
         params.append(end_utc_excl)
 
-    where_clause = f"WHERE {' AND '.join(conditions)}" if conditions else ""
+    where_clause = f"WHERE {' AND '.join(conditions)}"
 
     try:
         with db_cursor() as cursor:
@@ -499,6 +529,7 @@ def get_tendencias_mediciones(
                 FROM mediciones m
                 INNER JOIN dispositivos d ON d.id_dispositivo = m.dispositivo_id
                 LEFT JOIN sensores s ON s.id_sensor = m.sensor_id
+                LEFT JOIN ubicaciones u ON u.ubicacion_id = COALESCE(m.ubicacion_id, d.ubicacion_id)
                 {where_clause}
                 ORDER BY m.fecha_hora ASC, m.sensor_id ASC, m.id_medicion ASC
                 LIMIT 10000
@@ -661,26 +692,30 @@ def get_tendencias_mediciones(
 @router.get("/{id_medicion}")
 def get_medicion_by_id(
     id_medicion: int,
-    _current_user: Dict[str, Any] = Depends(
-        require_roles("Administrador", "Operador")
-    ),
+    ctx: TenantContext = Depends(get_tenant_context),
 ) -> Dict[str, Any]:
     with db_cursor() as cursor:
         cursor.execute(
             """
-            SELECT id_medicion, dispositivo_id, sensor_id, ubicacion_id,
-                   temperatura, humedad, presion,
-                   alerta_generada, es_fuera_de_umbral, valor_anomalo, score_anomalia_ia,
-                   configuracion_id, variables_activas_snapshot, fecha_hora
-            FROM mediciones
-            WHERE id_medicion = %s
+            SELECT m.id_medicion, m.dispositivo_id, m.sensor_id,
+                   COALESCE(m.ubicacion_id, d.ubicacion_id) AS ubicacion_id,
+                   m.temperatura, m.humedad, m.presion,
+                   m.alerta_generada, m.es_fuera_de_umbral, m.valor_anomalo, m.score_anomalia_ia,
+                   m.configuracion_id, m.variables_activas_snapshot, m.es_simulado, m.fecha_hora,
+                   u.invernadero_id
+            FROM mediciones m
+            LEFT JOIN dispositivos d ON d.id_dispositivo = m.dispositivo_id
+            LEFT JOIN ubicaciones u ON u.ubicacion_id = COALESCE(m.ubicacion_id, d.ubicacion_id)
+            WHERE m.id_medicion = %s AND m.organizacion_id = %s
             LIMIT 1
             """,
-            (id_medicion,),
+            (id_medicion, ctx.organizacion_id),
         )
         row = cursor.fetchone()
-        if row is None:
+        if row is None or (not ctx.include_simulated and bool(row.get("es_simulado"))):
             raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Medición no encontrada.")
+        if not ctx.can_access_invernadero(row.get("invernadero_id")):
+            raise HTTPException(status_code=status.HTTP_403_FORBIDDEN, detail="Sin acceso al invernadero de esta medición.")
 
     return {"medicion": _serialize_medicion(row), "zona_horaria": "UTC"}
 
@@ -689,12 +724,25 @@ def get_medicion_by_id(
 def get_ubicacion_temperatura_actual(
     ubicacion_id: str,
     freshness_seconds: int = Query(default=FRESHNESS_MAX_SECONDS, ge=5, le=300),
-    _current_user: Dict[str, Any] = Depends(
-        require_roles("Administrador", "Operador")
-    ),
+    ctx: TenantContext = Depends(get_tenant_context),
 ) -> Dict[str, Any]:
     """RF-08: Consulta la temperatura actual (°C), límites reales y Z-Score estadístico de la ubicación."""
-    snapshot = get_location_temperature_snapshot(ubicacion_id, freshness_max_seconds=freshness_seconds)
+    with db_cursor() as cursor:
+        cursor.execute(
+            "SELECT ubicacion_id, invernadero_id FROM ubicaciones WHERE ubicacion_id = %s AND organizacion_id = %s LIMIT 1",
+            (ubicacion_id, ctx.organizacion_id),
+        )
+        ub = cursor.fetchone()
+    if ub is None:
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Ubicación no encontrada.")
+    if not ctx.can_access_invernadero(ub.get("invernadero_id")):
+        raise HTTPException(status_code=status.HTTP_403_FORBIDDEN, detail="Sin acceso al invernadero de esta ubicación.")
+    snapshot = get_location_temperature_snapshot(
+        ubicacion_id,
+        freshness_max_seconds=freshness_seconds,
+        organizacion_id=ctx.organizacion_id,
+        include_simulated=ctx.include_simulated,
+    )
     if snapshot is None:
         raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Ubicación no encontrada.")
     return snapshot
@@ -704,25 +752,47 @@ def get_ubicacion_temperatura_actual(
 def get_ubicacion_humedad_actual(
     ubicacion_id: str,
     freshness_seconds: int = Query(default=FRESHNESS_MAX_SECONDS, ge=5, le=300),
-    _current_user: Dict[str, Any] = Depends(
-        require_roles("Administrador", "Operador")
-    ),
+    ctx: TenantContext = Depends(get_tenant_context),
 ) -> Dict[str, Any]:
     """RF-09: Consulta la humedad relativa actual (%RH), banda óptima real y Z-Score higrométrico de la ubicación."""
-    snapshot = get_location_humidity_snapshot(ubicacion_id, freshness_max_seconds=freshness_seconds)
+    with db_cursor() as cursor:
+        cursor.execute(
+            "SELECT ubicacion_id, invernadero_id FROM ubicaciones WHERE ubicacion_id = %s AND organizacion_id = %s LIMIT 1",
+            (ubicacion_id, ctx.organizacion_id),
+        )
+        ub = cursor.fetchone()
+    if ub is None:
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Ubicación no encontrada.")
+    if not ctx.can_access_invernadero(ub.get("invernadero_id")):
+        raise HTTPException(status_code=status.HTTP_403_FORBIDDEN, detail="Sin acceso al invernadero de esta ubicación.")
+    snapshot = get_location_humidity_snapshot(
+        ubicacion_id,
+        freshness_max_seconds=freshness_seconds,
+        organizacion_id=ctx.organizacion_id,
+        include_simulated=ctx.include_simulated,
+    )
     if snapshot is None:
         raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Ubicación no encontrada.")
     return snapshot
 
 
-async def _connectivity_events(request: Request):
+async def _connectivity_events(request: Request, ctx: Optional[TenantContext] = None):
     previous = None
     unavailable = False
     scans_without_event = 0
     interval = get_settings().rf15_scan_seconds
     while not await request.is_disconnected():
         try:
-            rows = await asyncio.to_thread(inventory_snapshot)
+            all_rows = await asyncio.to_thread(inventory_snapshot)
+            if ctx is not None:
+                rows = [
+                    row for row in all_rows
+                    if row.get("organizacion_id") == ctx.organizacion_id
+                    and (ctx.include_simulated or not row.get("es_virtual"))
+                    and ctx.can_access_invernadero(row.get("invernadero_id"))
+                ]
+            else:
+                rows = all_rows
             # El tiempo en silencio se deriva del último contacto y no es un cambio de estado.
             signature = [{key: value for key, value in row.items() if key not in ("silencio_segundos", "tiempo_silencio_segundos")} for row in rows]
             if unavailable or signature != previous:
@@ -747,20 +817,36 @@ async def stream_ubicacion_temperatura(
     request: Request,
     ubicacion_id: Optional[str] = Query(default=None, min_length=1, max_length=64),
     conectividad: bool = Query(default=False),
-    _current_user: Dict[str, Any] = Depends(
-        require_roles("Administrador", "Operador")
-    ),
+    ctx: TenantContext = Depends(get_tenant_context),
 ) -> StreamingResponse:
     """RF-08 & RF-09: Canal SSE único autenticado en tiempo real conectado post-COMMIT de RF-07."""
     if conectividad:
-        return StreamingResponse(_connectivity_events(request), media_type="text/event-stream", headers=SSE_HEADERS)
+        return StreamingResponse(_connectivity_events(request, ctx), media_type="text/event-stream", headers=SSE_HEADERS)
     if not ubicacion_id:
         raise HTTPException(status_code=422, detail="Se requiere una ubicación para consultar telemetría.")
-    initial = get_location_temperature_snapshot(ubicacion_id)
+    with db_cursor() as cursor:
+        cursor.execute(
+            "SELECT ubicacion_id, invernadero_id FROM ubicaciones WHERE ubicacion_id = %s AND organizacion_id = %s LIMIT 1",
+            (ubicacion_id, ctx.organizacion_id),
+        )
+        ub = cursor.fetchone()
+    if ub is None:
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Ubicación no encontrada.")
+    if not ctx.can_access_invernadero(ub.get("invernadero_id")):
+        raise HTTPException(status_code=status.HTTP_403_FORBIDDEN, detail="Sin acceso al invernadero de esta ubicación.")
+    initial = get_location_temperature_snapshot(
+        ubicacion_id,
+        organizacion_id=ctx.organizacion_id,
+        include_simulated=ctx.include_simulated,
+    )
     if initial is None:
         raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Ubicación no encontrada.")
 
-    hum_initial = get_location_humidity_snapshot(ubicacion_id)
+    hum_initial = get_location_humidity_snapshot(
+        ubicacion_id,
+        organizacion_id=ctx.organizacion_id,
+        include_simulated=ctx.include_simulated,
+    )
     initial_bundle = {**initial, "humedad_snapshot": hum_initial}
 
     sensor_ids = {
@@ -909,7 +995,9 @@ def _build_csv_export_response(
     ubicacion_id: Optional[str],
     dispositivo_id: Optional[str],
     sensor_id: Optional[str],
+    ctx: TenantContext,
 ) -> StreamingResponse:
+    ctx.require_permission("puede_descargar_informes")
     start_parsed = _parse_historical_bound(fecha_inicio, tz_offset_minutes, is_end=False)
     end_parsed = _parse_historical_bound(fecha_fin, tz_offset_minutes, is_end=True)
 
@@ -922,8 +1010,21 @@ def _build_csv_export_response(
             detail="La fecha inicial no puede ser mayor a la final",
         )
 
-    conditions: List[str] = []
-    params: List[Any] = []
+    conditions: List[str] = ["m.organizacion_id = %s"]
+    params: List[Any] = [ctx.organizacion_id]
+
+    if not ctx.include_simulated:
+        conditions.append("m.es_simulado = 0")
+    allowed_gh = ctx.allowed_greenhouse_list()
+    if allowed_gh is not None:
+        if not allowed_gh:
+            raise HTTPException(
+                status_code=status.HTTP_404_NOT_FOUND,
+                detail="No hay mediciones disponibles para exportar con los filtros seleccionados",
+            )
+        placeholders = ", ".join(["%s"] * len(allowed_gh))
+        conditions.append(f"u.invernadero_id IN ({placeholders})")
+        params.extend(allowed_gh)
 
     if ubicacion_id and ubicacion_id.strip():
         conditions.append("COALESCE(m.ubicacion_id, d.ubicacion_id) = %s")
@@ -941,7 +1042,7 @@ def _build_csv_export_response(
         conditions.append("m.fecha_hora < %s")
         params.append(end_utc_excl)
 
-    where_clause = f"WHERE {' AND '.join(conditions)}" if conditions else ""
+    where_clause = f"WHERE {' AND '.join(conditions)}"
 
     with db_cursor() as cursor:
         cursor.execute(
@@ -949,6 +1050,7 @@ def _build_csv_export_response(
             SELECT COUNT(*) AS total_count
             FROM mediciones m
             INNER JOIN dispositivos d ON d.id_dispositivo = m.dispositivo_id
+            LEFT JOIN ubicaciones u ON u.ubicacion_id = COALESCE(m.ubicacion_id, d.ubicacion_id)
             {where_clause}
             """,
             tuple(params),
@@ -987,9 +1089,7 @@ def exportar_mediciones_csv_get(
     ubicacion_id: Optional[str] = Query(default=None, max_length=64),
     dispositivo_id: Optional[str] = Query(default=None, max_length=64),
     sensor_id: Optional[str] = Query(default=None, max_length=64),
-    _current_user: Dict[str, Any] = Depends(
-        require_roles("Administrador", "Operador")
-    ),
+    ctx: TenantContext = Depends(get_tenant_context),
 ) -> StreamingResponse:
     """RF-17: Exportación de mediciones históricas filtradas a CSV estándar (GET)."""
     return _build_csv_export_response(
@@ -999,15 +1099,14 @@ def exportar_mediciones_csv_get(
         ubicacion_id=ubicacion_id,
         dispositivo_id=dispositivo_id,
         sensor_id=sensor_id,
+        ctx=ctx,
     )
 
 
 @router.post("/exportar/csv")
 def exportar_mediciones_csv_post(
     request_data: Dict[str, Any],
-    _current_user: Dict[str, Any] = Depends(
-        require_roles("Administrador", "Operador")
-    ),
+    ctx: TenantContext = Depends(get_tenant_context),
 ) -> StreamingResponse:
     """RF-17: Exportación de mediciones históricas filtradas a CSV estándar (POST)."""
     return _build_csv_export_response(
@@ -1017,5 +1116,6 @@ def exportar_mediciones_csv_post(
         ubicacion_id=request_data.get("ubicacion_id"),
         dispositivo_id=request_data.get("dispositivo_id"),
         sensor_id=request_data.get("sensor_id"),
+        ctx=ctx,
     )
 

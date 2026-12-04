@@ -37,12 +37,19 @@ def setup_rnf06():
         cursor.execute("DELETE FROM usuarios WHERE correo = %s", (CONCURRENCY_USER_EMAIL,))
         cursor.execute(
             """
-            INSERT INTO usuarios (nombre, correo, password_hash, rol, estado)
-            VALUES ('Operador Concurrencia RNF06', %s, %s, 'Operador', 'activo')
+            INSERT INTO usuarios (nombre, correo, password_hash, rol, organizacion_id, estado)
+            VALUES ('Operador Concurrencia RNF06', %s, %s, 'Operador', 'org-simoa-demo', 'activo')
             """,
             (CONCURRENCY_USER_EMAIL, hash_password("ConcPass123!")),
         )
         _CONCURRENCY_USER_ID = cursor.lastrowid
+        cursor.execute(
+            """
+            INSERT INTO usuarios_invernaderos (id_usuario, invernadero_id, puede_consultar_estado, puede_consultar_historiales)
+            VALUES (%s, 'inv-simoa-demo-01', 1, 1)
+            """,
+            (_CONCURRENCY_USER_ID,),
+        )
     yield
     with db_cursor() as cursor:
         cursor.execute("DELETE FROM usuarios WHERE correo = %s", (CONCURRENCY_USER_EMAIL,))
@@ -53,7 +60,12 @@ def test_rnf06_concurrency_50_simultaneous_clients():
     RNF-06: El sistema debe soportar al menos 50 clientes concurrentes
     sin fallas 5xx ni caídas en disponibilidad.
     """
-    token, _, _ = create_access_token(user_id=_CONCURRENCY_USER_ID, rol="Operador", correo=CONCURRENCY_USER_EMAIL)
+    token, _, _ = create_access_token(
+        user_id=_CONCURRENCY_USER_ID,
+        rol="Operador",
+        correo=CONCURRENCY_USER_EMAIL,
+        organizacion_id="org-simoa-demo",
+    )
     headers = {"Authorization": f"Bearer {token}"}
 
     with TestClient(app) as client:
