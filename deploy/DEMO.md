@@ -21,50 +21,20 @@ Abre el [proyecto existente brilliant-magic](https://railway.com/project/1bb0f05
 | `grand-wisdom` existente | `deploy/railway/api.Dockerfile` | Dominio HTTPS existente, destino 8000, health check `/api/health` |
 | `MySQL` existente | Instancia observada en MySQL 8.4.13 | Solo privado 3306 y volumen existente en `/var/lib/mysql` |
 | `mosquitto` | `deploy/railway/mosquitto.Dockerfile` | Solo privado 1883 y volumen de 100 MB en `/mosquitto/data` |
-| `node-red` | `docker/nodered.Dockerfile` | Solo privado 1880 y volumen de 100 MB en `/data` |
+| `node-red` | `deploy/railway/node-red.Dockerfile` | Solo privado 1880 y volumen de 100 MB en `/data` |
 
 En **Settings → Networking**, solo `grand-wisdom` debe tener acceso público. Mantén MySQL, Node-RED y Mosquitto en la red privada. En especial, deja sin dominio público ni proxy TCP a esos tres servicios. [Red privada de Railway](https://docs.railway.com/networking/private-networking/how-it-works)
 
 En **Variables**, los Dockerfiles se seleccionan con `RAILWAY_DOCKERFILE_PATH`. La API usa `PORT=8000`, `DB_HOST` con el DNS privado de MySQL, `DB_PORT=3306`, `DB_NAME=simoa_demo_railway`, `DB_USER=simoa_demo_app` y una `DB_PASSWORD` nueva. También usa `JWT_SECRET_KEY` nueva, `JWT_ALGORITHM=HS256`, `JWT_EXPIRE_HOURS=4`, `COOKIE_SECURE=true`, `COOKIE_SAMESITE=lax`, `FRONTEND_ORIGIN` y `SIMOA_PROXY_KEY`. Las variables `SIMOA_NODERED_URL`, `SIMOA_BACKEND_URL`, `MQTT_BROKER_HOST` y `MQTT_BROKER_PORT` conectan por la red privada. Las credenciales de los usuarios MQTT `backend-ingest` y `nodered-sim` se referencian desde Mosquitto. El `SIMOA_SIMULATOR_TOKEN` de la API se referencia como `SIMOA_SIM_TOKEN` en Node-RED. Conserva estos valores en Railway, excepto la clave del proxy que también necesita Netlify. El motor de anomalías de FastAPI funciona con sus dependencias incluidas. Deja sin configurar `VITE_GEMINI_API_KEY`: las variables `VITE_*` se pueden leer en el navegador.
 [Referencias de variables de Railway](https://docs.railway.com/variables/reference)
 
-## 3. Preparar un esquema limpio dentro de MySQL
+## 3. Crear el esquema y las cuentas de demostración
 
-Desde PowerShell, con tu sesión de Railway y una clave SSH:
+Railway ejecuta `python provision_demo.py` antes del primer arranque de la API. El comando usa temporalmente la referencia privada `SIMOA_DB_PROVISION_PASSWORD` de MySQL para crear `simoa_demo_railway` y el usuario `simoa_demo_app`. El usuario recibe permisos únicamente sobre ese esquema. La API se ejecuta con la cuenta limitada y el comando de arranque excluye la clave administrativa y las contraseñas iniciales.
 
-```powershell
-npx --yes @railway/cli login
-npx --yes @railway/cli ssh -p 1bb0f059-e707-4ef4-b250-d9cbfaf3850b -e production -s MySQL
-```
+Las migraciones crean la organización de demostración y las zonas. Un proceso único genera el catálogo sintético de equipos y las cuentas `demo-superadmin@example.org`, `demo-admin@example.org` y `demo-operador@example.org`. Sus contraseñas iniciales se guardan como variables de Railway con prefijo `SIMOA_DEMO_PASSWORD_`. Consúltalas desde el panel de Railway y compártelas solo mediante un canal privado. Las lecturas se generan con el simulador autenticado. Evita exportar las tablas locales, los historiales privados, los usuarios o los tokens de otro entorno.
 
-Dentro del contenedor, ejecuta lo siguiente. Cuando pida la contraseña, pega la variable pendiente `DB_PASSWORD` de `grand-wisdom`; la entrada no se muestra. Si el usuario o esquema ya existen, revisa primero de dónde vienen. El usuario de la aplicación solo recibe permisos sobre el esquema nuevo.
-
-```sh
-printf 'DB_PASSWORD de grand-wisdom: '
-stty -echo
-IFS= read -r demo_db_password
-stty echo
-printf '\n'
-case "$demo_db_password" in
-  ''|*[!0-9a-f]*) printf 'Se esperaba la clave hexadecimal generada en Railway.\n' ;;
-  *) MYSQL_PWD="$MYSQL_ROOT_PASSWORD" mysql -u root <<SQL
-CREATE DATABASE IF NOT EXISTS simoa_demo_railway CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
-CREATE USER 'simoa_demo_app'@'%' IDENTIFIED BY '$demo_db_password';
-GRANT ALL PRIVILEGES ON simoa_demo_railway.* TO 'simoa_demo_app'@'%';
-SQL
-  ;;
-esac
-unset demo_db_password
-exit
-```
-
-Tras comprobar que `dev` contiene la configuración validada y que Netlify tiene su dominio y sus dos variables, haz clic en **Deploy** en la barra de cambios pendientes de Railway. Espera que los tres servicios estén listos y que `/api/health` devuelva 200. Luego ejecuta:
-
-```powershell
-npx --yes @railway/cli ssh -p 1bb0f059-e707-4ef4-b250-d9cbfaf3850b -e production -s grand-wisdom -- python bootstrap_demo.py
-```
-
-El comando pide tres contraseñas nuevas, distintas, de al menos 16 caracteres. Crea `demo-superadmin@example.org`, `demo-admin@example.org` y `demo-operador@example.org`, así como el catálogo sintético de equipos. Guarda las claves de manera privada. Las migraciones crean la organización de demostración y las zonas. La telemetría se genera con el simulador autenticado y llega por MQTT. No hace falta exportar las tablas locales, los historiales privados, los usuarios ni los tokens. [Railway SSH](https://docs.railway.com/cli/ssh)
+Cuando el despliegue esté sano, retira `SIMOA_DB_PROVISION_PASSWORD` de la configuración de la API. El paso previo al despliegue se omite en futuras publicaciones sin esa variable. Tras guardar o rotar las credenciales iniciales, elimina las tres variables de aprovisionamiento de cuentas. [Comando previo al despliegue de Railway](https://docs.railway.com/deployments/pre-deploy-command)
 
 ## 4. Comprobar desde otro dispositivo
 

@@ -80,11 +80,10 @@ def seed_equipment(cursor, administrator_id: int) -> None:
                 )
 
 
-def main() -> None:
+def create_demo(passwords: list[str], *, allow_existing: bool = False) -> None:
     if getenv("DB_NAME") != "simoa_demo_railway":
         raise SystemExit("Este comando requiere DB_NAME=simoa_demo_railway.")
 
-    passwords = [getpass(f"Contraseña nueva para {email}: ") for _, email, _ in ACCOUNTS]
     if len(set(passwords)) != len(ACCOUNTS) or any(
         len(password) < 16 or len(password.encode()) > 72 for password in passwords
     ):
@@ -98,6 +97,8 @@ def main() -> None:
 
         cursor.execute("SELECT id_usuario FROM usuarios LIMIT 1")
         if cursor.fetchone():
+            if allow_existing:
+                return
             raise SystemExit("La base ya tiene usuarios. Se conservaron las cuentas existentes.")
 
         for (role, email, organization_id), password in zip(ACCOUNTS, passwords, strict=True):
@@ -125,4 +126,4 @@ def main() -> None:
 
 
 if __name__ == "__main__":
-    main()
+    create_demo([getpass(f"Contraseña nueva para {email}: ") for _, email, _ in ACCOUNTS])

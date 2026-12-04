@@ -11,5 +11,5 @@ COPY backend/requirements.txt .
 RUN pip install --no-cache-dir -r requirements.txt
 COPY backend/app app
 COPY --from=demo-migrations /migrations ./migrations
-COPY deploy/railway/bootstrap_demo.py deploy/railway/demo_gateway.py .
+COPY deploy/railway/bootstrap_demo.py deploy/railway/demo_gateway.py deploy/railway/provision_demo.py .
 CMD ["sh", "-c", "exec python -m uvicorn demo_gateway:app --host 0.0.0.0 --port ${PORT:-8000}"]
