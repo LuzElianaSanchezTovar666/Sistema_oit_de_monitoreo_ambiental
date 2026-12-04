@@ -31,8 +31,6 @@ from app.security import hash_password, login_rate_limiter  # noqa: E402
 TEST_USERS = [
     ("Admin Test", "admin.test@simoa-ejemplo.org", "AdminPass123!", "Administrador", "activo"),
     ("Operador Test", "operador.test@simoa-ejemplo.org", "OperadorPass123!", "Operador", "activo"),
-    ("Tecnico Test", "tecnico.test@simoa-ejemplo.org", "TecnicoPass123!", "Técnico", "activo"),
-    ("Supervisor Test", "supervisor.test@simoa-ejemplo.org", "SupervisorPass123!", "Supervisor", "activo"),
     ("Inactivo Test", "inactivo.test@simoa-ejemplo.org", "InactivoPass123!", "Operador", "inactivo"),
 ]
 
@@ -178,20 +176,12 @@ def test_rbac_permisos_por_rol_en_backend():
             "/api/auth/login",
             json={"correo": "operador.test@simoa-ejemplo.org", "password": "OperadorPass123!"},
         ).json()["access_token"]
-        tec_token = client.post(
-            "/api/auth/login",
-            json={"correo": "tecnico.test@simoa-ejemplo.org", "password": "TecnicoPass123!"},
-        ).json()["access_token"]
-        sup_token = client.post(
-            "/api/auth/login",
-            json={"correo": "supervisor.test@simoa-ejemplo.org", "password": "SupervisorPass123!"},
-        ).json()["access_token"]
         adm_token = client.post(
             "/api/auth/login",
             json={"correo": "admin.test@simoa-ejemplo.org", "password": "AdminPass123!"},
         ).json()["access_token"]
 
-        # Operador NO puede crear dispositivos (solo Admin) ni consultar reportes (Admin/Supervisor)
+        # Operador NO puede crear dispositivos ni configurar alertas ni consultar resumen legado de admin
         assert (
             client.post(
                 "/api/devices",
@@ -201,40 +191,40 @@ def test_rbac_permisos_por_rol_en_backend():
             == 403
         )
         assert (
+            client.put(
+                "/api/alerts/config",
+                json={"sensor_id": "sen-1", "temp_min": 18.0, "temp_max": 26.0},
+                headers={"Authorization": f"Bearer {op_token}"},
+            ).status_code
+            == 403
+        )
+        assert (
             client.get("/api/reports/summary", headers={"Authorization": f"Bearer {op_token}"}).status_code
             == 403
         )
-        # Operador SÍ puede consultar mediciones y alertas
+        # Operador SÍ puede consultar mediciones y reportes ambientales
         assert (
             client.get("/api/measurements", headers={"Authorization": f"Bearer {op_token}"}).status_code
             == 200
         )
+        assert (
+            client.get("/api/reportes/ambientales", headers={"Authorization": f"Bearer {op_token}"}).status_code
+            in (200, 404)
+        )
 
-        # Técnico SÍ puede actualizar info técnica, pero NO configurar alertas (solo Admin)
+        # Administrador SÍ puede actualizar info técnica, consultar reportes y crear dispositivos
         assert (
             client.patch(
                 "/api/devices/dev-1/technical",
                 json={"firmware_version": "v2.5", "observacion_tecnica": "Antena calibrada"},
-                headers={"Authorization": f"Bearer {tec_token}"},
+                headers={"Authorization": f"Bearer {adm_token}"},
             ).status_code
             == 200
         )
         assert (
-            client.put(
-                "/api/alerts/config",
-                json={"sensor_id": "sen-1", "temp_min": 18.0, "temp_max": 26.0},
-                headers={"Authorization": f"Bearer {tec_token}"},
-            ).status_code
-            == 403
-        )
-
-        # Supervisor SÍ puede consultar reportes
-        assert (
-            client.get("/api/reports/summary", headers={"Authorization": f"Bearer {sup_token}"}).status_code
+            client.get("/api/reports/summary", headers={"Authorization": f"Bearer {adm_token}"}).status_code
             == 200
         )
-
-        # Administrador SÍ puede crear dispositivos y configurar alertas
         assert (
             client.post(
                 "/api/devices",
@@ -249,7 +239,7 @@ def test_logout_revoca_token_en_mysql():
     with TestClient(app) as client:
         login_res = client.post(
             "/api/auth/login",
-            json={"correo": "supervisor.test@simoa-ejemplo.org", "password": "SupervisorPass123!"},
+            json={"correo": "operador.test@simoa-ejemplo.org", "password": "OperadorPass123!"},
         )
         token = login_res.json()["access_token"]
 
@@ -284,17 +274,9 @@ def test_rf01_gestion_usuarios_crud_rbac_y_ultimo_admin():
             "/api/auth/login",
             json={"correo": "operador.test@simoa-ejemplo.org", "password": "OperadorPass123!"},
         ).json()["access_token"]
-        tec_token = client.post(
-            "/api/auth/login",
-            json={"correo": "tecnico.test@simoa-ejemplo.org", "password": "TecnicoPass123!"},
-        ).json()["access_token"]
-        sup_token = client.post(
-            "/api/auth/login",
-            json={"correo": "supervisor.test@simoa-ejemplo.org", "password": "SupervisorPass123!"},
-        ).json()["access_token"]
 
         # 1. Perfiles no autorizados bloqueados en todos los endpoints de usuarios (403)
-        for non_admin in (op_token, tec_token, sup_token):
+        for non_admin in (op_token,):
             assert client.get("/api/auth/users", headers={"Authorization": f"Bearer {non_admin}"}).status_code == 403
             assert (
                 client.post(
@@ -374,16 +356,33 @@ def test_rf01_gestion_usuarios_crud_rbac_y_ultimo_admin():
         assert upd_res.status_code == 200
         assert upd_res.json()["nombre"] == "Operador Actualizado RF01"
 
-        # 6. Cambio de rol (PATCH /rol) con efecto inmediato sobre permisos
-        assert client.get("/api/reportes/ambientales", headers={"Authorization": f"Bearer {new_user_token}"}).status_code == 403
+        # 6. Cambio de rol (PATCH /rol): revoca token anterior y actualiza permisos al reautenticar
+        assert client.get("/api/auth/users", headers={"Authorization": f"Bearer {new_user_token}"}).status_code == 403
         role_res = client.patch(
             f"/api/auth/users/{created_id}/rol",
-            json={"rol": "Supervisor"},
+            json={"rol": "Administrador"},
             headers={"Authorization": f"Bearer {adm_token}"},
         )
         assert role_res.status_code == 200
-        assert role_res.json()["rol"] == "Supervisor"
-        assert client.get("/api/reportes/ambientales", headers={"Authorization": f"Bearer {new_user_token}"}).status_code == 200
+        assert role_res.json()["rol"] == "Administrador"
+        # Token previo queda invalidado al cambiar permisos; al iniciar sesión de nuevo obtiene acceso de Administrador
+        assert client.get("/api/auth/me", headers={"Authorization": f"Bearer {new_user_token}"}).status_code == 401
+        new_user_token = client.post(
+            "/api/auth/login",
+            json={"correo": new_email, "password": "NuevoUser123!"},
+        ).json()["access_token"]
+        assert client.get("/api/auth/users", headers={"Authorization": f"Bearer {new_user_token}"}).status_code == 200
+
+        # Regresar a Operador antes de continuar con la prueba de desactivación
+        client.patch(
+            f"/api/auth/users/{created_id}/rol",
+            json={"rol": "Operador"},
+            headers={"Authorization": f"Bearer {adm_token}"},
+        )
+        new_user_token = client.post(
+            "/api/auth/login",
+            json={"correo": new_email, "password": "NuevoUser123!"},
+        ).json()["access_token"]
 
         # 7. Desactivación de cuenta (PATCH /estado) bloquea inmediatamente el token activo y nuevos logins
         deact_res = client.patch(
@@ -393,16 +392,20 @@ def test_rf01_gestion_usuarios_crud_rbac_y_ultimo_admin():
         )
         assert deact_res.status_code == 200
         assert deact_res.json()["estado"] == "inactivo"
-        assert client.get("/api/auth/me", headers={"Authorization": f"Bearer {new_user_token}"}).status_code == 403
+        assert client.get("/api/auth/me", headers={"Authorization": f"Bearer {new_user_token}"}).status_code in (401, 403)
         assert client.post("/api/auth/login", json={"correo": new_email, "password": "NuevoUser123!"}).status_code == 403
 
-        # Reactivación permite acceso nuevamente
+        # Reactivación permite iniciar sesión y acceder nuevamente
         react_res = client.patch(
             f"/api/auth/users/{created_id}/estado",
             json={"estado": "activo"},
             headers={"Authorization": f"Bearer {adm_token}"},
         )
         assert react_res.status_code == 200
+        new_user_token = client.post(
+            "/api/auth/login",
+            json={"correo": new_email, "password": "NuevoUser123!"},
+        ).json()["access_token"]
         assert client.get("/api/auth/me", headers={"Authorization": f"Bearer {new_user_token}"}).status_code == 200
 
         # 8. Protección del último administrador activo (simulado aislando otros admins si hubiera)
@@ -425,7 +428,7 @@ def test_rf01_gestion_usuarios_crud_rbac_y_ultimo_admin():
 
         last_admin_role = client.patch(
             f"/api/auth/users/{admin_row['id_usuario']}/rol",
-            json={"rol": "Supervisor"},
+            json={"rol": "Operador"},
             headers={"Authorization": f"Bearer {adm_token}"},
         )
         assert last_admin_role.status_code == 409

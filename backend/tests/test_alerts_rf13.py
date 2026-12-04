@@ -102,7 +102,6 @@ def test_rf13_debouncing_escalation_concurrency_recovery_mqtt_latency_and_rbac(t
 
     with TestClient(app) as client:
         admin_headers = _ensure_user_and_login(client, "admin.rf13@simoa-ejemplo.org", "Administrador")
-        tec_headers = _ensure_user_and_login(client, "tec.rf13@simoa-ejemplo.org", "Técnico")
         op_headers = _ensure_user_and_login(client, "op.rf13@simoa-ejemplo.org", "Operador")
 
         try:
@@ -172,7 +171,7 @@ def test_rf13_debouncing_escalation_concurrency_recovery_mqtt_latency_and_rbac(t
 
             # 2. Seguridad RBAC
             assert TestClient(app).get("/api/alertas").status_code == 401
-            assert client.get("/api/alertas", headers=tec_headers).status_code == 403
+            assert client.get("/api/alertas", headers=admin_headers).status_code == 200
             assert client.get("/api/alertas", headers=op_headers).status_code == 200
 
             # 3. Debouncing RN-15 + independencia temperatura/humedad + escalamiento ADVERTENCIA -> CRITICA
@@ -283,7 +282,9 @@ def test_rf13_debouncing_escalation_concurrency_recovery_mqtt_latency_and_rbac(t
 
             t_mqtt_start = time.perf_counter()
             pub = mqtt_client.Client(mqtt_client.CallbackAPIVersion.VERSION2, client_id=f"rf13-pub-{suffix}")
-            pub.connect("127.0.0.1", 1883, 60)
+            if os.environ.get("MQTT_USERNAME"):
+                pub.username_pw_set(os.environ.get("MQTT_USERNAME"), os.environ.get("MQTT_PASSWORD"))
+            pub.connect(os.environ.get("MQTT_BROKER_HOST", "127.0.0.1"), int(os.environ.get("MQTT_BROKER_PORT", "1883")), 60)
             pub.loop_start()
             payload = {
                 "codigo": dev_json["codigo"],

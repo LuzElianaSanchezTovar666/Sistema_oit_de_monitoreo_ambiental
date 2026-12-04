@@ -161,7 +161,9 @@ def test_rf08_realtime_mqtt_sse_evaluacion_ubicaciones_y_seguridad():
                 callback_api_version=mqtt.CallbackAPIVersion.VERSION2,
                 client_id=f"simoa-rf08-pub-{uuid.uuid4().hex[:6]}",
             )
-            pub.connect("127.0.0.1", 1883, keepalive=30)
+            if os.environ.get("MQTT_USERNAME"):
+                pub.username_pw_set(os.environ.get("MQTT_USERNAME"), os.environ.get("MQTT_PASSWORD"))
+            pub.connect(os.environ.get("MQTT_BROKER_HOST", "127.0.0.1"), int(os.environ.get("MQTT_BROKER_PORT", "1883")), keepalive=30)
             pub.loop_start()
             try:
                 now_ts = int(time.time()) - 12

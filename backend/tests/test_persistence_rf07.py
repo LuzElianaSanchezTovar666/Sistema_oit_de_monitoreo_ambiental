@@ -136,7 +136,9 @@ def test_rf07_flujo_mqtt_persistencia_utc_umbrales_ia_inmutabilidad_indice_y_ren
             callback_api_version=mqtt.CallbackAPIVersion.VERSION2,
             client_id=f"simoa-rf07-pub-{uuid.uuid4().hex[:6]}",
         )
-        pub.connect("127.0.0.1", 1883, keepalive=30)
+        if os.environ.get("MQTT_USERNAME"):
+            pub.username_pw_set(os.environ.get("MQTT_USERNAME"), os.environ.get("MQTT_PASSWORD"))
+        pub.connect(os.environ.get("MQTT_BROKER_HOST", "127.0.0.1"), int(os.environ.get("MQTT_BROKER_PORT", "1883")), keepalive=30)
         pub.loop_start()
         try:
             ts_utc = int(datetime(2026, 11, 20, 12, 30, 0, tzinfo=timezone.utc).timestamp())

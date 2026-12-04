@@ -55,16 +55,12 @@ def test_sprint3_full_e2e_and_negative_scenarios():
     mac = f"A2:B4:{tag[0:2].upper()}:{tag[2:4].upper()}:{tag[4:6].upper()}:01"
 
     with TestClient(app) as client:
-        # 1. Iniciar sesión como Administrador y preparar los 4 perfiles
+        # 1. Iniciar sesión como Administrador y Operador (2 perfiles definitivos)
         tok_admin = _create_user_and_login(client, admin_mail, "Administrador")
         tok_op = _create_user_and_login(client, op_mail, "Operador")
-        tok_tec = _create_user_and_login(client, tec_mail, "Técnico")
-        tok_sup = _create_user_and_login(client, sup_mail, "Supervisor")
 
         h_adm = {"Authorization": f"Bearer {tok_admin}"}
         h_op = {"Authorization": f"Bearer {tok_op}"}
-        h_tec = {"Authorization": f"Bearer {tok_tec}"}
-        h_sup = {"Authorization": f"Bearer {tok_sup}"}
 
         # 2 y 3. Registrar dispositivo IoT vinculado a una zona del invernadero (ubi-germ-01)
         dev_res = client.post(
@@ -174,7 +170,7 @@ def test_sprint3_full_e2e_and_negative_scenarios():
         _publish_local_msg(topic, json.dumps(breach_payload).encode("utf-8"), retained=False)
         mqtt_service.telemetry_queue.join()
 
-        alerts_res = client.get(f"/api/alertas?dispositivo_id={dev_id}", headers=h_sup)
+        alerts_res = client.get(f"/api/alertas?dispositivo_id={dev_id}", headers=h_op)
         assert alerts_res.status_code == 200, alerts_res.text
         alerts = alerts_res.json()["alertas"]
         assert len(alerts) >= 1
@@ -199,7 +195,7 @@ def test_sprint3_full_e2e_and_negative_scenarios():
         att_res = client.patch(
             f"/api/alertas/{alert_id}/estado",
             json={"estado_nuevo": "ATENDIDA", "observaciones": "Revisión de ventilación en invernadero"},
-            headers=h_sup,
+            headers=h_op,
         )
         assert att_res.status_code == 200, att_res.text
 
@@ -209,17 +205,19 @@ def test_sprint3_full_e2e_and_negative_scenarios():
                 "UPDATE dispositivos SET ultimo_ping = %s, estado_conectividad = 'OFFLINE', estado = 'OFFLINE' WHERE id_dispositivo = %s",
                 ((now_utc - timedelta(minutes=10)).strftime("%Y-%m-%d %H:%M:%S"), dev_id),
             )
-        conn_res = client.get("/api/dispositivos/resumen-conectividad", headers=h_tec)
+        conn_res = client.get("/api/dispositivos/resumen-conectividad", headers=h_adm)
         assert conn_res.status_code == 200 and conn_res.json()["offline"] >= 1
-        devs_res = client.get("/api/dispositivos", headers=h_tec)
+        devs_res = client.get("/api/dispositivos", headers=h_adm)
         assert devs_res.status_code == 200
         assert any(d["id_dispositivo"] == dev_id and d["estado"] == "OFFLINE" for d in devs_res.json()["items"])
 
-        # 16 y 17. Consultar ficha técnica y registrar mantenimiento (RF-20)
-        ficha_sup = client.get(f"/api/dispositivos/{dev_id}/ficha-tecnica", headers=h_sup)
-        assert ficha_sup.status_code == 200
+        # 16 y 17. Consultar ficha técnica (solo Admin) y registrar mantenimiento (RF-20)
+        ficha_op = client.get(f"/api/dispositivos/{dev_id}/ficha-tecnica", headers=h_op)
+        assert ficha_op.status_code == 403
+        ficha_adm = client.get(f"/api/dispositivos/{dev_id}/ficha-tecnica", headers=h_adm)
+        assert ficha_adm.status_code == 200
 
-        mnt_tec = client.post(
+        mnt_adm = client.post(
             "/api/mantenimientos",
             json={
                 "dispositivo_id": dev_id,
@@ -228,29 +226,27 @@ def test_sprint3_full_e2e_and_negative_scenarios():
                 "descripcion": "Calibración e inspección tras alerta térmica simulada",
                 "resultado": "EXITOSO",
             },
-            headers=h_tec,
+            headers=h_adm,
         )
-        assert mnt_tec.status_code == 201, mnt_tec.text
+        assert mnt_adm.status_code == 201, mnt_adm.text
 
-        # Supervisor consulta mantenimientos en solo lectura (200), pero no puede crear (403)
-        assert client.get(f"/api/mantenimientos?dispositivo_id={dev_id}", headers=h_sup).status_code == 200
+        # Operador recibe 403 al consultar o crear mantenimientos (gestión exclusiva de Administrador)
+        assert client.get(f"/api/mantenimientos?dispositivo_id={dev_id}", headers=h_op).status_code == 403
+        assert client.get(f"/api/mantenimientos?dispositivo_id={dev_id}", headers=h_adm).status_code == 200
         assert (
             client.post(
                 "/api/mantenimientos",
                 json={"dispositivo_id": dev_id, "tipo_mantenimiento": "PREVENTIVO", "descripcion": "No autorizado"},
-                headers=h_sup,
+                headers=h_op,
             ).status_code
             == 403
         )
 
-        # 18 y 19. Reportes y permisos de los 4 perfiles (RF-16, RF-17, RF-01)
+        # 18 y 19. Reportes y permisos de los 2 perfiles definitivos (RF-16, RF-17, RF-01)
         assert client.get(f"/api/mediciones/exportar/csv?dispositivo_id={dev_id}", headers=h_op).status_code == 200
-        assert client.get(f"/api/reportes/ambientales?formato=pdf&dispositivo_id={dev_id}", headers=h_op).status_code == 403
-        assert client.get(f"/api/reportes/ambientales?formato=pdf&dispositivo_id={dev_id}", headers=h_sup).status_code == 200
-        assert client.get(f"/api/reportes/ambientales?formato=excel&dispositivo_id={dev_id}", headers=h_sup).status_code == 200
+        assert client.get(f"/api/reportes/ambientales?formato=pdf&dispositivo_id={dev_id}", headers=h_op).status_code == 200
+        assert client.get(f"/api/reportes/ambientales?formato=excel&dispositivo_id={dev_id}", headers=h_op).status_code == 200
         assert client.get("/api/auth/users", headers=h_adm).status_code == 200
-        assert client.get("/api/auth/users", headers=h_sup).status_code == 403
-        assert client.get("/api/auth/users", headers=h_tec).status_code == 403
         assert client.get("/api/auth/users", headers=h_op).status_code == 403
 
         # Pruebas negativas: mensajes MQTT inválidos -> DLQ en MariaDB
@@ -275,6 +271,7 @@ def test_sprint3_full_e2e_and_negative_scenarios():
         assert "DISPOSITIVO_DESCONOCIDO" in motivos
         assert "LECTURA_FISICA_INVALIDA" in motivos
 
-        # Operador no puede ver rechazos DLQ (403), pero sí estado MQTT (200)
-        assert client.get("/api/mqtt/status", headers=h_op).status_code == 200
+        # Operador no puede ver estado interno ni rechazos MQTT DLQ (403); Administrador sí (200)
+        assert client.get("/api/mqtt/status", headers=h_adm).status_code == 200
+        assert client.get("/api/mqtt/status", headers=h_op).status_code == 403
         assert client.get("/api/mqtt/rechazos", headers=h_op).status_code == 403

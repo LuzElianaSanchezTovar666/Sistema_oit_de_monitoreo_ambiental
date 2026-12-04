@@ -123,6 +123,7 @@ def rf16_test_context():
     with db_cursor() as cursor:
         cursor.execute("DELETE FROM alertas WHERE ubicacion_id = %s", (location_id,))
         cursor.execute("DELETE FROM mediciones WHERE ubicacion_id = %s", (location_id,))
+        cursor.execute("DELETE FROM historial_conectividad_dispositivos WHERE dispositivo_id = %s", (device_id,))
         cursor.execute("DELETE FROM sensores WHERE id_sensor = %s", (sensor_id,))
         cursor.execute("DELETE FROM dispositivos WHERE id_dispositivo = %s", (device_id,))
         cursor.execute("DELETE FROM ubicaciones WHERE ubicacion_id = %s", (location_id,))
@@ -137,16 +138,15 @@ def test_rf16_unauthenticated_and_rbac():
     res_get = client.get("/api/reportes/ambientales?formato=pdf")
     assert res_get.status_code == 401
 
-    # Operador o Técnico autenticado -> 403 Forbidden
+    # Operador autenticado SÍ puede consultar reportes (404 si no hay datos en periodo sin filtro, nunca 403)
     tag = uuid.uuid4().hex[:6]
     _ensure_user_and_login(client, f"operador_{tag}@simoa.com", "Operador", "Operador Test")
-    res_forbidden = client.post("/api/reportes/ambientales", json={"formato": "pdf"})
-    assert res_forbidden.status_code == 403
-    assert "No tiene permisos suficientes" in res_forbidden.json()["detail"]
+    res_op = client.post("/api/reportes/ambientales", json={"formato": "pdf"})
+    assert res_op.status_code in (200, 404)
 
-    _ensure_user_and_login(client, f"tecnico_{tag}@simoa.com", "Técnico", "Técnico Test")
-    res_tecnico = client.post("/api/reportes/ambientales", json={"formato": "pdf"})
-    assert res_tecnico.status_code == 403
+    _ensure_user_and_login(client, f"admin_{tag}@simoa.com", "Administrador", "Admin Test")
+    res_admin = client.post("/api/reportes/ambientales", json={"formato": "pdf"})
+    assert res_admin.status_code in (200, 404)
 
 
 def test_rf16_fecha_inicial_mayor_a_final():
@@ -165,7 +165,7 @@ def test_rf16_fecha_inicial_mayor_a_final():
 def test_rf16_periodo_sin_mediciones():
     client = TestClient(app)
     tag = uuid.uuid4().hex[:6]
-    _ensure_user_and_login(client, f"supervisor_{tag}@simoa.com", "Supervisor", "Supervisor Test")
+    _ensure_user_and_login(client, f"operador_rep_{tag}@simoa.com", "Operador", "Operador Reportes")
 
     # Rango en el futuro sin registros
     res = client.post(
@@ -211,7 +211,7 @@ def test_rf16_generacion_pdf_integridad_y_estadisticas(rf16_test_context):
 def test_rf16_generacion_excel_integridad_y_coherencia_rf10(rf16_test_context):
     client = TestClient(app)
     tag = uuid.uuid4().hex[:6]
-    _ensure_user_and_login(client, f"supervisor_{tag}@simoa.com", "Supervisor", "Supervisor Test")
+    _ensure_user_and_login(client, f"operador_rep_{tag}@simoa.com", "Operador", "Operador Reportes")
 
     ctx = rf16_test_context
     payload = {

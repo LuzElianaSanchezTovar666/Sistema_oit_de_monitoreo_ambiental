@@ -348,7 +348,7 @@ def test_rn20_decoupling_with_threshold_alerts(rf18_test_context):
 def test_api_diagnostico_and_manual_evaluation_endpoints(rf18_test_context):
     """Prueba los endpoints REST de IA: /api/ia/diagnostico, /api/ia/evaluar, /api/ia/metricas."""
     client = TestClient(app)
-    _ensure_user_and_login(client, "supervisor_rf18@simoa.com", "Supervisor", "Super RF18")
+    _ensure_user_and_login(client, "operador_rf18@simoa.com", "Operador", "Operador RF18")
 
     ctx = rf18_test_context
     sen_id = ctx["sensor_id"]
@@ -374,7 +374,11 @@ def test_api_diagnostico_and_manual_evaluation_endpoints(rf18_test_context):
     assert eval_json["sensor_id"] == sen_id
     assert eval_json["tiempo_inferencia_ms"] < 200.0
 
-    # 3. Métricas de latencia (/api/ia/metricas)
+    # 3. Métricas de latencia (/api/ia/metricas): Operador bloqueado (403), Administrador permitido (200)
+    resp_met_op = client.get("/api/ia/metricas")
+    assert resp_met_op.status_code == 403
+
+    _ensure_user_and_login(client, "admin_rf18@simoa.com", "Administrador", "Admin RF18")
     resp_met = client.get("/api/ia/metricas")
     assert resp_met.status_code == 200
     met_data = resp_met.json()

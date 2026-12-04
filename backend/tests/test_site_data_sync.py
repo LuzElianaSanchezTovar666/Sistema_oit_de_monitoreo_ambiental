@@ -26,7 +26,7 @@ def test_site_data_revisions_follow_committed_api_and_sql_changes():
                 "INSERT INTO usuarios (nombre, correo, password_hash, rol) VALUES (%s, %s, %s, %s)",
                 [
                     ("Prueba de sincronización", emails[0], password_hash, "Administrador"),
-                    ("Prueba de permisos", emails[1], password_hash, "Técnico"),
+                    ("Prueba de permisos", emails[1], password_hash, "Operador"),
                 ],
             )
 
@@ -44,7 +44,8 @@ def test_site_data_revisions_follow_committed_api_and_sql_changes():
                 response = observer.get("/api/cambios", headers=technician)
                 assert response.status_code == 200
                 assert response.headers["Cache-Control"] == "no-store"
-                assert "alertas" not in response.json()
+                assert "alertas" in response.json()
+                assert "usuarios" not in response.json()
                 return int(response.json()["ubicaciones"])
 
             initial_revision = read_revision()

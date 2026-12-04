@@ -17,11 +17,9 @@ from app.security import hash_password, login_rate_limiter
 from app.services import device_connectivity as connectivity
 
 ADMIN_USER = ("Admin RF20", "admin.rf20@simoa.org", "AdminPass123!", "Administrador", "activo")
-TECNICO_USER = ("Tecnico RF20", "tecnico.rf20@simoa.org", "TecnicoPass123!", "Técnico", "activo")
-SUPERVISOR_USER = ("Supervisor RF20", "supervisor.rf20@simoa.org", "SuperPass123!", "Supervisor", "activo")
 OPERADOR_USER = ("Operador RF20", "operador.rf20@simoa.org", "OperPass123!", "Operador", "activo")
 
-ALL_TEST_USERS = [ADMIN_USER, TECNICO_USER, SUPERVISOR_USER, OPERADOR_USER]
+ALL_TEST_USERS = [ADMIN_USER, OPERADOR_USER]
 
 
 @pytest.fixture(scope="module", autouse=True)
@@ -149,7 +147,7 @@ def rf20_device_fixture():
 def test_ficha_tecnica_payload_and_security(rf20_device_fixture):
     """Verifica que la ficha técnica consolide todos los datos y NUNCA exponga secretos MQTT."""
     client = TestClient(app)
-    token = get_token(client, TECNICO_USER)
+    token = get_token(client, ADMIN_USER)
     headers = {"Authorization": f"Bearer {token}"}
 
     dev_id = rf20_device_fixture["dev_id"]
@@ -181,19 +179,26 @@ def test_ficha_tecnica_payload_and_security(rf20_device_fixture):
     assert data["sensores_count"] == 1
     assert data["sensores"][0]["id_sensor"] == rf20_device_fixture["sensor_id"]
 
-    # 6. Permisos de Técnico
+    # 6. Permisos de Administrador
     assert data["permisos"]["puede_editar_tecnico"] is True
     assert data["permisos"]["puede_registrar_mantenimiento"] is True
     assert "advertencia_hardware" in data
 
 
 def test_ficha_tecnica_empty_device(rf20_device_fixture):
-    """Verifica el comportamiento cuando un nodo no tiene sensores ni mantenimientos."""
+    """Verifica el comportamiento cuando un nodo no tiene sensores ni mantenimientos y la restricción de ficha técnica a Administrador."""
     client = TestClient(app)
-    token = get_token(client, SUPERVISOR_USER)
+    dev_id = rf20_device_fixture["dev_empty_id"]
+
+    op_token = get_token(client, OPERADOR_USER)
+    assert client.get(
+        f"/api/dispositivos/{dev_id}/ficha-tecnica",
+        headers={"Authorization": f"Bearer {op_token}"},
+    ).status_code == 403
+
+    token = get_token(client, ADMIN_USER)
     headers = {"Authorization": f"Bearer {token}"}
 
-    dev_id = rf20_device_fixture["dev_empty_id"]
     res = client.get(f"/api/dispositivos/{dev_id}/ficha-tecnica", headers=headers)
     assert res.status_code == 200
     data = res.json()
@@ -203,13 +208,12 @@ def test_ficha_tecnica_empty_device(rf20_device_fixture):
     assert len(data["sensores"]) == 0
     assert data["mantenimientos_count"] == 0
     assert len(data["mantenimientos"]) == 0
-    # Supervisor NO puede editar (solo lectura - RN-22)
-    assert data["permisos"]["puede_editar_tecnico"] is False
-    assert data["permisos"]["puede_registrar_mantenimiento"] is False
+    assert data["permisos"]["puede_editar_tecnico"] is True
+    assert data["permisos"]["puede_registrar_mantenimiento"] is True
 
 
 def test_mantenimiento_rbac_rn22(rf20_device_fixture):
-    """RN-22: Solo Administrador y Técnico pueden registrar mantenimientos; Operador y Supervisor deben recibir 403."""
+    """RN-22: Solo Administrador puede registrar mantenimientos; Operador debe recibir 403."""
     client = TestClient(app)
     dev_id = rf20_device_fixture["dev_id"]
 
@@ -232,26 +236,17 @@ def test_mantenimiento_rbac_rn22(rf20_device_fixture):
     )
     assert res_op.status_code == 403, f"Operador debió ser rechazado con 403: {res_op.text}"
 
-    # 2. Supervisor -> 403
-    token_sup = get_token(client, SUPERVISOR_USER)
-    res_sup = client.post(
+    # 2. Administrador -> 201 Created (vía /api/dispositivos/{dev_id}/mantenimientos)
+    token_adm_dev = get_token(client, ADMIN_USER)
+    res_adm_dev = client.post(
         f"/api/dispositivos/{dev_id}/mantenimientos",
         json=payload,
-        headers={"Authorization": f"Bearer {token_sup}"},
+        headers={"Authorization": f"Bearer {token_adm_dev}"},
     )
-    assert res_sup.status_code == 403, f"Supervisor debió ser rechazado con 403: {res_sup.text}"
-
-    # 3. Técnico -> 201 Created
-    token_tec = get_token(client, TECNICO_USER)
-    res_tec = client.post(
-        f"/api/dispositivos/{dev_id}/mantenimientos",
-        json=payload,
-        headers={"Authorization": f"Bearer {token_tec}"},
-    )
-    assert res_tec.status_code == 201, f"Técnico debió registrar exitosamente: {res_tec.text}"
-    mnt_data = res_tec.json()["mantenimiento"]
+    assert res_adm_dev.status_code == 201, f"Administrador debió registrar exitosamente: {res_adm_dev.text}"
+    mnt_data = res_adm_dev.json()["mantenimiento"]
     assert mnt_data["tipo_mantenimiento"] == "CALIBRACION"
-    assert mnt_data["tecnico_nombre"] == TECNICO_USER[0]
+    assert mnt_data["tecnico_nombre"] == ADMIN_USER[0]
     assert mnt_data["costo_estimado_usd"] == 65.50
 
     # 4. Administrador -> 201 Created (vía /api/mantenimientos)
@@ -271,37 +266,37 @@ def test_mantenimiento_rbac_rn22(rf20_device_fixture):
     # 5. Comprobar que ambos mantenimientos aparecen en la ficha técnica
     res_ficha = client.get(
         f"/api/dispositivos/{dev_id}/ficha-tecnica",
-        headers={"Authorization": f"Bearer {token_sup}"},
+        headers={"Authorization": f"Bearer {token_adm}"},
     )
     assert res_ficha.status_code == 200
     assert res_ficha.json()["mantenimientos_count"] >= 2
 
 
 def test_patch_technical_parameters_rn22(rf20_device_fixture):
-    """RN-22: Modificación de parámetros técnicos restringida a Admin y Técnico con validación de IP."""
+    """RN-22: Modificación de parámetros técnicos restringida a Administrador con validación de IP."""
     client = TestClient(app)
     dev_id = rf20_device_fixture["dev_id"]
     ubi2_id = rf20_device_fixture["ubi2_id"]
 
-    # 1. Rechazo con 403 a Supervisor
-    token_sup = get_token(client, SUPERVISOR_USER)
-    res_sup = client.patch(
+    # 1. Rechazo con 403 a Operador
+    token_op = get_token(client, OPERADOR_USER)
+    res_op = client.patch(
         f"/api/dispositivos/{dev_id}",
         json={"firmware_version": "v1.4.3"},
-        headers={"Authorization": f"Bearer {token_sup}"},
+        headers={"Authorization": f"Bearer {token_op}"},
     )
-    assert res_sup.status_code == 403
+    assert res_op.status_code == 403
 
     # 2. Rechazo con 422 si la dirección IP no tiene formato válido
-    token_tec = get_token(client, TECNICO_USER)
+    token_adm = get_token(client, ADMIN_USER)
     res_bad_ip = client.patch(
         f"/api/dispositivos/{dev_id}",
         json={"ip_address": "999.888.777.666"},
-        headers={"Authorization": f"Bearer {token_tec}"},
+        headers={"Authorization": f"Bearer {token_adm}"},
     )
     assert res_bad_ip.status_code == 422, res_bad_ip.text
 
-    # 3. Éxito con Técnico: actualiza IP, firmware y reasigna ubicación
+    # 3. Éxito con Administrador: actualiza IP, firmware y reasigna ubicación
     res_ok = client.patch(
         f"/api/dispositivos/{dev_id}",
         json={
@@ -310,7 +305,7 @@ def test_patch_technical_parameters_rn22(rf20_device_fixture):
             "ubicacion_id": ubi2_id,
             "observacion_tecnica": "Nodo reubicado en Zona Cultivo y actualizado a v1.4.3",
         },
-        headers={"Authorization": f"Bearer {token_tec}"},
+        headers={"Authorization": f"Bearer {token_adm}"},
     )
     assert res_ok.status_code == 200, res_ok.text
     updated = res_ok.json()["dispositivo"]

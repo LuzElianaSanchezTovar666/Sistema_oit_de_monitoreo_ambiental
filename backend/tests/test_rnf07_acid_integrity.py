@@ -48,7 +48,7 @@ def test_rnf07_atomic_rollback_on_compound_failure():
                     id_dispositivo, id_usuario, codigo, nombre, mac_address, tipo,
                     ubicacion_id, ubicacion, estado, firmware_version, creado_por
                 )
-                VALUES (%s, 1, %s, 'Dispositivo ACID Test', %s, 'ESP32', %s, 'Invernadero', 'ACTIVO', 'v1.0', 'admin@simoa.org')
+                VALUES (%s, 1, %s, 'Dispositivo ACID Test', %s, 'ESP32', %s, 'Invernadero', 'ONLINE', 'v1.0', 'admin@simoa.org')
                 """,
                 (dev_id, f"COD-{dev_id[-6:]}", f"AA:BB:CC:{dev_id[-2:]}:{dev_id[-4:-2]}:EE", ubi_id),
             )
@@ -79,7 +79,7 @@ def test_rnf07_foreign_key_on_delete_restrict_prevents_orphan_sensors():
                 id_dispositivo, id_usuario, codigo, nombre, mac_address, tipo,
                 ubicacion_id, ubicacion, estado, firmware_version, creado_por
             )
-            VALUES (%s, 1, %s, 'Device Parent FK', %s, 'ESP32', 'ubi-germ-01', 'Zona de Germinación y Semilleros', 'ACTIVO', 'v1.0', 'admin@simoa.org')
+            VALUES (%s, 1, %s, 'Device Parent FK', %s, 'ESP32', 'ubi-germ-01', 'Zona de Germinación y Semilleros', 'ONLINE', 'v1.0', 'admin@simoa.org')
             """,
             (dev_id, f"FK-{dev_id[-6:]}", mac),
         )
