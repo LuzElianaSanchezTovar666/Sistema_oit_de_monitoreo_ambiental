@@ -41,15 +41,18 @@ interface NavbarProps {
 
 const MODULE_TITLES: Record<string, { title: string; subtitle: string }> = {
   platform: { title: 'Plataforma SIMOA', subtitle: 'Gestión comercial de organizaciones, licencias, soporte y auditoría' },
-  dashboard: { title: 'Monitoreo en Vivo', subtitle: 'Lecturas de temperatura y humedad en invernaderos' },
-  devices: { title: 'Dispositivos', subtitle: 'Inventario, estado de conexión y fichas técnicas' },
-  locations: { title: 'Zonas e Invernaderos', subtitle: 'Catálogo de invernaderos y zonas de cultivo' },
-  sensors: { title: 'Sensores y Límites', subtitle: 'Configuración de sensores, variables y límites permitidos' },
-  alerts: { title: 'Alertas e Incidencias', subtitle: 'Seguimiento de avisos y registro de atención' },
-  analytics: { title: 'Historial y Análisis', subtitle: 'Consulta de lecturas anteriores, gráficos y reportes' },
-  ai: { title: 'Análisis Inteligente', subtitle: 'Detección automática de cambios fuera de lo normal' },
-  maintenance: { title: 'Mantenimiento Técnico', subtitle: 'Registro de revisiones y calibración de equipos' },
-  users: { title: 'Gestión de Usuarios', subtitle: 'Administración de cuentas y permisos del sistema' },
+  dashboard: { title: 'Inicio', subtitle: 'Resumen del estado actual de tus invernaderos' },
+  locations: { title: 'Mis invernaderos', subtitle: 'Invernaderos y zonas de cultivo registradas' },
+  devices: { title: 'Equipos y sensores', subtitle: 'Equipos instalados, calidad de la señal y sensores' },
+  sensors: { title: 'Equipos y sensores', subtitle: 'Sensores activos y rangos ideales de temperatura y humedad' },
+  maintenance: { title: 'Equipos y sensores', subtitle: 'Cuidado de los equipos, revisiones y calibración' },
+  alerts: { title: 'Avisos y alertas', subtitle: 'Problemas detectados y seguimiento de atención' },
+  analytics: { title: 'Historial e informes', subtitle: 'Consulta de lecturas anteriores y evolución del clima' },
+  ai: { title: 'Historial e informes', subtitle: 'Recomendaciones y cambios fuera de lo normal' },
+  reports: { title: 'Historial e informes', subtitle: 'Descarga de informes en PDF y Excel' },
+  users: { title: 'Mis trabajadores', subtitle: 'Personas con acceso y permisos por invernadero' },
+  settings: { title: 'Configuración', subtitle: 'Rangos ideales, apariencia y autorización de soporte' },
+  help: { title: 'Ayuda', subtitle: 'Guía rápida para entender y usar SIMOA paso a paso' },
   simulator: { title: 'Pruebas de Sensores', subtitle: 'Simulador controlado en entorno de desarrollo' },
 };
 

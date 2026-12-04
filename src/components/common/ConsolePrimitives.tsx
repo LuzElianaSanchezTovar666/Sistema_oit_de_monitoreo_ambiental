@@ -198,7 +198,7 @@ export const StatKpiCard: React.FC<StatKpiCardProps> = ({
       <div className={`absolute top-0 left-0 right-0 h-[3px] ${styles.accentBar}`} />
       <div className="flex items-start justify-between gap-3">
         <div className="space-y-1.5 min-w-0">
-          <p className="text-[11px] font-semibold uppercase tracking-[0.06em] text-[#4F5D56]">
+          <p className="text-[11px] font-semibold uppercase tracking-[0.06em] text-[#4F5D56] dark:text-[#B8C9BE]">
             {label}
           </p>
           <div className="flex items-baseline gap-1.5 flex-wrap">
@@ -206,7 +206,7 @@ export const StatKpiCard: React.FC<StatKpiCardProps> = ({
               {value}
             </span>
             {unit && (
-              <span className="text-xs font-semibold text-[#4F5D56]">
+              <span className="text-xs font-semibold text-[#4F5D56] dark:text-[#B8C9BE]">
                 {unit}
               </span>
             )}
@@ -218,9 +218,9 @@ export const StatKpiCard: React.FC<StatKpiCardProps> = ({
       </div>
 
       {(subtitle || badgeText) && (
-        <div className="mt-3 pt-2.5 border-t border-[#E6EBE1] flex items-center justify-between gap-2 flex-wrap">
+        <div className="mt-3 pt-2.5 border-t border-[#E6EBE1] dark:border-[#35483C] flex items-center justify-between gap-2 flex-wrap">
           {subtitle && (
-            <span className="text-[11px] text-[#4F5D56] leading-snug">
+            <span className="text-[11px] text-[#4F5D56] dark:text-[#B8C9BE] leading-snug">
               {subtitle}
             </span>
           )}

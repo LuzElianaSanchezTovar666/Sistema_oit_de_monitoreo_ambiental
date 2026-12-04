@@ -77,11 +77,12 @@ function getCookie(name: string): string {
 
 export const ROLE_ALLOWED_TABS: Record<UserRole, readonly string[]> = {
   superadmin: ['platform'],
-  admin: ['dashboard', 'devices', 'locations', 'sensors', 'alerts', 'analytics', 'ai', 'maintenance', 'users', 'simulator'],
+  admin: ['dashboard', 'devices', 'locations', 'sensors', 'alerts', 'analytics', 'ai', 'maintenance', 'users', 'reports', 'settings', 'help', 'simulator'],
   cliente: ['dashboard', 'alerts', 'analytics', 'reports'],
 };
 
 export function canAccessTab(role: UserRole, tab: string): boolean {
+  if (tab === 'help' && role !== 'superadmin') return true;
   const allowed = ROLE_ALLOWED_TABS[role] || ROLE_ALLOWED_TABS.cliente;
   return allowed.includes(tab);
 }

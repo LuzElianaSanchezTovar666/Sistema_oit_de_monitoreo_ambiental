@@ -2,6 +2,7 @@ export type UbicacionEstado = 'ACTIVA' | 'INACTIVA';
 
 export interface UbicacionDTO {
   ubicacion_id: string;
+  invernadero_id?: string | null;
   nombre: string;
   codigo_area: string;
   tipo: string;

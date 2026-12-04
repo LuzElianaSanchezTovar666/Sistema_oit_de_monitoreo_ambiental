@@ -18,6 +18,7 @@ export interface Usuario {
 
 export interface Ubicacion {
   id_ubicacion: string;
+  invernadero_id?: string | null;
   nombre: string;
   descripcion: string;
   codigo_area: string;

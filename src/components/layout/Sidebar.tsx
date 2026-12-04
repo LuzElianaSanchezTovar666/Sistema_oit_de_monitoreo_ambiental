@@ -2,21 +2,17 @@ import React from 'react';
 import {
   LayoutDashboard,
   Cpu,
-  MapPin,
-  Thermometer,
   AlertTriangle,
   LineChart,
-  Sparkles,
-  Wrench,
   Users,
-  Radio,
   Activity,
   Sprout,
-  FileText,
   ChevronLeft,
   ChevronRight,
   X,
   Shield,
+  Settings,
+  HelpCircle,
 } from 'lucide-react';
 import { UserRole } from '../../types/iot';
 import { canAccessTab } from '../../services/authService';
@@ -67,31 +63,31 @@ export const Sidebar: React.FC<SidebarProps> = ({
   const operatorGroups: NavGroupConfig[] = [
     {
       id: 'operator-main',
-      title: 'Mi operación agrícola',
+      title: 'Menú principal',
       items: [
         {
           id: 'dashboard',
-          label: 'Mi invernadero',
+          label: 'Inicio',
           icon: <Sprout className="w-[18px] h-[18px]" />,
           badge: null,
         },
         {
           id: 'alerts',
-          label: 'Mis alertas',
+          label: 'Avisos y alertas',
           icon: <AlertTriangle className="w-[18px] h-[18px]" />,
           badge: alertCount > 0 ? alertCount.toString() : null,
           badgeStyle: 'bg-red-500/20 text-red-200 border border-red-400/30 rounded-full',
         },
         {
           id: 'analytics',
-          label: 'Historial ambiental',
+          label: 'Historial e informes',
           icon: <LineChart className="w-[18px] h-[18px]" />,
           badge: null,
         },
         {
-          id: 'reports',
-          label: 'Reportes',
-          icon: <FileText className="w-[18px] h-[18px]" />,
+          id: 'help',
+          label: 'Ayuda',
+          icon: <HelpCircle className="w-[18px] h-[18px]" />,
           badge: null,
         },
       ],
@@ -116,82 +112,57 @@ export const Sidebar: React.FC<SidebarProps> = ({
   const navGroups: NavGroupConfig[] =
     userRole === 'superadmin' ? superadminGroups : userRole === 'cliente' ? operatorGroups : [
     {
-      id: 'live',
-      title: 'Operación en vivo',
+      id: 'main',
+      title: 'Menú principal',
       items: [
         {
           id: 'dashboard',
-          label: 'Monitoreo en Vivo',
+          label: 'Inicio',
           icon: <LayoutDashboard className="w-[18px] h-[18px]" />,
           badge: null,
         },
         {
-          id: 'alerts',
-          label: 'Alertas e Incidencias',
-          icon: <AlertTriangle className="w-[18px] h-[18px]" />,
-          badge: alertCount > 0 ? alertCount.toString() : null,
-          badgeStyle: 'bg-red-500/20 text-red-200 border border-red-400/30 rounded-full',
-        },
-        {
-          id: 'ai',
-          label: 'Análisis Inteligente',
-          icon: <Sparkles className="w-[18px] h-[18px]" />,
-          badge: 'IA',
-          badgeStyle: 'bg-emerald-400/20 text-emerald-200 border border-emerald-400/30 rounded-full',
-        },
-      ],
-    },
-    {
-      id: 'greenhouse',
-      title: 'Invernadero y equipos',
-      items: [
-        {
           id: 'locations',
-          label: 'Zonas e Invernaderos',
-          icon: <MapPin className="w-[18px] h-[18px]" />,
+          label: 'Mis invernaderos',
+          icon: <Sprout className="w-[18px] h-[18px]" />,
           badge: null,
         },
         {
           id: 'devices',
-          label: 'Dispositivos',
+          label: 'Equipos y sensores',
           icon: <Cpu className="w-[18px] h-[18px]" />,
           badge: devicesCount > 0 ? devicesCount.toString() : null,
           badgeStyle: 'bg-white/15 text-white rounded-full',
         },
         {
-          id: 'sensors',
-          label: 'Sensores',
-          icon: <Thermometer className="w-[18px] h-[18px]" />,
-          badge: null,
+          id: 'alerts',
+          label: 'Avisos y alertas',
+          icon: <AlertTriangle className="w-[18px] h-[18px]" />,
+          badge: alertCount > 0 ? alertCount.toString() : null,
+          badgeStyle: 'bg-red-500/20 text-red-200 border border-red-400/30 rounded-full',
         },
-        {
-          id: 'maintenance',
-          label: 'Mantenimiento Técnico',
-          icon: <Wrench className="w-[18px] h-[18px]" />,
-          badge: null,
-        },
-      ],
-    },
-    {
-      id: 'admin',
-      title: 'Reportes y control',
-      items: [
         {
           id: 'analytics',
-          label: 'Historial y Análisis',
+          label: 'Historial e informes',
           icon: <LineChart className="w-[18px] h-[18px]" />,
           badge: null,
         },
         {
           id: 'users',
-          label: 'Usuarios',
+          label: 'Mis trabajadores',
           icon: <Users className="w-[18px] h-[18px]" />,
           badge: null,
         },
         {
-          id: 'simulator',
-          label: 'Pruebas de Sensores',
-          icon: <Radio className="w-[18px] h-[18px]" />,
+          id: 'settings',
+          label: 'Configuración',
+          icon: <Settings className="w-[18px] h-[18px]" />,
+          badge: null,
+        },
+        {
+          id: 'help',
+          label: 'Ayuda',
+          icon: <HelpCircle className="w-[18px] h-[18px]" />,
           badge: null,
         },
       ],
@@ -277,7 +248,10 @@ export const Sidebar: React.FC<SidebarProps> = ({
 
                 <div className="space-y-1">
                   {group.items.map((item) => {
-                    const isActive = activeTab === item.id;
+                    const isActive =
+                      activeTab === item.id ||
+                      (item.id === 'devices' && (activeTab === 'sensors' || activeTab === 'maintenance')) ||
+                      (item.id === 'analytics' && (activeTab === 'ai' || activeTab === 'reports'));
                     return (
                       <button
                         key={item.id}
@@ -331,85 +305,34 @@ export const Sidebar: React.FC<SidebarProps> = ({
           </nav>
         </div>
 
-        {/* Bottom System Status Card */}
+        {/* Estado compacto del sistema */}
         {userRole !== 'superadmin' && (
-        <div className="space-y-3 pt-4 border-t border-white/10">
-          {!collapsed && (
-            <div className="p-4 rounded-2xl bg-gradient-to-br from-white/10 to-white/[0.04] border border-white/15 text-xs space-y-3 backdrop-blur-sm">
-              <div className="flex items-center justify-between">
-                <span className="text-[12px] font-bold text-white tracking-tight">Estado del Sistema</span>
-                <span
-                  className={`inline-flex items-center gap-1.5 px-2 py-0.5 rounded-full text-[10px] font-semibold ${
-                    isStreaming
-                      ? 'bg-emerald-400/20 text-emerald-200 border border-emerald-400/30'
-                      : 'bg-white/10 text-slate-300'
-                  }`}
-                >
-                  <span
-                    className={`w-1.5 h-1.5 rounded-full ${
-                      isStreaming ? 'bg-emerald-400 animate-pulse' : 'bg-slate-400'
-                    }`}
-                  />
-                  {isStreaming ? 'En línea' : 'Pausado'}
-                </span>
-              </div>
-
-              <div className="space-y-2 text-[12px] text-emerald-100">
-                {userRole !== 'cliente' && (
-                  <div className="flex items-center justify-between">
-                    <span className="flex items-center gap-1.5">
-                      <Cpu className="w-3.5 h-3.5 text-emerald-300" /> Equipos activos
-                    </span>
-                    <span className="text-white font-semibold tabular-nums">
-                      {onlineCount === null ? `— / ${devicesCount}` : `${onlineCount} / ${devicesCount}`}
-                    </span>
-                  </div>
-                )}
-                <div className="flex items-center justify-between">
-                  <span className="flex items-center gap-1.5">
-                    <AlertTriangle className={`w-3.5 h-3.5 ${alertCount > 0 ? 'text-amber-300' : 'text-emerald-300'}`} /> Alertas abiertas
-                  </span>
-                  <span className={`font-semibold tabular-nums ${alertCount > 0 ? 'text-amber-300' : 'text-white'}`}>
-                    {alertCount}
-                  </span>
-                </div>
-                <div className="flex items-center justify-between">
-                  <span className="flex items-center gap-1.5">
-                    <Activity className="w-3.5 h-3.5 text-emerald-300" /> {userRole === 'cliente' ? 'Monitoreo' : 'Lecturas'}
-                  </span>
-                  <span className="text-emerald-200 font-medium">
-                    {!isStreaming
-                      ? 'En pausa'
-                      : userRole === 'cliente'
-                        ? 'Actualización automática'
-                        : devicesCount === 0
-                          ? 'Sin equipos'
-                          : onlineCount !== null && onlineCount > 0
-                            ? 'Recibiendo datos'
-                            : 'En espera'}
-                  </span>
-                </div>
-              </div>
-            </div>
-          )}
-
-          {/* Footer Info */}
-          <div className="text-[11px] text-emerald-200/75 px-1.5">
+          <div className="pt-3 border-t border-white/10">
             {collapsed ? (
-              <div className="flex justify-center" title="SIMOA Invernaderos IoT">
-                <Sprout className="w-4 h-4 text-emerald-300" />
+              <div
+                className="flex justify-center"
+                title={isStreaming ? 'SIMOA · En línea' : 'SIMOA · En pausa'}
+              >
+                <span
+                  className={`w-2.5 h-2.5 rounded-full ${
+                    isStreaming ? 'bg-emerald-400' : 'bg-slate-400'
+                  }`}
+                />
               </div>
             ) : (
-              <div className="flex items-center justify-between">
-                <span className="font-medium">SIMOA Invernaderos</span>
+              <div className="px-2 py-1.5 flex items-center justify-between text-xs text-emerald-100/85">
+                <span className="font-medium">SIMOA</span>
                 <span className="inline-flex items-center gap-1.5 font-semibold text-emerald-300">
-                  <span className="w-1.5 h-1.5 rounded-full bg-emerald-400" />
-                  Conectado
+                  <span
+                    className={`w-2 h-2 rounded-full ${
+                      isStreaming ? 'bg-emerald-400' : 'bg-slate-400'
+                    }`}
+                  />
+                  {isStreaming ? 'En línea' : 'En pausa'}
                 </span>
               </div>
             )}
           </div>
-        </div>
         )}
       </aside>
     </>

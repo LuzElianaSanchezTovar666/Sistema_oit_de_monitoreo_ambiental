@@ -171,6 +171,16 @@ const OperatorReportsView = React.lazy(() =>
     default: m.OperatorReportsView,
   }))
 );
+const SettingsView = React.lazy(() =>
+  import('./components/settings/SettingsView').then((m) => ({
+    default: m.SettingsView,
+  }))
+);
+const HelpGuideView = React.lazy(() =>
+  import('./components/help/HelpGuideView').then((m) => ({
+    default: m.HelpGuideView,
+  }))
+);
 
 export default function App() {
   const { theme, setTheme } = useTheme();
@@ -226,6 +236,7 @@ export default function App() {
       if (request !== locationRequest.current) return;
       const mapped: Ubicacion[] = res.items.map((u) => ({
           id_ubicacion: u.ubicacion_id,
+          invernadero_id: u.invernadero_id ?? null,
           nombre: u.nombre,
           descripcion: u.descripcion || u.tipo,
           codigo_area: u.codigo_area,
@@ -636,6 +647,34 @@ export default function App() {
     [alerts]
   );
 
+  // Submenús superiores para mantener el menú lateral compacto sin eliminar funcionalidades
+  const moduleSubOptions = useMemo(() => {
+    if (!currentUser || currentUser.rol === 'superadmin') return undefined;
+    if (
+      currentUser.rol === 'admin' &&
+      (activeTab === 'devices' || activeTab === 'sensors' || activeTab === 'maintenance')
+    ) {
+      return [
+        { id: 'devices', label: 'Equipos' },
+        { id: 'sensors', label: 'Sensores y rangos ideales' },
+        { id: 'maintenance', label: 'Cuidado de los equipos' },
+      ];
+    }
+    if (activeTab === 'analytics' || activeTab === 'ai' || activeTab === 'reports') {
+      return currentUser.rol === 'admin'
+        ? [
+            { id: 'analytics', label: 'Historial y gráficas' },
+            { id: 'ai', label: 'Recomendaciones' },
+            { id: 'reports', label: 'Informes' },
+          ]
+        : [
+            { id: 'analytics', label: 'Historial y gráficas' },
+            { id: 'reports', label: 'Informes' },
+          ];
+    }
+    return undefined;
+  }, [activeTab, currentUser]);
+
   // Wrapper de simulación móvil cuando el usuario elige probar en celulares (iPhone 15 390px / Android 412px)
   const mobileFrameClass =
     viewportProfile === 'iphone-15'
@@ -721,6 +760,9 @@ export default function App() {
               onOpenPerformanceMonitor={() => setShowPerformanceModal(true)}
               activeTab={activeTab}
               onTabChange={handleAuthorizedTabChange}
+              subOptions={moduleSubOptions}
+              activeSubOption={activeTab}
+              onSelectSubOption={handleAuthorizedTabChange}
               isStreaming={isStreaming}
               onToggleStreaming={FIELD_SIMULATOR_ENABLED ? () => setIsStreaming(!isStreaming) : undefined}
               onBackToLanding={() => setViewMode('landing')}
@@ -869,6 +911,24 @@ export default function App() {
                         currentUserRole={currentUser.rol}
                         currentUserEmail={currentUser.correo}
                         onNotify={showToast}
+                      />
+                    )}
+
+                    {activeTab === 'settings' && currentUser.rol === 'admin' && (
+                      <SettingsView
+                        locations={locations}
+                        selectedLocationId={selectedLocationId}
+                        onSelectLocation={setSelectedLocationId}
+                        userRole={currentUser.rol}
+                        onNavigateTab={handleAuthorizedTabChange}
+                        onNotify={showToast}
+                      />
+                    )}
+
+                    {activeTab === 'help' && currentUser.rol !== 'superadmin' && (
+                      <HelpGuideView
+                        userRole={currentUser.rol}
+                        onNavigateTab={handleAuthorizedTabChange}
                       />
                     )}
 

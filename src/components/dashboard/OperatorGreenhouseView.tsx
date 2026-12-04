@@ -1,26 +1,19 @@
 import React, { useEffect, useMemo, useState } from 'react';
 import {
   AlertOctagon,
-  ArrowUpRight,
-  BrainCircuit,
+  AlertTriangle,
+  ArrowRight,
   CheckCircle2,
+  Info,
   Leaf,
-  LineChart,
   MapPin,
   Sprout,
   Sun,
 } from 'lucide-react';
 import { Alerta, Ubicacion } from '../../types/iot';
 import { useSiteDataVersion } from '../../services/siteData';
+import { ModuleHeader, StatKpiCard, ToneVariant } from '../common/ConsolePrimitives';
 import {
-  DashboardMedicionDTO,
-  DashboardUbicacionResumenDTO,
-  fetchDashboardMedicionesPorUbicacion,
-} from '../../services/locationService';
-import {
-  DashboardTelemetryItemDTO,
-  DashboardTelemetrySensorDTO,
-  fetchDashboardTelemetry,
   fetchLocationHumidity,
   fetchLocationTemperature,
   LocationHumiditySnapshotDTO,
@@ -28,7 +21,6 @@ import {
 } from '../../services/sensorService';
 import { TemperatureKpiCard } from './TemperatureKpiCard';
 import { HumidityKpiCard } from './HumidityKpiCard';
-import { TelemetryChart } from './TelemetryChart';
 
 interface OperatorGreenhouseViewProps {
   locations: Ubicacion[];
@@ -50,468 +42,402 @@ export const OperatorGreenhouseView: React.FC<OperatorGreenhouseViewProps> = ({
   onNavigateTab,
 }) => {
   const siteDataVersion = useSiteDataVersion();
-  const currentLocation = locations.find((l) => l.id_ubicacion === selectedLocationId) || locations[0];
+  const currentLocation =
+    locations.find((l) => l.id_ubicacion === selectedLocationId) || locations[0];
 
-  const [telemetrySensores, setTelemetrySensores] = useState<DashboardTelemetryItemDTO[]>([]);
-  const [sensorConfigs, setSensorConfigs] = useState<DashboardTelemetrySensorDTO[]>([]);
+  const [greenhouseName, setGreenhouseName] = useState<string>('Mi invernadero');
   const [rf08Snapshot, setRf08Snapshot] = useState<LocationTemperatureSnapshotDTO | null>(null);
   const [rf09Snapshot, setRf09Snapshot] = useState<LocationHumiditySnapshotDTO | null>(null);
   const [streamConnected, setStreamConnected] = useState(false);
-  const [recentReadings, setRecentReadings] = useState<DashboardMedicionDTO[]>([]);
-  const [zoneSummary, setZoneSummary] = useState<DashboardUbicacionResumenDTO[]>([]);
+  const [rf08Stale, setRf08Stale] = useState(false);
+  const [rf09Stale, setRf09Stale] = useState(false);
 
   useEffect(() => {
     let active = true;
-    const loadTelemetry = async () => {
-      try {
-        const res = await fetchDashboardTelemetry();
-        if (active) {
-          setTelemetrySensores(res.mediciones || []);
-          setSensorConfigs(res.sensores || []);
-        }
-      } catch {
-        // Silent background retry
-      }
-    };
-    void loadTelemetry();
-    const timer = window.setInterval(() => void loadTelemetry(), 15000);
+    fetch('/api/invernaderos', { credentials: 'include' })
+      .then((res) => (res.ok ? res.json() : null))
+      .then((data) => {
+        if (!active || !data?.items?.length) return;
+        setGreenhouseName(data.items[0].nombre || 'Mi invernadero');
+      })
+      .catch(() => {});
     return () => {
       active = false;
-      window.clearInterval(timer);
     };
   }, [siteDataVersion]);
 
   useEffect(() => {
-    if (!currentLocation) return;
+    const locId = currentLocation?.id_ubicacion;
+    setRf08Snapshot(null);
+    setRf09Snapshot(null);
+    setStreamConnected(false);
+    setRf08Stale(false);
+    setRf09Stale(false);
+    if (!locId) return;
     let active = true;
 
     const loadSnapshots = async () => {
       try {
-        const [tSnap, hSnap, dash] = await Promise.all([
-          fetchLocationTemperature(currentLocation.id_ubicacion),
-          fetchLocationHumidity(currentLocation.id_ubicacion),
-          fetchDashboardMedicionesPorUbicacion(currentLocation.id_ubicacion),
+        const [tSnap, hSnap] = await Promise.all([
+          fetchLocationTemperature(locId),
+          fetchLocationHumidity(locId),
         ]);
         if (!active) return;
         setRf08Snapshot(tSnap);
         setRf09Snapshot(hSnap);
-        setRecentReadings(dash.mediciones || []);
-        setZoneSummary(dash.resumen_por_ubicacion || []);
+        setRf08Stale(!tSnap?.datos_recientes);
+        setRf09Stale(!hSnap?.datos_recientes);
       } catch {
         // Silent retry
       }
     };
 
     void loadSnapshots();
-    const timer = window.setInterval(() => void loadSnapshots(), 15000);
+    const timer = window.setInterval(() => void loadSnapshots(), 5_000);
 
-    const es = new EventSource(
-      `/api/mediciones/stream/temperatura?ubicacion_id=${encodeURIComponent(currentLocation.id_ubicacion)}`
-    );
-    es.onopen = () => {
-      if (active) setStreamConnected(true);
-    };
-    es.onmessage = () => {
-      if (active) {
-        setStreamConnected(true);
-        void loadSnapshots();
-      }
-    };
-    es.onerror = () => {
-      if (active) setStreamConnected(false);
-    };
+    let es: EventSource | null = null;
+    if (typeof EventSource !== 'undefined') {
+      es = new EventSource(
+        `/api/mediciones/stream/temperatura?ubicacion_id=${encodeURIComponent(locId)}`,
+        { withCredentials: true }
+      );
+      const handleEvent = (ev: MessageEvent) => {
+        if (!active) return;
+        try {
+          const parsed = JSON.parse(ev.data);
+          const nextTemp: LocationTemperatureSnapshotDTO | null = parsed?.temperatura ?? parsed ?? null;
+          const nextHum: LocationHumiditySnapshotDTO | null = parsed?.humedad ?? null;
+          if (nextTemp && nextTemp.ubicacion_id === locId) {
+            setRf08Snapshot(nextTemp);
+            setRf08Stale(!nextTemp.datos_recientes);
+          }
+          if (nextHum && nextHum.ubicacion_id === locId) {
+            setRf09Snapshot(nextHum);
+            setRf09Stale(!nextHum.datos_recientes);
+          }
+        } catch {
+          // Ignorar payload malformado
+        }
+      };
+      es.onopen = () => {
+        if (active) setStreamConnected(true);
+      };
+      es.addEventListener('snapshot', handleEvent);
+      es.addEventListener('temperatura', handleEvent);
+      es.onerror = () => {
+        if (active) setStreamConnected(false);
+      };
+    }
 
     return () => {
       active = false;
       window.clearInterval(timer);
-      es.close();
+      if (es) es.close();
     };
   }, [currentLocation?.id_ubicacion, siteDataVersion]);
 
-  const locationTelemetry = useMemo(
-    () =>
-      currentLocation
-        ? telemetrySensores.filter((item) => item.ubicacion_id === currentLocation.id_ubicacion)
-        : [],
-    [telemetrySensores, currentLocation]
+  useEffect(() => {
+    const checkStaleness = () => {
+      if (rf08Snapshot?.fecha_hora_utc && Date.now() - Date.parse(rf08Snapshot.fecha_hora_utc) > 30_000) {
+        setRf08Stale(true);
+      }
+      if (rf09Snapshot?.fecha_hora_utc && Date.now() - Date.parse(rf09Snapshot.fecha_hora_utc) > 30_000) {
+        setRf09Stale(true);
+      }
+    };
+    const timer = window.setInterval(checkStaleness, 2_000);
+    return () => window.clearInterval(timer);
+  }, [rf08Snapshot?.fecha_hora_utc, rf09Snapshot?.fecha_hora_utc]);
+
+  const openAlerts = useMemo(
+    () => activeAlerts.filter((a) => a.estado !== 'RESUELTA'),
+    [activeAlerts]
+  );
+  const criticalAlertsCount = useMemo(
+    () => openAlerts.filter((a) => a.nivel === 'CRITICA').length,
+    [openAlerts]
+  );
+  const locationAlert = useMemo(() => {
+    const zoneOpen = openAlerts.filter((a) => a.ubicacion_id === currentLocation?.id_ubicacion);
+    return zoneOpen.find((a) => a.nivel === 'CRITICA') || zoneOpen[0];
+  }, [openAlerts, currentLocation]);
+
+  const hasCurrentLiveReading = Boolean(
+    (rf08Snapshot?.datos_recientes && rf08Snapshot.temperatura_actual !== null) ||
+      (rf09Snapshot?.datos_recientes && rf09Snapshot.humedad_actual !== null)
+  );
+  const currentReadingOutOfRange = Boolean(
+    rf08Snapshot?.estado_termico === 'FUERA DE RANGO' ||
+      rf09Snapshot?.estado_humedad === 'FUERA DE RANGO'
+  );
+  const isHistoricalPendingAlert = Boolean(
+    locationAlert && hasCurrentLiveReading && !currentReadingOutOfRange
   );
 
-  const primaryReading = locationTelemetry[0];
-  const primaryLimits = useMemo(
-    () =>
-      currentLocation
-        ? sensorConfigs.find((s) => s.ubicacion_id === currentLocation.id_ubicacion)?.limites
-        : undefined,
-    [sensorConfigs, currentLocation]
-  );
-
-  const hasSimulatedData = useMemo(
-    () => Boolean(primaryReading || recentReadings.length > 0),
-    [primaryReading, recentReadings.length]
-  );
-
-  const locationAlert = useMemo(
-    () =>
-      currentLocation
-        ? activeAlerts.find(
-            (a) => a.ubicacion_id === currentLocation.id_ubicacion && a.estado !== 'RESUELTA'
-          )
-        : undefined,
-    [activeAlerts, currentLocation]
-  );
-
-  const isUnusualBehavior = useMemo(
-    () =>
-      Boolean(
-        (primaryReading?.score_anomalia_ia !== null &&
-          primaryReading?.score_anomalia_ia !== undefined &&
-          primaryReading.score_anomalia_ia < 0) ||
-          primaryReading?.es_fuera_de_umbral
-      ),
-    [primaryReading]
-  );
-  const hasAiDiagnosis = Boolean(primaryReading || rf08Snapshot?.datos_recientes);
-
-  const recommendation = useMemo(() => {
-    if (!hasAiDiagnosis) {
+  const environmentalStatus = useMemo((): {
+    label: string;
+    detail: string;
+    tone: ToneVariant;
+  } => {
+    if (locationAlert?.nivel === 'CRITICA') {
       return {
-        badge: 'En espera',
-        tone: 'neutral' as const,
-        headline: 'Esperando lecturas recientes de esta zona',
-        advice:
-          'En cuanto lleguen nuevas mediciones del invernadero, aquí verás recomendaciones claras para cuidar tus cultivos.',
+        label: 'Atención',
+        detail: isHistoricalPendingAlert
+          ? 'Clima actual normal · alerta pendiente'
+          : 'Problema ambiental activo en esta zona',
+        tone: 'danger',
       };
     }
-    if (locationAlert) {
+    if (criticalAlertsCount > 0) {
       return {
-        badge: locationAlert.nivel === 'CRITICA' ? 'Atención urgente' : 'Precaución',
-        tone: 'warning' as const,
-        headline: 'Condiciones fuera del rango recomendado',
-        advice:
-          'Se registró un cambio importante en el ambiente de esta zona. Revisa la ventilación, el sombreado o el riego y atiende la alerta.',
+        label: 'Atención',
+        detail: `${criticalAlertsCount} alerta(s) crítica(s) en otra zona`,
+        tone: 'danger',
       };
     }
-    if (isUnusualBehavior) {
+    if (locationAlert || currentReadingOutOfRange) {
       return {
-        badge: 'Cambio inusual',
-        tone: 'warning' as const,
-        headline: 'Variación distinta al comportamiento habitual',
-        advice:
-          'El clima cambió más rápido de lo normal respecto a las horas anteriores. Conviene revisar corrientes de aire o apertura de cortinas.',
+        label: 'Revisar',
+        detail: isHistoricalPendingAlert
+          ? 'Clima actual normal · aviso pendiente'
+          : 'Condición fuera del rango ideal',
+        tone: 'warning',
+      };
+    }
+    if (openAlerts.length > 0) {
+      return {
+        label: 'Revisar',
+        detail: `${openAlerts.length} aviso(s) en otras zonas`,
+        tone: 'warning',
+      };
+    }
+    if (hasCurrentLiveReading) {
+      return {
+        label: 'Óptimo',
+        detail: 'Clima estable en rango ideal',
+        tone: 'forest',
       };
     }
     return {
-      badge: 'Estable',
-      tone: 'ok' as const,
-      headline: 'El clima de tu cultivo se mantiene estable',
-      advice:
-        'La temperatura y la humedad evolucionan dentro de parámetros saludables. No es necesario ajustar ventilación ni riego por ahora.',
+      label: 'En espera',
+      detail: 'Esperando lecturas recientes',
+      tone: 'neutral',
     };
-  }, [hasAiDiagnosis, locationAlert, isUnusualBehavior]);
+  }, [
+    locationAlert,
+    isHistoricalPendingAlert,
+    criticalAlertsCount,
+    currentReadingOutOfRange,
+    openAlerts.length,
+    hasCurrentLiveReading,
+  ]);
 
-  const chartReadings = useMemo(
-    () =>
-      recentReadings
-        .slice()
-        .reverse()
-        .map((m) => ({
-          id_medicion: String(m.id_medicion),
-          dispositivo_id: m.dispositivo_id || '',
-          sensor_id: '',
-          ubicacion_id: m.ubicacion_id,
-          temperatura: Number(m.temperatura ?? 0),
-          humedad: Number(m.humedad ?? 0),
-          timestamp: new Date(m.fecha_hora).getTime(),
-          valor_anomalo: false,
-          score_anomalia_ia: null,
-          es_fuera_de_umbral: false,
-        })),
-    [recentReadings]
-  );
+  const zoneSubTabs = useMemo(() => {
+    if (locations.length > 6) return undefined;
+    return locations.map((loc, idx) => {
+      const zoneAlerts = openAlerts.filter((a) => a.ubicacion_id === loc.id_ubicacion).length;
+      const ZoneIcon = ZONE_ICONS[idx % ZONE_ICONS.length];
+      return {
+        id: loc.id_ubicacion,
+        label: loc.nombre,
+        icon: <ZoneIcon className="w-3.5 h-3.5 shrink-0" />,
+        badge: zoneAlerts > 0 ? zoneAlerts : null,
+      };
+    });
+  }, [locations, openAlerts]);
 
   if (!currentLocation) {
     return (
-      <div className="bg-white dark:bg-[#1D2B23] rounded-2xl border border-[#D5DDD0] dark:border-[#35483C] p-10 text-center space-y-3">
-        <div className="w-12 h-12 rounded-2xl bg-[#EBF2E4] dark:bg-[#283A30] text-[var(--text-link)] flex items-center justify-center mx-auto">
-          <Sprout className="w-6 h-6" />
+      <div className="rounded-2xl bg-white dark:bg-[#1D2B23] border border-[#D5DDD0] dark:border-[#35483C] shadow-[0_1px_3px_rgba(22,71,52,0.04)] p-10 text-center space-y-2.5">
+        <div className="w-11 h-11 rounded-xl bg-[#EBF2E4] dark:bg-[#283A30] text-[#164734] dark:text-[#A8C58F] flex items-center justify-center mx-auto">
+          <Sprout className="w-5 h-5" />
         </div>
-        <h3 className="simoa-card-title">Aún no hay zonas configuradas</h3>
-        <p className="simoa-body-secondary max-w-md mx-auto">
-          Cuando el administrador registre las zonas del invernadero, podrás consultar aquí sus condiciones ambientales.
+        <h3 className="font-display text-base font-bold text-[#26332D] dark:text-[#F1F5EF]">
+          Aún no hay zonas configuradas
+        </h3>
+        <p className="text-sm text-[#4F5D56] dark:text-[#B8C9BE] max-w-md mx-auto">
+          Cuando el administrador registre las zonas del invernadero, podrás consultar aquí sus condiciones actuales.
         </p>
       </div>
     );
   }
 
   return (
-    <div className="space-y-6 pb-8 simoa-module-enter">
-      {/* Encabezado agrícola limpio */}
-      <section className="bg-white dark:bg-[#1D2B23] rounded-2xl border border-[#D5DDD0] dark:border-[#35483C] shadow-[0_1px_3px_rgba(22,71,52,0.04)] dark:shadow-none p-5 sm:p-6 space-y-5">
-        <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4">
-          <div className="space-y-1.5">
-            <div className="flex flex-wrap items-center gap-2">
-              <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-[#164734] dark:bg-[#A8C58F] text-white dark:text-[#141D19] text-xs font-semibold">
-                <Sprout className="w-3.5 h-3.5" />
-                Mi invernadero
-              </span>
-              {hasSimulatedData && (
-                <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-amber-50 dark:bg-[#FCD34D]/15 border border-amber-200 dark:border-[#FCD34D]/35 text-[var(--text-warning)] text-xs font-semibold">
-                  Datos simulados
-                </span>
-              )}
-              <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-[#EBF2E4] dark:bg-[#283A30] text-[var(--text-success)] text-xs font-semibold">
-                <span
-                  className={`w-2 h-2 rounded-full ${
-                    streamConnected ? 'bg-emerald-500 animate-pulse' : 'bg-amber-500'
-                  }`}
-                />
-                {streamConnected ? 'Actualización automática activa' : 'Sincronizando lecturas'}
-              </span>
-            </div>
-            <h1 className="simoa-page-title">{currentLocation.nombre}</h1>
-            {currentLocation.descripcion && (
-              <p className="simoa-body-secondary max-w-2xl">{currentLocation.descripcion}</p>
-            )}
-          </div>
+    <div className="space-y-5 font-sans">
+      <ModuleHeader
+        eyebrow="Invernadero asignado"
+        title={greenhouseName}
+        description={`Zona seleccionada: ${currentLocation.nombre}`}
+        icon={<Sprout className="w-5 h-5" />}
+        subTabs={zoneSubTabs}
+        activeSubTab={currentLocation.id_ubicacion}
+        onSelectSubTab={onSelectLocation}
+        actions={
+          locations.length > 6 ? (
+            <select
+              value={currentLocation.id_ubicacion}
+              onChange={(e) => onSelectLocation(e.target.value)}
+              aria-label="Seleccionar zona"
+              className="px-3.5 py-2 rounded-lg bg-[#F7F8F3] dark:bg-[#283A30] border border-[#D5DDD0] dark:border-[#35483C] text-xs font-semibold text-[#26332D] dark:text-[#F1F5EF]"
+            >
+              {locations.map((loc) => {
+                const hasAlert = openAlerts.some((a) => a.ubicacion_id === loc.id_ubicacion);
+                return (
+                  <option key={loc.id_ubicacion} value={loc.id_ubicacion}>
+                    {loc.nombre}{hasAlert ? ' · Con alerta' : ''}
+                  </option>
+                );
+              })}
+            </select>
+          ) : undefined
+        }
+      />
 
-          {onNavigateTab && (
-            <div className="flex flex-wrap items-center gap-2 shrink-0">
-              <button
-                type="button"
-                onClick={() => onNavigateTab('alerts')}
-                className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-[#F7F8F3] dark:bg-[#283A30] border border-[#D5DDD0] dark:border-[#35483C] text-[var(--text-primary)] hover:border-[#164734] dark:hover:border-[#A8C58F] text-xs font-semibold transition-colors cursor-pointer"
-              >
-                <span>Mis alertas</span>
-                {activeAlerts.length > 0 && (
-                  <span className="px-1.5 py-0.5 rounded-full text-[11px] font-bold bg-red-600 text-white">
-                    {activeAlerts.length}
-                  </span>
-                )}
-                <ArrowUpRight className="w-3.5 h-3.5" />
-              </button>
-              <button
-                type="button"
-                onClick={() => onNavigateTab('reports')}
-                className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-[#164734] dark:bg-[#A8C58F] text-white dark:text-[#141D19] text-xs font-semibold transition-colors cursor-pointer"
-              >
-                <span>Generar reporte</span>
-                <ArrowUpRight className="w-3.5 h-3.5" />
-              </button>
-            </div>
-          )}
-        </div>
+      <section className="grid grid-cols-1 md:grid-cols-2 gap-4">
+        <StatKpiCard
+          label="Estado ambiental"
+          value={environmentalStatus.label}
+          subtitle={environmentalStatus.detail}
+          tone={environmentalStatus.tone}
+          icon={
+            environmentalStatus.tone === 'forest' ? (
+              <CheckCircle2 className="w-4 h-4" />
+            ) : environmentalStatus.tone === 'danger' ? (
+              <AlertOctagon className="w-4 h-4" />
+            ) : (
+              <Info className="w-4 h-4" />
+            )
+          }
+        />
 
-        {/* Selector de zona */}
-        <div className="pt-4 border-t border-[#E6EBE1] dark:border-[#35483C] flex flex-wrap items-center gap-2">
-          {locations.map((loc, idx) => {
-            const isSelected = loc.id_ubicacion === currentLocation.id_ubicacion;
-            const hasAlert = activeAlerts.some(
-              (a) => a.ubicacion_id === loc.id_ubicacion && a.estado !== 'RESUELTA'
-            );
-            const ZoneIcon = ZONE_ICONS[idx % ZONE_ICONS.length];
-            return (
-              <button
-                key={loc.id_ubicacion}
-                type="button"
-                onClick={() => onSelectLocation(loc.id_ubicacion)}
-                className={`inline-flex items-center gap-2 px-3.5 py-2 rounded-xl text-xs font-semibold transition-all cursor-pointer ${
-                  isSelected
-                    ? 'bg-[#164734] dark:bg-[#A8C58F] text-white dark:text-[#141D19]'
-                    : 'bg-[#F7F8F3] dark:bg-[#283A30] text-[var(--text-secondary)] border border-[#D5DDD0] dark:border-[#35483C] hover:text-[var(--text-heading)]'
-                }`}
-              >
-                <ZoneIcon className="w-3.5 h-3.5" />
-                <span>{loc.nombre}</span>
-                {hasAlert && <span className="w-2 h-2 rounded-full bg-red-500 shrink-0" />}
-              </button>
-            );
-          })}
+        <div
+          role="button"
+          tabIndex={0}
+          onClick={() => onNavigateTab && onNavigateTab('alerts')}
+          onKeyDown={(e) => {
+            if ((e.key === 'Enter' || e.key === ' ') && onNavigateTab) onNavigateTab('alerts');
+          }}
+          className="cursor-pointer focus:outline-none"
+        >
+          <StatKpiCard
+            label="Alertas pendientes"
+            value={openAlerts.length}
+            subtitle={
+              criticalAlertsCount > 0
+                ? `${criticalAlertsCount} crítica(s) por atender`
+                : openAlerts.length > 0
+                  ? 'Clic para revisar avisos'
+                  : 'Sin avisos pendientes'
+            }
+            badgeText={criticalAlertsCount > 0 ? 'Crítica' : openAlerts.length > 0 ? 'Pendiente' : 'Al día'}
+            tone={criticalAlertsCount > 0 ? 'danger' : openAlerts.length > 0 ? 'warning' : 'forest'}
+            icon={<AlertTriangle className="w-4 h-4" />}
+          />
         </div>
       </section>
 
-      {/* Banner de alerta activa si existe en esta zona */}
-      {locationAlert && (
+      <section className="grid grid-cols-1 md:grid-cols-2 gap-4">
+        <TemperatureKpiCard
+          snapshot={rf08Snapshot}
+          locationName={currentLocation.nombre}
+          streamConnected={streamConnected}
+          isStale={rf08Stale}
+        />
+        <HumidityKpiCard
+          snapshot={rf09Snapshot}
+          locationName={currentLocation.nombre}
+          streamConnected={streamConnected}
+          isStale={rf09Stale}
+        />
+      </section>
+
+      {locationAlert ? (
         <div
           role="alert"
-          className={`rounded-2xl p-4 sm:p-5 border flex flex-col sm:flex-row sm:items-center justify-between gap-4 ${
+          className={`relative overflow-hidden rounded-2xl bg-white dark:bg-[#1D2B23] border shadow-[0_1px_3px_rgba(22,71,52,0.04)] p-4 sm:p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4 ${
             locationAlert.nivel === 'CRITICA'
-              ? 'bg-red-50 dark:bg-[#FCA5A5]/10 border-red-200 dark:border-[#FCA5A5]/35'
-              : 'bg-amber-50 dark:bg-[#FCD34D]/10 border-amber-200 dark:border-[#FCD34D]/35'
+              ? 'border-red-200 dark:border-[#F87171]/35'
+              : 'border-[#EBD5C5] dark:border-[#FBBF24]/35'
           }`}
         >
-          <div className="flex items-start gap-3">
-            <AlertOctagon className="w-5 h-5 text-[var(--text-danger)] shrink-0 mt-0.5" />
-            <div>
-              <p className="text-xs font-bold uppercase tracking-wide text-[var(--text-warning)]">
-                Aviso {locationAlert.nivel === 'CRITICA' ? 'urgente' : 'preventivo'}
-              </p>
-              <p className="text-sm font-semibold text-[var(--text-heading)] mt-0.5">
+          <div
+            className={`absolute top-0 left-0 right-0 h-[3px] ${
+              locationAlert.nivel === 'CRITICA'
+                ? 'bg-red-600 dark:bg-[#F87171]'
+                : 'bg-[#CB8054] dark:bg-[#FBBF24]'
+            }`}
+          />
+          <div className="flex items-start gap-3.5 min-w-0 pt-0.5">
+            <div
+              className={`w-9 h-9 rounded-lg flex items-center justify-center shrink-0 ${
+                locationAlert.nivel === 'CRITICA'
+                  ? 'bg-red-50 text-red-700 border border-red-200 dark:bg-[#F87171]/15 dark:text-[#F87171] dark:border-[#F87171]/30'
+                  : 'bg-[#FDF4ED] text-[#B56537] border border-[#EBD5C5] dark:bg-[#FBBF24]/15 dark:text-[#FBBF24] dark:border-[#FBBF24]/30'
+              }`}
+            >
+              <AlertOctagon className="w-4 h-4" />
+            </div>
+            <div className="space-y-1 min-w-0">
+              <div className="flex flex-wrap items-center gap-2">
+                <span
+                  className={`text-[11px] font-semibold px-2 py-0.5 rounded-md border ${
+                    isHistoricalPendingAlert
+                      ? 'bg-[#F7F8F3] text-[#4F5D56] border-[#D5DDD0] dark:bg-[#283A30] dark:text-[#B8C9BE] dark:border-[#35483C]'
+                      : locationAlert.nivel === 'CRITICA'
+                        ? 'bg-red-50 text-red-700 border-red-200 dark:bg-[#F87171]/15 dark:text-[#F87171] dark:border-[#F87171]/30'
+                        : 'bg-[#FDF4ED] text-[#9F5328] border-[#EBD5C5] dark:bg-[#FBBF24]/15 dark:text-[#FBBF24] dark:border-[#FBBF24]/30'
+                  }`}
+                >
+                  {isHistoricalPendingAlert
+                    ? 'Alerta anterior pendiente'
+                    : locationAlert.nivel === 'CRITICA'
+                      ? 'Problema ambiental activo'
+                      : 'Aviso activo'}
+                </span>
+                <span className="text-xs text-[#4F5D56] dark:text-[#B8C9BE] tabular-nums">
+                  {new Date(locationAlert.fecha_hora).toLocaleString('es-CO', {
+                    dateStyle: 'short',
+                    timeStyle: 'short',
+                  })}
+                </span>
+              </div>
+              <p className="text-sm font-bold text-[#26332D] dark:text-[#F1F5EF] leading-snug">
                 {locationAlert.mensaje}
+              </p>
+              <p className="text-xs text-[#4F5D56] dark:text-[#B8C9BE]">
+                {isHistoricalPendingAlert
+                  ? 'Las lecturas actuales ya están dentro de lo normal. Confirma en campo y marca este aviso como atendido.'
+                  : 'Revisa las condiciones de esta zona y atiende el aviso cuanto antes.'}
               </p>
             </div>
           </div>
           <button
             type="button"
             onClick={() => onOpenAlertModal(locationAlert)}
-            className="px-4 py-2 rounded-xl bg-red-600 hover:bg-red-700 text-white text-xs font-semibold shrink-0 cursor-pointer"
+            className={`px-4 py-2 rounded-lg text-xs font-semibold text-white shrink-0 cursor-pointer transition-colors ${
+              locationAlert.nivel === 'CRITICA'
+                ? 'bg-red-600 hover:bg-red-700'
+                : 'bg-[#B56537] hover:bg-[#9F5328]'
+            }`}
           >
             Atender alerta
           </button>
         </div>
-      )}
-
-      {/* Fila 1: Temperatura, Humedad y Recomendación Inteligente en lenguaje natural */}
-      <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-12 gap-5">
-        <div className="xl:col-span-4">
-          <TemperatureKpiCard
-            snapshot={rf08Snapshot}
-            locationName={currentLocation.nombre}
-            streamConnected={streamConnected}
-            isStale={false}
-          />
+      ) : openAlerts.length > 0 && onNavigateTab ? (
+        <div className="relative overflow-hidden rounded-2xl bg-white dark:bg-[#1D2B23] border border-[#EBD5C5] dark:border-[#FBBF24]/35 shadow-[0_1px_3px_rgba(22,71,52,0.04)] px-5 py-3.5 flex items-center justify-between gap-3">
+          <div className="absolute top-0 left-0 right-0 h-[3px] bg-[#CB8054] dark:bg-[#FBBF24]" />
+          <p className="text-xs font-medium text-[#26332D] dark:text-[#F1F5EF]">
+            Esta zona no tiene avisos activos, pero hay <strong>{openAlerts.length}</strong> alerta(s) pendiente(s) en otras zonas.
+          </p>
+          <button
+            type="button"
+            onClick={() => onNavigateTab('alerts')}
+            className="inline-flex items-center gap-1 text-xs font-semibold text-[#164734] dark:text-[#A8C58F] hover:underline shrink-0 cursor-pointer"
+          >
+            Ver alertas <ArrowRight className="w-3.5 h-3.5" />
+          </button>
         </div>
-        <div className="xl:col-span-4">
-          <HumidityKpiCard
-            snapshot={rf09Snapshot}
-            locationName={currentLocation.nombre}
-            streamConnected={streamConnected}
-            isStale={false}
-          />
-        </div>
-
-        <div className="md:col-span-2 xl:col-span-4 rounded-2xl p-5 bg-white dark:bg-[#1D2B23] border border-[#D5DDD0] dark:border-[#35483C] flex flex-col justify-between gap-4">
-          <div className="flex items-start justify-between gap-3">
-            <div className="flex items-center gap-2.5">
-              <div
-                className={`w-10 h-10 rounded-xl flex items-center justify-center shrink-0 ${
-                  recommendation.tone === 'warning'
-                    ? 'bg-amber-100 dark:bg-[#FCD34D]/15 text-[var(--text-warning)]'
-                    : recommendation.tone === 'ok'
-                    ? 'bg-emerald-100 dark:bg-[#86EFAC]/15 text-[var(--text-success)]'
-                    : 'bg-slate-100 dark:bg-[#283A30] text-[var(--text-secondary)]'
-                }`}
-              >
-                <BrainCircuit className="w-5 h-5" />
-              </div>
-              <div>
-                <h3 className="simoa-card-title">Recomendación Inteligente</h3>
-                <p className="simoa-caption">Interpretación automática del clima</p>
-              </div>
-            </div>
-            <span
-              className={`text-xs px-2.5 py-1 rounded-full font-semibold ${
-                recommendation.tone === 'warning'
-                  ? 'bg-amber-100 dark:bg-[#FCD34D]/15 text-[var(--text-warning)]'
-                  : recommendation.tone === 'ok'
-                  ? 'bg-emerald-100 dark:bg-[#86EFAC]/15 text-[var(--text-success)]'
-                  : 'bg-slate-100 dark:bg-[#283A30] text-[var(--text-secondary)]'
-              }`}
-            >
-              {recommendation.badge}
-            </span>
-          </div>
-
-          <div className="space-y-1.5">
-            <p className="text-base font-semibold text-[var(--text-heading)]">
-              {recommendation.headline}
-            </p>
-            <p className="simoa-body-secondary">{recommendation.advice}</p>
-          </div>
-
-          <div className="pt-3 border-t border-[#E6EBE1] dark:border-[#35483C] flex items-center justify-between text-xs text-[var(--text-muted)]">
-            <span className="inline-flex items-center gap-1.5">
-              <CheckCircle2 className="w-3.5 h-3.5 text-[var(--text-success)]" />
-              Evaluación continua sobre lecturas reales
-            </span>
-            {onNavigateTab && (
-              <button
-                type="button"
-                onClick={() => onNavigateTab('analytics')}
-                className="font-semibold text-[var(--text-link)] hover:underline cursor-pointer"
-              >
-                Ver historial
-              </button>
-            )}
-          </div>
-        </div>
-      </div>
-
-      {/* Fila 2: Tendencia reciente y Estado de mis zonas */}
-      <div className="grid grid-cols-1 xl:grid-cols-12 gap-5">
-        <div className="xl:col-span-8">
-          {chartReadings.length > 0 ? (
-            <TelemetryChart
-              readings={chartReadings}
-              limites={{
-                temp_min: primaryLimits?.temp_min ?? 18,
-                temp_max: primaryLimits?.temp_max ?? 26,
-                temp_critica_max: (primaryLimits?.temp_max ?? 26) + 5,
-                hum_min: primaryLimits?.hum_min ?? 45,
-                hum_max: primaryLimits?.hum_max ?? 75,
-                hum_critica_max: (primaryLimits?.hum_max ?? 75) + 10,
-              }}
-              sensorType="Monitoreo climático"
-              locationName={currentLocation.nombre}
-              maxGapSeconds={120}
-              enabledVariables={{ temperatura: true, humedad: true, presion: false }}
-            />
-          ) : (
-            <div className="h-full min-h-[260px] rounded-2xl bg-white dark:bg-[#1D2B23] border border-[#D5DDD0] dark:border-[#35483C] p-8 flex flex-col items-center justify-center text-center gap-2">
-              <LineChart className="w-7 h-7 text-[var(--text-link)]" />
-              <h3 className="simoa-card-title">Esperando lecturas para trazar la evolución</h3>
-              <p className="simoa-body-secondary max-w-md">
-                Cuando esta zona registre mediciones recientes, verás aquí la variación de temperatura y humedad.
-              </p>
-            </div>
-          )}
-        </div>
-
-        <div className="xl:col-span-4 rounded-2xl bg-white dark:bg-[#1D2B23] border border-[#D5DDD0] dark:border-[#35483C] p-5 sm:p-6 space-y-4">
-          <div>
-            <h3 className="simoa-card-title">Estado de mis zonas</h3>
-            <p className="simoa-caption">Promedios ambientales registrados</p>
-          </div>
-
-          {zoneSummary.length === 0 ? (
-            <p className="simoa-body-secondary py-6 text-center">
-              Aún no hay promedios históricos consolidados.
-            </p>
-          ) : (
-            <div className="space-y-2.5">
-              {zoneSummary.map((z) => {
-                const hasZoneAlert = activeAlerts.some(
-                  (a) => a.ubicacion_id === z.ubicacion_id && a.estado !== 'RESUELTA'
-                );
-                return (
-                  <button
-                    key={z.ubicacion_id}
-                    type="button"
-                    onClick={() => onSelectLocation(z.ubicacion_id)}
-                    className="w-full text-left p-3.5 rounded-xl bg-[#F7F8F3] dark:bg-[#283A30] border border-[#D5DDD0] dark:border-[#35483C] hover:border-[#164734] dark:hover:border-[#A8C58F] flex items-center justify-between gap-3 transition-colors cursor-pointer"
-                  >
-                    <div className="min-w-0">
-                      <p className="text-sm font-semibold text-[var(--text-heading)] truncate">
-                        {z.ubicacion_nombre}
-                      </p>
-                      <p className="simoa-caption">
-                        {hasZoneAlert ? 'Requiere atención' : 'Condición estable'}
-                      </p>
-                    </div>
-                    <div className="text-right tabular-nums text-xs font-semibold shrink-0">
-                      <span className="block text-[#9F5328] dark:text-[#FDBA74]">
-                        {z.promedio_temp !== null ? `${Number(z.promedio_temp).toFixed(1)} °C` : '-- °C'}
-                      </span>
-                      <span className="block text-[#2D6070] dark:text-[#93C5FD]">
-                        {z.promedio_hum !== null ? `${Number(z.promedio_hum).toFixed(0)} %` : '-- %'}
-                      </span>
-                    </div>
-                  </button>
-                );
-              })}
-            </div>
-          )}
-        </div>
-      </div>
+      ) : null}
     </div>
   );
 };
