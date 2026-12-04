@@ -268,7 +268,7 @@ def list_users(
                    u.fecha_creacion, u.fecha_actualizacion, o.nombre AS organizacion_nombre
             FROM usuarios u
             LEFT JOIN organizaciones o ON o.organizacion_id = u.organizacion_id
-            WHERE u.organizacion_id = %s AND u.rol IN ('Administrador', 'Operador')
+            WHERE u.organizacion_id = %s AND u.rol IN ('Administrador', 'Operador') AND u.oculto_gestion = 0
             ORDER BY u.id_usuario ASC
             """,
             (org_id,),

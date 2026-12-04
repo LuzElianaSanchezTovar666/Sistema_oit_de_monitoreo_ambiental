@@ -177,7 +177,7 @@ def list_workers(ctx: TenantContext = Depends(get_tenant_context)) -> Dict[str, 
             """
             SELECT id_usuario, nombre, correo, rol, estado, fecha_creacion
             FROM usuarios
-            WHERE organizacion_id = %s AND rol = 'Operador'
+            WHERE organizacion_id = %s AND rol = 'Operador' AND oculto_gestion = 0
             ORDER BY id_usuario ASC
             """,
             (ctx.organizacion_id,),
