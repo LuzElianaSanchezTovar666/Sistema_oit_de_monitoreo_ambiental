@@ -36,15 +36,28 @@ def _ensure_user_and_login(client: TestClient, email: str, rol: str, nombre: str
         if cursor.fetchone() is None:
             cursor.execute(
                 """
-                INSERT INTO usuarios (nombre, correo, password_hash, rol, estado)
-                VALUES (%s, %s, %s, %s, 'activo')
+                INSERT INTO usuarios (nombre, correo, password_hash, rol, organizacion_id, estado)
+                VALUES (%s, %s, %s, %s, 'org-simoa-demo', 'activo')
                 """,
                 (nombre, email, pwd_hash, rol),
             )
         else:
             cursor.execute(
-                "UPDATE usuarios SET nombre = %s, password_hash = %s, rol = %s, estado = 'activo' WHERE correo = %s",
+                "UPDATE usuarios SET nombre = %s, password_hash = %s, rol = %s, organizacion_id = 'org-simoa-demo', estado = 'activo' WHERE correo = %s",
                 (nombre, pwd_hash, rol, email),
+            )
+        if rol == "Operador":
+            cursor.execute(
+                """
+                INSERT INTO usuarios_invernaderos (
+                    id_usuario, invernadero_id, puede_consultar_estado,
+                    puede_atender_avisos, puede_consultar_historiales, puede_descargar_informes
+                )
+                SELECT id_usuario, 'inv-simoa-demo-01', 1, 0, 0, 0
+                FROM usuarios WHERE correo = %s
+                ON DUPLICATE KEY UPDATE puede_consultar_estado = 1
+                """,
+                (email,),
             )
     res = client.post("/api/auth/login", json={"correo": email, "password": pwd})
     assert res.status_code == 200, res.text

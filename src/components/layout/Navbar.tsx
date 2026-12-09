@@ -92,9 +92,9 @@ export const Navbar: React.FC<NavbarProps> = ({
   return (
     <div className="sticky top-0 z-30 font-sans">
       {/* Top Navigation — AgroTech Ivory/White & Deep Forest Dark */}
-      <header className="flex items-center justify-between gap-4 px-4 sm:px-6 h-[72px] bg-white/95 dark:bg-[#1D2B23]/95 backdrop-blur-md border-b border-[#D5DDD0] dark:border-[#35483C] transition-colors duration-200">
+      <header className="flex items-center justify-between gap-4 px-4 max-[360px]:gap-2 max-[360px]:px-2 sm:px-6 h-[72px] bg-white/95 dark:bg-[#1D2B23]/95 backdrop-blur-md border-b border-[#D5DDD0] dark:border-[#35483C] transition-colors duration-200">
         {/* Left: Mobile Sidebar Toggle + Brand Logo + Active Module Title */}
-        <div className="flex items-center gap-3 min-w-0">
+        <div className="flex items-center gap-3 max-[360px]:gap-2 min-w-0">
           {onOpenMobileSidebar && (
             <button
               type="button"
@@ -109,10 +109,10 @@ export const Navbar: React.FC<NavbarProps> = ({
           <button
             onClick={onBackToLanding}
             title="Volver a la página principal SIMOA"
-            className="flex items-center gap-2.5 focus:outline-none cursor-pointer group shrink-0"
+            className="flex min-w-0 items-center gap-2.5 focus:outline-none cursor-pointer group sm:shrink-0"
           >
             <SimoaLogo
-              className="w-[126px] sm:w-[144px] h-auto object-contain transition-transform duration-150 group-hover:scale-[1.02]"
+              className="w-[126px] sm:w-[144px] max-w-full h-auto object-contain transition-transform duration-150 group-hover:scale-[1.02]"
             />
           </button>
 
@@ -153,7 +153,7 @@ export const Navbar: React.FC<NavbarProps> = ({
         ) : null}
 
         {/* Right: Actions & Authenticated Profile */}
-        <div className="flex items-center gap-2 sm:gap-2.5 shrink-0">
+        <div className="flex items-center gap-2 max-[360px]:gap-1 sm:gap-2.5 shrink-0">
           {hasSimulatedData && (
             <span
               role="status"

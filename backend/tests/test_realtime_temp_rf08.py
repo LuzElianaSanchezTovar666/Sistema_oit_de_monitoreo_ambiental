@@ -44,14 +44,14 @@ def _ensure_admin_and_login(client: TestClient) -> dict:
         if cursor.fetchone() is None:
             cursor.execute(
                 """
-                INSERT INTO usuarios (nombre, correo, password_hash, rol, estado)
-                VALUES (%s, %s, %s, 'Administrador', 'activo')
+                INSERT INTO usuarios (nombre, correo, password_hash, rol, organizacion_id, estado)
+                VALUES (%s, %s, %s, 'Administrador', 'org-simoa-demo', 'activo')
                 """,
                 ("Admin RF08", email, pwd_hash),
             )
         else:
             cursor.execute(
-                "UPDATE usuarios SET password_hash = %s, rol = 'Administrador', estado = 'activo' WHERE correo = %s",
+                "UPDATE usuarios SET password_hash = %s, rol = 'Administrador', organizacion_id = 'org-simoa-demo', estado = 'activo' WHERE correo = %s",
                 (pwd_hash, email),
             )
     res = client.post("/api/auth/login", json={"correo": email, "password": pwd})
