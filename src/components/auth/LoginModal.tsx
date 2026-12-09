@@ -70,8 +70,8 @@ export const LoginModal: React.FC<LoginModalProps> = ({
   };
 
   const containerClass = fullPage
-    ? 'relative isolate min-h-screen w-full flex items-center justify-center overflow-hidden p-4 sm:p-6 bg-garden-deep font-sans'
-    : 'fixed inset-0 z-50 flex items-center justify-center p-4 bg-[#0A2E17]/65 backdrop-blur-md font-sans';
+    ? 'relative isolate min-h-dvh w-full flex items-center justify-center overflow-hidden p-3 sm:p-6 bg-garden-deep font-sans'
+    : 'fixed inset-0 z-50 grid place-items-center overflow-y-auto overscroll-contain p-3 sm:p-4 bg-[#0A2E17]/65 backdrop-blur-md font-sans';
 
   return (
     <div className={containerClass}>
@@ -87,15 +87,15 @@ export const LoginModal: React.FC<LoginModalProps> = ({
       )}
       <div className="relative w-full max-w-4xl bg-white dark:bg-[#1D2B23] text-[#26332D] dark:text-[#EDF2E9] rounded-2xl overflow-hidden grid grid-cols-1 md:grid-cols-12 border border-[#D5DFD2] dark:border-[#35483C] shadow-[0_8px_30px_rgba(13,59,30,0.12)] transition-colors duration-200">
         {/* Panel izquierdo — Identidad Oficial SIMOA */}
-        <div className="md:col-span-5 bg-[#EBF2E4] dark:bg-[#24372C] text-[#26332D] dark:text-[#EDF2E9] p-8 sm:p-10 flex flex-col justify-center border-b md:border-b-0 md:border-r border-[#D5DFD2] dark:border-[#35483C]">
+        <div className="md:col-span-5 bg-[#EBF2E4] dark:bg-[#24372C] text-[#26332D] dark:text-[#EDF2E9] p-4 sm:p-8 md:p-10 flex flex-col justify-center border-b md:border-b-0 md:border-r border-[#D5DFD2] dark:border-[#35483C]">
           <div className="space-y-4">
             <div className="inline-flex items-center gap-3">
-              <SimoaLogo className="h-11 w-auto object-contain" />
+              <SimoaLogo className="h-8 md:h-11 w-auto object-contain" />
             </div>
-            <h2 className="font-display text-[24px] font-bold text-[#164734] dark:text-[#A8C58F] leading-tight pt-2">
+            <h2 className="hidden md:block font-display text-[24px] font-bold text-[#164734] dark:text-[#A8C58F] leading-tight pt-2">
               Monitoreo ambiental SIMOA
             </h2>
-            <p className="text-[15px] text-[#4F5D56] dark:text-[#B4C5B9] leading-relaxed">
+            <p className="hidden md:block text-[15px] text-[#4F5D56] dark:text-[#B4C5B9] leading-relaxed">
               Consulta las lecturas de tus sensores y revisa las alertas desde un solo lugar.
             </p>
           </div>
@@ -103,10 +103,10 @@ export const LoginModal: React.FC<LoginModalProps> = ({
         </div>
 
         {/* Formulario de acceso */}
-        <div className="md:col-span-7 bg-white dark:bg-[#1D2B23] p-8 sm:p-10 flex flex-col justify-center">
+        <div className="md:col-span-7 bg-white dark:bg-[#1D2B23] p-4 sm:p-8 md:p-10 flex flex-col justify-center">
           <div className="space-y-5">
             <div className="flex items-center justify-between gap-2">
-              <h3 className="font-display text-[22px] font-bold text-[#26332D] dark:text-[#EDF2E9] mt-1">
+              <h3 className="font-display text-lg sm:text-[22px] font-bold text-[#26332D] dark:text-[#EDF2E9] mt-1">
                 Iniciar sesión
               </h3>
               <div className="flex items-center gap-2">

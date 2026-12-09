@@ -32,6 +32,7 @@ interface NavbarProps {
   isStreaming: boolean;
   onToggleStreaming?: () => void;
   onBackToLanding: () => void;
+  mobileSidebarOpen?: boolean;
   onOpenMobileSidebar?: () => void;
   subOptions?: ModuleSubOption[];
   activeSubOption?: string;
@@ -40,15 +41,19 @@ interface NavbarProps {
 }
 
 const MODULE_TITLES: Record<string, { title: string; subtitle: string }> = {
-  dashboard: { title: 'Monitoreo en Vivo', subtitle: 'Lecturas de temperatura y humedad en invernaderos' },
-  devices: { title: 'Dispositivos', subtitle: 'Inventario, estado de conexión y fichas técnicas' },
-  locations: { title: 'Zonas e Invernaderos', subtitle: 'Catálogo de invernaderos y zonas de cultivo' },
-  sensors: { title: 'Sensores y Límites', subtitle: 'Configuración de sensores, variables y límites permitidos' },
-  alerts: { title: 'Alertas e Incidencias', subtitle: 'Seguimiento de avisos y registro de atención' },
-  analytics: { title: 'Historial y Análisis', subtitle: 'Consulta de lecturas anteriores, gráficos y reportes' },
-  ai: { title: 'Análisis Inteligente', subtitle: 'Detección automática de cambios fuera de lo normal' },
-  maintenance: { title: 'Mantenimiento Técnico', subtitle: 'Registro de revisiones y calibración de equipos' },
-  users: { title: 'Gestión de Usuarios', subtitle: 'Administración de cuentas y permisos del sistema' },
+  platform: { title: 'Plataforma SIMOA', subtitle: 'Gestión comercial de organizaciones, licencias, soporte y auditoría' },
+  dashboard: { title: 'Inicio', subtitle: 'Resumen del estado actual de tus invernaderos' },
+  locations: { title: 'Mis invernaderos', subtitle: 'Invernaderos y zonas de cultivo registradas' },
+  devices: { title: 'Equipos y sensores', subtitle: 'Equipos instalados, calidad de la señal y sensores' },
+  sensors: { title: 'Equipos y sensores', subtitle: 'Sensores activos y rangos ideales de temperatura y humedad' },
+  maintenance: { title: 'Equipos y sensores', subtitle: 'Cuidado de los equipos, revisiones y calibración' },
+  alerts: { title: 'Avisos y alertas', subtitle: 'Problemas detectados y seguimiento de atención' },
+  analytics: { title: 'Historial e informes', subtitle: 'Consulta de lecturas anteriores y evolución del clima' },
+  ai: { title: 'Historial e informes', subtitle: 'Recomendaciones y cambios fuera de lo normal' },
+  reports: { title: 'Historial e informes', subtitle: 'Descarga de informes en PDF y Excel' },
+  users: { title: 'Mis trabajadores', subtitle: 'Personas con acceso y permisos por invernadero' },
+  settings: { title: 'Configuración', subtitle: 'Rangos ideales, apariencia y autorización de soporte' },
+  help: { title: 'Ayuda', subtitle: 'Guía rápida para entender y usar SIMOA paso a paso' },
   simulator: { title: 'Pruebas de Sensores', subtitle: 'Simulador controlado en entorno de desarrollo' },
 };
 
@@ -62,6 +67,7 @@ export const Navbar: React.FC<NavbarProps> = ({
   onToggleStreaming,
   onBackToLanding,
   activeTab,
+  mobileSidebarOpen = false,
   onOpenMobileSidebar,
   subOptions,
   activeSubOption,
@@ -69,11 +75,13 @@ export const Navbar: React.FC<NavbarProps> = ({
   hasSimulatedData = false,
 }) => {
   const roleIcons: Record<UserRole, React.ReactNode> = {
+    superadmin: <Shield className="w-3.5 h-3.5 text-brand-forest" />,
     admin: <Shield className="w-3.5 h-3.5 text-brand-forest" />,
     cliente: <UserIcon className="w-3.5 h-3.5 text-brand-forest" />,
   };
 
   const roleLabels: Record<UserRole, string> = {
+    superadmin: 'Superadministrador',
     admin: 'Administrador',
     cliente: 'Operador',
   };
@@ -84,17 +92,19 @@ export const Navbar: React.FC<NavbarProps> = ({
   };
 
   return (
-    <div className="sticky top-0 z-30 font-sans">
+    <div className="simoa-console-header sticky top-0 z-30 font-sans">
       {/* Top Navigation — AgroTech Ivory/White & Deep Forest Dark */}
-      <header className="flex items-center justify-between gap-4 px-4 sm:px-6 h-[72px] bg-white/95 dark:bg-[#1D2B23]/95 backdrop-blur-md border-b border-[#D5DDD0] dark:border-[#35483C] transition-colors duration-200">
+      <header className="flex items-center justify-between gap-1.5 px-3 sm:px-6 h-16 sm:h-[72px] bg-white/95 dark:bg-[#1D2B23]/95 backdrop-blur-md border-b border-[#D5DDD0] dark:border-[#35483C] transition-colors duration-200">
         {/* Left: Mobile Sidebar Toggle + Brand Logo + Active Module Title */}
-        <div className="flex items-center gap-3 min-w-0">
+        <div className="flex items-center gap-1.5 sm:gap-3 min-w-0">
           {onOpenMobileSidebar && (
             <button
               type="button"
               onClick={onOpenMobileSidebar}
               aria-label="Abrir menú lateral"
-              className="md:hidden p-2 rounded-lg border border-[#D5DDD0] dark:border-[#35483C] bg-[#F7F8F3] dark:bg-[#24372C] text-[#26332D] dark:text-[#EDF2E9] cursor-pointer"
+              aria-expanded={mobileSidebarOpen}
+              aria-controls="simoa-console-sidebar"
+              className="grid size-11 shrink-0 place-items-center md:hidden rounded-lg border border-[#D5DDD0] dark:border-[#35483C] bg-[#F7F8F3] dark:bg-[#24372C] text-[#26332D] dark:text-[#EDF2E9] cursor-pointer"
             >
               <Menu className="w-4 h-4" />
             </button>
@@ -103,10 +113,10 @@ export const Navbar: React.FC<NavbarProps> = ({
           <button
             onClick={onBackToLanding}
             title="Volver a la página principal SIMOA"
-            className="flex items-center gap-2.5 focus:outline-none cursor-pointer group shrink-0"
+            className="flex min-w-0 items-center gap-2.5 focus:outline-none cursor-pointer group sm:shrink-0"
           >
             <SimoaLogo
-              className="w-[126px] sm:w-[144px] h-auto object-contain transition-transform duration-150 group-hover:scale-[1.02]"
+              className="w-[clamp(4.375rem,22vw,7.875rem)] sm:w-[144px] max-w-full h-auto object-contain transition-transform duration-150 group-hover:scale-[1.02]"
             />
           </button>
 
@@ -124,7 +134,7 @@ export const Navbar: React.FC<NavbarProps> = ({
         {subOptions && subOptions.length > 0 && onSelectSubOption ? (
           <nav
             aria-label="Subopciones del módulo"
-            className="hidden lg:flex items-center gap-1 bg-garden-mint p-1 rounded-full border border-garden-border"
+            className="simoa-module-nav flex flex-wrap items-center gap-1 bg-garden-mint p-1 border border-garden-border xl:rounded-full"
           >
             {subOptions.map((sub) => {
               const isSubActive = activeSubOption === sub.id;
@@ -133,7 +143,8 @@ export const Navbar: React.FC<NavbarProps> = ({
                   key={sub.id}
                   type="button"
                   onClick={() => onSelectSubOption(sub.id)}
-                  className={`px-3.5 py-1.5 rounded-full text-[12px] transition-all whitespace-nowrap cursor-pointer ${
+                  aria-current={isSubActive ? 'page' : undefined}
+                  className={`min-h-10 px-3 py-1.5 rounded-full text-xs transition-all cursor-pointer ${
                     isSubActive
                       ? 'bg-brand-forest text-white font-semibold shadow-xs'
                       : 'text-brand-forest font-medium hover:bg-white'
@@ -147,7 +158,7 @@ export const Navbar: React.FC<NavbarProps> = ({
         ) : null}
 
         {/* Right: Actions & Authenticated Profile */}
-        <div className="flex items-center gap-2 sm:gap-2.5 shrink-0">
+        <div className="simoa-console-actions flex items-center gap-1 sm:gap-2.5 shrink-0">
           {hasSimulatedData && (
             <span
               role="status"
@@ -158,7 +169,7 @@ export const Navbar: React.FC<NavbarProps> = ({
               <span>Datos simulados</span>
             </span>
           )}
-          {onToggleStreaming && (
+          {onToggleStreaming && currentUser.rol !== 'superadmin' && (
             <button
               onClick={onToggleStreaming}
               title={isStreaming ? 'Pausar transmisión en vivo' : 'Reanudar transmisión en vivo'}
@@ -203,7 +214,7 @@ export const Navbar: React.FC<NavbarProps> = ({
           <ThemeToggle />
 
           {/* Authenticated User Badge */}
-          <div className="flex items-center gap-2 px-3 py-1.5 rounded-full border border-[#C8E6C9] dark:border-[#35483C] bg-[#F2F8F4] dark:bg-[#24372C]">
+          <div className="hidden sm:flex items-center gap-2 px-3 py-1.5 rounded-full border border-[#C8E6C9] dark:border-[#35483C] bg-[#F2F8F4] dark:bg-[#24372C]">
             <div className="w-7 h-7 rounded-full bg-[#1B5E20] dark:bg-[#A8C58F] flex items-center justify-center font-bold text-[12px] text-white dark:text-[#141D19] shrink-0">
               {currentUser.nombre.charAt(0)}
             </div>
@@ -222,6 +233,7 @@ export const Navbar: React.FC<NavbarProps> = ({
           <button
             onClick={onLogout}
             title="Cerrar sesión"
+            aria-label="Cerrar sesión"
             className="flex items-center gap-1.5 px-3 py-1.5 rounded-full border border-[#C8E6C9] dark:border-[#35483C] bg-white dark:bg-[#24372C] text-[#1B5E20] dark:text-[#EDF2E9] hover:bg-[#E8F5E9] dark:hover:bg-[#2D4336] text-[12px] font-medium transition-colors cursor-pointer"
           >
             <LogOut className="w-3.5 h-3.5" />

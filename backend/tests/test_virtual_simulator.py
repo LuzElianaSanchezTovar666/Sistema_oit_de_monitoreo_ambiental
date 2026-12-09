@@ -12,11 +12,12 @@ def _create_user_and_login(client: TestClient, correo: str, rol: str) -> None:
     with db_cursor() as cursor:
         cursor.execute(
             """
-            INSERT INTO usuarios (nombre, correo, password_hash, rol, estado)
-            VALUES (%s, %s, %s, %s, 'activo')
+            INSERT INTO usuarios (nombre, correo, password_hash, rol, organizacion_id, estado)
+            VALUES (%s, %s, %s, %s, 'org-simoa-demo', 'activo')
             ON DUPLICATE KEY UPDATE
               password_hash = VALUES(password_hash),
               rol = VALUES(rol),
+              organizacion_id = VALUES(organizacion_id),
               estado = 'activo'
             """,
             (f"Test {rol}", correo, hash_password(password), rol),

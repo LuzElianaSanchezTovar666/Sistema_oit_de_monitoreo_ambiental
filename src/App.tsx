@@ -106,6 +106,11 @@ const DeviceManagement = React.lazy(() =>
     default: m.DeviceManagement,
   }))
 );
+const SuperadminPlatformView = React.lazy(() =>
+  import('./components/platform/SuperadminPlatformView').then((m) => ({
+    default: m.SuperadminPlatformView,
+  }))
+);
 const AlertsManager = React.lazy(() =>
   import('./components/alerts/AlertsManager').then((m) => ({
     default: m.AlertsManager,
@@ -166,6 +171,16 @@ const OperatorReportsView = React.lazy(() =>
     default: m.OperatorReportsView,
   }))
 );
+const SettingsView = React.lazy(() =>
+  import('./components/settings/SettingsView').then((m) => ({
+    default: m.SettingsView,
+  }))
+);
+const HelpGuideView = React.lazy(() =>
+  import('./components/help/HelpGuideView').then((m) => ({
+    default: m.HelpGuideView,
+  }))
+);
 
 export default function App() {
   const { theme, setTheme } = useTheme();
@@ -221,6 +236,7 @@ export default function App() {
       if (request !== locationRequest.current) return;
       const mapped: Ubicacion[] = res.items.map((u) => ({
           id_ubicacion: u.ubicacion_id,
+          invernadero_id: u.invernadero_id ?? null,
           nombre: u.nombre,
           descripcion: u.descripcion || u.tipo,
           codigo_area: u.codigo_area,
@@ -239,14 +255,14 @@ export default function App() {
   }, []);
 
   useEffect(() => {
-    if (currentUser) return watchSiteData();
+    if (currentUser && currentUser.rol !== 'superadmin') return watchSiteData();
     locationRequest.current += 1;
     setLocations([]);
     setSelectedLocationId('');
   }, [currentUser]);
 
   useEffect(() => {
-    if (currentUser) void loadLocationsFromMySQL();
+    if (currentUser && currentUser.rol !== 'superadmin') void loadLocationsFromMySQL();
   }, [currentUser, locationsRevision, loadLocationsFromMySQL]);
 
   const [devices, setDevices] = useState<Dispositivo[]>(() => FIELD_SIMULATOR_ENABLED ? getStoredDispositivos() : []);
@@ -254,7 +270,7 @@ export default function App() {
   const [connectivity, setConnectivity] = useState<DeviceConnectivity[] | null>(null);
   useEffect(() => {
     setConnectivity(null);
-    if (currentUser) return watchDeviceConnectivity(setConnectivity);
+    if (currentUser && currentUser.rol !== 'superadmin') return watchDeviceConnectivity(setConnectivity);
   }, [currentUser]);
   const [alerts, setAlerts] = useState<LiveAlertRecord[]>(() => FIELD_SIMULATOR_ENABLED ? getStoredAlertas() : []);
   const [liveAlertBanner, setLiveAlertBanner] = useState<LiveAlertRecord | null>(null);
@@ -279,6 +295,7 @@ export default function App() {
       .then((user) => {
         if (active && user) {
           setCurrentUser(user);
+          setActiveTab(getDefaultTabForRole(user.rol));
         }
       })
       .finally(() => {
@@ -322,7 +339,12 @@ export default function App() {
         tema: theme,
         zona_preferida_id: selectedLocationId || null,
         preferencias_visualizacion: {
-          rol_vista: currentUser.rol === 'admin' ? 'administrador' : 'operador',
+          rol_vista:
+            currentUser.rol === 'superadmin'
+              ? 'superadministrador'
+              : currentUser.rol === 'admin'
+                ? 'administrador'
+                : 'operador',
         },
       }).catch(() => {});
     }, 300);
@@ -432,7 +454,7 @@ export default function App() {
   }, []);
 
   useEffect(() => {
-    if (!currentUser) return;
+    if (!currentUser || currentUser.rol === 'superadmin') return;
     let active = true;
     fetchAlertas().then((persisted) => {
       if (active) {
@@ -448,8 +470,7 @@ export default function App() {
     if (!currentUser) return;
     const canViewAlerts =
       currentUser.rol === 'admin' ||
-      currentUser.rol === 'cliente' ||
-      currentUser.rol === 'supervisor';
+      currentUser.rol === 'cliente';
     if (!canViewAlerts) return;
 
     let active = true;
@@ -626,6 +647,34 @@ export default function App() {
     [alerts]
   );
 
+  // Submenús superiores para mantener el menú lateral compacto sin eliminar funcionalidades
+  const moduleSubOptions = useMemo(() => {
+    if (!currentUser || currentUser.rol === 'superadmin') return undefined;
+    if (
+      currentUser.rol === 'admin' &&
+      (activeTab === 'devices' || activeTab === 'sensors' || activeTab === 'maintenance')
+    ) {
+      return [
+        { id: 'devices', label: 'Equipos' },
+        { id: 'sensors', label: 'Sensores y rangos ideales' },
+        { id: 'maintenance', label: 'Cuidado de los equipos' },
+      ];
+    }
+    if (activeTab === 'analytics' || activeTab === 'ai' || activeTab === 'reports') {
+      return currentUser.rol === 'admin'
+        ? [
+            { id: 'analytics', label: 'Historial y gráficas' },
+            { id: 'ai', label: 'Recomendaciones' },
+            { id: 'reports', label: 'Informes' },
+          ]
+        : [
+            { id: 'analytics', label: 'Historial y gráficas' },
+            { id: 'reports', label: 'Informes' },
+          ];
+    }
+    return undefined;
+  }, [activeTab, currentUser]);
+
   // Wrapper de simulación móvil cuando el usuario elige probar en celulares (iPhone 15 390px / Android 412px)
   const mobileFrameClass =
     viewportProfile === 'iphone-15'
@@ -711,9 +760,13 @@ export default function App() {
               onOpenPerformanceMonitor={() => setShowPerformanceModal(true)}
               activeTab={activeTab}
               onTabChange={handleAuthorizedTabChange}
+              subOptions={moduleSubOptions}
+              activeSubOption={activeTab}
+              onSelectSubOption={handleAuthorizedTabChange}
               isStreaming={isStreaming}
               onToggleStreaming={FIELD_SIMULATOR_ENABLED ? () => setIsStreaming(!isStreaming) : undefined}
               onBackToLanding={() => setViewMode('landing')}
+              mobileSidebarOpen={mobileSidebarOpen}
               onOpenMobileSidebar={() => setMobileSidebarOpen(true)}
               hasSimulatedData={Boolean(
                 connectivity?.some((d) => d.id_dispositivo.startsWith('demo-'))
@@ -739,8 +792,8 @@ export default function App() {
               />
 
               {/* Content Viewport */}
-              <main className="console-content flex-1 overflow-y-auto p-4 sm:p-6 lg:p-7">
-                <div key={activeTab} className="max-w-[1520px] mx-auto w-full space-y-6 simoa-module-enter">
+              <main className="console-content min-w-0 flex-1 overflow-y-auto p-3 sm:p-5 lg:p-7">
+                <div key={activeTab} className="max-w-[1520px] mx-auto w-full min-w-0 space-y-4 sm:space-y-6 simoa-module-enter">
                 {skeletonMode ? (
                   <div className="space-y-6">
                     <div className="flex justify-between items-center pb-2">
@@ -761,6 +814,10 @@ export default function App() {
                     <Suspense
                       fallback={<CardGridSkeleton count={4} cols="grid-cols-1 sm:grid-cols-2 lg:grid-cols-4" />}
                     >
+                    {activeTab === 'platform' && currentUser.rol === 'superadmin' && (
+                      <SuperadminPlatformView onNotify={showToast} />
+                    )}
+
                     {activeTab === 'dashboard' &&
                       (currentUser.rol === 'cliente' ? (
                         <OperatorGreenhouseView
@@ -836,7 +893,7 @@ export default function App() {
                     )}
 
                     {activeTab === 'analytics' && (
-                      <HistoricalAnalytics userRole={currentUser.rol} />
+                      <HistoricalAnalytics userRole={currentUser.rol === 'admin' ? 'admin' : 'cliente'} />
                     )}
 
                     {activeTab === 'ai' && (
@@ -855,6 +912,24 @@ export default function App() {
                         currentUserRole={currentUser.rol}
                         currentUserEmail={currentUser.correo}
                         onNotify={showToast}
+                      />
+                    )}
+
+                    {activeTab === 'settings' && currentUser.rol === 'admin' && (
+                      <SettingsView
+                        locations={locations}
+                        selectedLocationId={selectedLocationId}
+                        onSelectLocation={setSelectedLocationId}
+                        userRole={currentUser.rol}
+                        onNavigateTab={handleAuthorizedTabChange}
+                        onNotify={showToast}
+                      />
+                    )}
+
+                    {activeTab === 'help' && currentUser.rol !== 'superadmin' && (
+                      <HelpGuideView
+                        userRole={currentUser.rol}
+                        onNavigateTab={handleAuthorizedTabChange}
                       />
                     )}
 
@@ -930,7 +1005,7 @@ export default function App() {
       {liveAlertBanner && (
         <div
           role="alert"
-          className="fixed top-20 right-4 sm:right-6 z-50 max-w-md rounded-[20px] border border-[#d3b76b] dark:border-[#FCD34D]/40 bg-[#fffdf7]/95 dark:bg-[#1D2B23]/95 text-[var(--text-primary)] p-4 shadow-[0_12px_36px_rgba(18,55,41,0.16)] dark:shadow-[0_12px_36px_rgba(0,0,0,0.45)] backdrop-blur-md transition-all font-sans simoa-module-enter"
+          className="fixed top-20 right-3 left-3 sm:left-auto sm:right-6 z-50 max-w-md rounded-[20px] border border-[#d3b76b] dark:border-[#FCD34D]/40 bg-[#fffdf7]/95 dark:bg-[#1D2B23]/95 text-[var(--text-primary)] p-4 shadow-[0_12px_36px_rgba(18,55,41,0.16)] dark:shadow-[0_12px_36px_rgba(0,0,0,0.45)] backdrop-blur-md transition-all font-sans simoa-module-enter"
         >
           <div className="flex items-start gap-3">
             <AlertOctagon className="w-5 h-5 text-[var(--text-danger)] shrink-0 mt-0.5" />
@@ -990,7 +1065,7 @@ export default function App() {
       {toastMessage && (
         <div
           role="status"
-          className={`fixed bottom-6 right-4 sm:right-6 z-50 flex items-center gap-3 px-5 py-3 rounded-2xl border text-[13px] font-medium shadow-[0_10px_28px_rgba(18,55,41,0.14)] dark:shadow-[0_10px_28px_rgba(0,0,0,0.45)] simoa-module-enter font-sans ${
+          className={`fixed bottom-6 right-3 left-3 sm:left-auto sm:right-6 z-50 flex items-center gap-3 px-5 py-3 rounded-2xl border text-[13px] font-medium shadow-[0_10px_28px_rgba(18,55,41,0.14)] dark:shadow-[0_10px_28px_rgba(0,0,0,0.45)] simoa-module-enter font-sans ${
             toastType === 'success'
               ? 'bg-[#fafbf6] dark:bg-[#1D2B23] border-[#78987e] dark:border-[#86EFAC]/40 text-[var(--text-primary)]'
               : 'bg-[#fffafa] dark:bg-[#1D2B23] border-[#e2a6ac] dark:border-[#FCA5A5]/40 text-[var(--text-danger)]'

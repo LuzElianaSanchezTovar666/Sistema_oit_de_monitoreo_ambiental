@@ -1,3 +1,4 @@
+import { ResponsiveFilters } from '../common/ResponsiveFilters';
 import React, { useState, useEffect, useCallback, useMemo, useRef } from 'react';
 import {
   Users,
@@ -355,45 +356,47 @@ export const UserManagementView: React.FC<UserManagementViewProps> = ({
       )}
 
       {/* Buscador y Filtros */}
-      <div className="steep-card p-4 flex flex-col md:flex-row gap-3 items-stretch md:items-center justify-between">
-        <div className="relative flex-1">
-          <Search className="w-4 h-4 text-slate absolute left-3.5 top-1/2 -translate-y-1/2" />
-          <input
-            type="text"
-            value={search}
-            onChange={(e) => setSearch(e.target.value)}
-            placeholder="Buscar por nombre o correo electrónico..."
-            className="apple-pill-input w-full pl-10 pr-4 py-2 text-xs"
-          />
-        </div>
+      <ResponsiveFilters>
+        <div className="steep-card p-4 flex flex-col md:flex-row gap-3 items-stretch md:items-center justify-between">
+          <div className="relative flex-1">
+            <Search className="w-4 h-4 text-slate absolute left-3.5 top-1/2 -translate-y-1/2" />
+            <input
+              type="text"
+              value={search}
+              onChange={(e) => setSearch(e.target.value)}
+              placeholder="Buscar por nombre o correo electrónico..."
+              className="apple-pill-input w-full pl-10 pr-4 py-2 text-xs"
+            />
+          </div>
 
-        <div className="flex flex-wrap items-center gap-2.5">
-          <select
-            aria-label="Filtrar por rol"
-            value={roleFilter}
-            onChange={(e) => setRoleFilter(e.target.value)}
-            className="apple-pill-select px-3.5 py-2 text-xs font-medium"
-          >
-            <option value="ALL">Todos los roles</option>
-            {ROLE_OPTIONS.map((r) => (
-              <option key={r} value={r}>
-                {formatRoleLabel(r)}
-              </option>
-            ))}
-          </select>
+          <div className="flex flex-wrap items-center gap-2.5">
+            <select
+              aria-label="Filtrar por rol"
+              value={roleFilter}
+              onChange={(e) => setRoleFilter(e.target.value)}
+              className="apple-pill-select px-3.5 py-2 text-xs font-medium"
+            >
+              <option value="ALL">Todos los roles</option>
+              {ROLE_OPTIONS.map((r) => (
+                <option key={r} value={r}>
+                  {formatRoleLabel(r)}
+                </option>
+              ))}
+            </select>
 
-          <select
-            aria-label="Filtrar por estado"
-            value={statusFilter}
-            onChange={(e) => setStatusFilter(e.target.value)}
-            className="apple-pill-select px-3.5 py-2 text-xs font-medium"
-          >
-            <option value="ALL">Todos los estados</option>
-            <option value="activo">Activos</option>
-            <option value="inactivo">Inactivos</option>
-          </select>
+            <select
+              aria-label="Filtrar por estado"
+              value={statusFilter}
+              onChange={(e) => setStatusFilter(e.target.value)}
+              className="apple-pill-select px-3.5 py-2 text-xs font-medium"
+            >
+              <option value="ALL">Todos los estados</option>
+              <option value="activo">Activos</option>
+              <option value="inactivo">Inactivos</option>
+            </select>
+          </div>
         </div>
-      </div>
+      </ResponsiveFilters>
 
       {/* Contenido principal: Skeleton / Error / Vacío / Tabla */}
       {loading ? (
@@ -427,26 +430,26 @@ export const UserManagementView: React.FC<UserManagementViewProps> = ({
       ) : (
         <div className="steep-card overflow-hidden">
           <div className="overflow-x-auto">
-            <table className="w-full text-left border-collapse text-xs">
-              <thead>
-                <tr className="bg-garden-mint/50 border-b border-garden-border text-bark uppercase tracking-wider text-[11px]">
-                  <th className="py-3.5 px-4 font-semibold">Usuario</th>
-                  <th className="py-3.5 px-4 font-semibold">Correo</th>
-                  <th className="py-3.5 px-4 font-semibold">Rol Asignado</th>
-                  <th className="py-3.5 px-4 font-semibold">Estado</th>
-                  <th className="py-3.5 px-4 font-semibold hidden lg:table-cell">Actualización</th>
-                  <th className="py-3.5 px-4 font-semibold text-right">Acciones</th>
+            <table role="table" className="simoa-records w-full text-left border-collapse text-xs">
+              <thead role="rowgroup">
+                <tr role="row" className="bg-garden-mint/50 border-b border-garden-border text-bark uppercase tracking-wider text-[11px]">
+                  <th scope="col" role="columnheader" className="py-3.5 px-4 font-semibold">Usuario</th>
+                  <th scope="col" role="columnheader" className="py-3.5 px-4 font-semibold">Correo</th>
+                  <th scope="col" role="columnheader" className="py-3.5 px-4 font-semibold">Rol Asignado</th>
+                  <th scope="col" role="columnheader" className="py-3.5 px-4 font-semibold">Estado</th>
+                  <th scope="col" role="columnheader" className="py-3.5 px-4 font-semibold hidden lg:table-cell">Actualización</th>
+                  <th scope="col" role="columnheader" className="py-3.5 px-4 font-semibold text-right">Acciones</th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-garden-border/60">
+              <tbody role="rowgroup" className="divide-y divide-garden-border/60">
                 {filteredUsers.map((u) => {
                   const isBusy = busyUserId === u.id_usuario;
                   const isSelf = u.correo.toLowerCase() === currentUserEmail.toLowerCase();
                   const isLastActiveAdmin =
                     u.rol === 'Administrador' && u.estado === 'activo' && stats.activeAdmins <= 1;
                   return (
-                    <tr key={u.id_usuario} className="hover:bg-garden-mint/25 transition-colors">
-                      <td className="py-3.5 px-4">
+                    <tr role="row" key={u.id_usuario} className="hover:bg-garden-mint/25 transition-colors">
+                      <td data-label="Usuario" role="cell" className="py-3.5 px-4">
                         <div className="font-semibold text-bark flex items-center gap-2 flex-wrap">
                           <span>{u.nombre}</span>
                           {isSelf && (
@@ -457,8 +460,8 @@ export const UserManagementView: React.FC<UserManagementViewProps> = ({
                         </div>
                         <span className="text-[11px] text-slate font-mono">ID #{u.id_usuario}</span>
                       </td>
-                      <td className="py-3.5 px-4 font-mono text-slate">{u.correo}</td>
-                      <td className="py-3.5 px-4">
+                      <td data-label="Correo" role="cell" className="py-3.5 px-4 font-mono text-slate">{u.correo}</td>
+                      <td data-label="Rol Asignado" role="cell" className="py-3.5 px-4">
                         <select
                           aria-label={`Cambiar rol de ${u.nombre}`}
                           value={u.rol}
@@ -483,7 +486,7 @@ export const UserManagementView: React.FC<UserManagementViewProps> = ({
                           </span>
                         )}
                       </td>
-                      <td className="py-3.5 px-4">
+                      <td data-label="Estado" role="cell" className="py-3.5 px-4">
                         <span
                           className={`inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[11px] font-semibold border ${
                             u.estado === 'activo'
@@ -499,11 +502,11 @@ export const UserManagementView: React.FC<UserManagementViewProps> = ({
                           {u.estado === 'activo' ? 'Activo' : 'Inactivo'}
                         </span>
                       </td>
-                      <td className="py-3.5 px-4 text-slate hidden lg:table-cell">
+                      <td data-label="Actualización" role="cell" className="py-3.5 px-4 text-slate hidden lg:table-cell">
                         {u.fecha_actualizacion ? formatToBogotaDateTime(u.fecha_actualizacion) : '—'}
                       </td>
-                      <td className="py-3.5 px-4 text-right">
-                        <div className="inline-grid grid-cols-2 gap-2 w-[216px]">
+                      <td data-label="Acciones" role="cell" className="py-3.5 px-4 text-right">
+                        <div className="grid w-full min-w-0 grid-cols-2 gap-1.5 xl:inline-grid xl:w-[216px]">
                           <button
                             type="button"
                             onClick={() => openEditModal(u)}

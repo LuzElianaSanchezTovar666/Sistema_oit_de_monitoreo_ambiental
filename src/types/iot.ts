@@ -3,7 +3,7 @@
  * Conforme a especificaciones PRD, TRD y Modelo Entidad-Relación
  */
 
-export type UserRole = 'admin' | 'cliente';
+export type UserRole = 'superadmin' | 'admin' | 'cliente';
 
 export interface Usuario {
   id_usuario: string;
@@ -18,6 +18,7 @@ export interface Usuario {
 
 export interface Ubicacion {
   id_ubicacion: string;
+  invernadero_id?: string | null;
   nombre: string;
   descripcion: string;
   codigo_area: string;

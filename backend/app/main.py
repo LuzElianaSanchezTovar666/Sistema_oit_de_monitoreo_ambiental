@@ -10,7 +10,7 @@ from fastapi.middleware.cors import CORSMiddleware
 from fastapi.staticfiles import StaticFiles
 
 from .config import get_settings
-from .database import run_migrations
+from .database import db_cursor, run_migrations
 from .routers import (
     alertas,
     auth,
@@ -60,7 +60,13 @@ def _auto_start_virtual_simulation(stop_event: threading.Event) -> None:
 
 @asynccontextmanager
 async def lifespan(_app: FastAPI):
-    run_migrations()
+    if os.getenv("SIMOA_RUN_MIGRATIONS_ON_STARTUP", "true").lower() == "false":
+        # The production schema has already been verified. Check it without applying DDL.
+        with db_cursor() as cursor:
+            cursor.execute("SELECT 1 FROM organizaciones LIMIT 0")
+        _logger.info("Esquema verificado en modo de arranque sin migraciones.")
+    else:
+        run_migrations()
     auto_stop = threading.Event()
     try:
         connectivity_monitor.start()

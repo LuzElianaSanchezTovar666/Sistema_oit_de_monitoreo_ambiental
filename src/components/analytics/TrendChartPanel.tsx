@@ -1,4 +1,4 @@
-import React, { useMemo, useState } from 'react';
+import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { Thermometer, Droplets, AlertTriangle, Sparkles, Info } from 'lucide-react';
 import { SkeletonBox } from '../common/SkeletonLoader';
 import {
@@ -37,9 +37,21 @@ const SingleSeriesSvgChart: React.FC<SingleSeriesSvgChartProps> = React.memo(
 
     const insufficientMsg = getTrendInsufficientMessage(validEntries.length);
 
-    const width = 760;
-    const height = 250;
-    const pad = { top: 20, right: 24, bottom: 38, left: 52 };
+    const chart = useRef<HTMLDivElement>(null);
+    const [width, setWidth] = useState(760);
+    const compact = width < 420;
+    const height = compact ? 185 : 250;
+    const pad = { top: 20, right: compact ? 10 : 24, bottom: 34, left: compact ? 34 : 52 };
+
+    useEffect(() => {
+      const element = chart.current;
+      if (!element) return;
+      const observer = new ResizeObserver(([entry]) => {
+        setWidth(Math.max(180, Math.round(entry.contentRect.width)));
+      });
+      observer.observe(element);
+      return () => observer.disconnect();
+    }, [insufficientMsg]);
     const innerW = width - pad.left - pad.right;
     const innerH = height - pad.top - pad.bottom;
 
@@ -120,11 +132,11 @@ const SingleSeriesSvgChart: React.FC<SingleSeriesSvgChartProps> = React.memo(
     const yTicks = [yMin, yMin + (yMax - yMin) * 0.5, yMax];
     const xLabelIndices =
       coords.length >= 3
-        ? [0, Math.floor((coords.length - 1) / 2), coords.length - 1]
+        ? compact ? [0, coords.length - 1] : [0, Math.floor((coords.length - 1) / 2), coords.length - 1]
         : coords.map((_, idx) => idx);
 
     return (
-      <div className="bg-sheet-white rounded-[16px] p-5 space-y-3 border border-sage-mist/60">
+      <div className="bg-sheet-white rounded-[16px] p-3 sm:p-5 space-y-3 border border-sage-mist/60">
         <div className="flex flex-wrap items-center justify-between gap-2">
           <h3 className="text-sm font-semibold text-bark flex items-center gap-2">
             {icon}
@@ -162,7 +174,7 @@ const SingleSeriesSvgChart: React.FC<SingleSeriesSvgChartProps> = React.memo(
             )}
           </div>
         ) : (
-          <div className="relative w-full bg-cream-paper rounded-[12px] p-2">
+          <div ref={chart} className="relative w-full min-w-0 bg-cream-paper rounded-[12px] p-2">
             <svg
               viewBox={`0 0 ${width} ${height}`}
               tabIndex={0}
@@ -457,7 +469,7 @@ export const TrendChartPanel: React.FC<TrendChartPanelProps> = React.memo(
         <div className="flex flex-wrap items-center justify-between gap-2 px-1">
           <h2 className="text-[15px] font-semibold text-bark flex items-center gap-2">
             <Sparkles className="w-4 h-4 text-canopy" />
-            <span>Gráficos de Tendencia Dinámicos</span>
+            <span>Tendencias de temperatura y humedad</span>
           </h2>
           {trendData && (
             <span className="text-[11px] font-mono text-slate">

@@ -143,12 +143,11 @@ export const TelemetryChart: React.FC<TelemetryChartProps> = ({
       <div className="flex flex-wrap items-center justify-between gap-4">
         <div>
           <h3 className="text-[17px] font-semibold tracking-[-0.374px] text-bark flex items-center gap-2">
-            <span>Serie Temporal de Telemetría</span>
+            <span>Evolución de temperatura y humedad</span>
             <span className="text-xs text-slate font-normal">· {locationName}</span>
-            <span className="px-2.5 py-0.5 rounded-full bg-garden-sage text-garden-deep text-[11px] font-medium">Sensor {sensorType}</span>
           </h3>
           <p className="text-[12px] text-slate mt-0.5">
-            Lecturas registradas en MySQL
+            Cambios recientes en esta zona
           </p>
         </div>
 
@@ -446,8 +445,8 @@ export const TelemetryChart: React.FC<TelemetryChartProps> = ({
             <span>Anomalía en sensor</span>
           </div>
         </div>
-        <div className="font-mono text-[11px]">
-          Intervalo nominal: <span className="font-semibold text-bark">2,5–5 s</span>
+        <div className="text-[11px] text-slate">
+          Actualización automática
         </div>
       </div>
     </div>

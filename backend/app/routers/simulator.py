@@ -5,7 +5,11 @@ from pydantic import BaseModel, Field
 
 from ..dependencies import get_tenant_context
 from ..services.tenant_service import TenantContext
-from ..services.virtual_simulator import virtual_simulator_service
+from ..services.virtual_simulator import (
+    DEMO_ORGANIZATION_ID,
+    SimulationStorageError,
+    virtual_simulator_service,
+)
 
 router = APIRouter(prefix="/api/simulador", tags=["Simulador IoT y Metadatos"])
 
@@ -38,7 +42,7 @@ def get_hardware_metadata(
 def get_simulator_status(
     ctx: TenantContext = Depends(get_tenant_context),
 ):
-    if not ctx.es_demo:
+    if not ctx.es_demo or ctx.organizacion_id != DEMO_ORGANIZATION_ID:
         return {"enabled": False, "status": "unavailable", "message": "El simulador virtual solo está habilitado en organizaciones de demostración."}
     return virtual_simulator_service.get_status()
 
@@ -52,21 +56,24 @@ def control_simulator(
     ctx: TenantContext = Depends(get_tenant_context),
 ):
     ctx.require_admin_or_support()
-    if not ctx.es_demo:
+    if not ctx.es_demo or ctx.organizacion_id != DEMO_ORGANIZATION_ID:
         raise HTTPException(
             status_code=status.HTTP_403_FORBIDDEN,
             detail="El simulador virtual solo está disponible en organizaciones de demostración.",
         )
-    return virtual_simulator_service.control(
-        action=payload.action,
-        scope=payload.scope,
-        ubicacion_id=payload.ubicacion_id,
-        dispositivo_id=payload.dispositivo_id,
-        sensor_id=payload.sensor_id,
-        intervalo_segundos=payload.intervalo_segundos,
-        escenario=payload.escenario,
-        semilla=payload.semilla,
-    )
+    try:
+        return virtual_simulator_service.control(
+            action=payload.action,
+            scope=payload.scope,
+            ubicacion_id=payload.ubicacion_id,
+            dispositivo_id=payload.dispositivo_id,
+            sensor_id=payload.sensor_id,
+            intervalo_segundos=payload.intervalo_segundos,
+            escenario=payload.escenario,
+            semilla=payload.semilla,
+        )
+    except SimulationStorageError as exc:
+        raise HTTPException(status_code=status.HTTP_507_INSUFFICIENT_STORAGE, detail=str(exc)) from exc
 
 
 def _authorize_nodered_request(request: Request) -> None:
@@ -89,7 +96,7 @@ def _authorize_nodered_request(request: Request) -> None:
 )
 def get_nodered_tick_payload(request: Request):
     _authorize_nodered_request(request)
-    return virtual_simulator_service.generate_reading()
+    return virtual_simulator_service.generate_tick(batch=False)
 
 
 @router.get(
@@ -98,4 +105,4 @@ def get_nodered_tick_payload(request: Request):
 )
 def get_nodered_tick_batch(request: Request):
     _authorize_nodered_request(request)
-    return virtual_simulator_service.generate_batch_readings()
+    return virtual_simulator_service.generate_tick(batch=True)

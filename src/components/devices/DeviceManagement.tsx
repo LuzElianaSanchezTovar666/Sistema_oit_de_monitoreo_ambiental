@@ -1,3 +1,4 @@
+import { ResponsiveFilters } from '../common/ResponsiveFilters';
 import React, { useState, useEffect, useCallback, useMemo, useRef } from 'react';
 import { useSiteDataVersion } from '../../services/siteData';
 import {
@@ -490,46 +491,48 @@ export const DeviceManagement: React.FC<DeviceManagementProps> = React.memo(
             </div>
 
             {/* Barra de Búsqueda y Filtros */}
-            <div className="bg-white border border-[#D5DDD0] rounded-xl shadow-[0_1px_3px_rgba(22,71,52,0.04)] p-4 sm:p-5 grid grid-cols-1 md:grid-cols-4 gap-3">
-              <div className="md:col-span-2 relative">
-                <Search className="w-4 h-4 absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400 pointer-events-none" />
-                <input
-                  type="text"
-                  placeholder="Buscar por nombre, código, MAC o zona..."
-                  value={searchTerm}
-                  onChange={(e) => setSearchTerm(e.target.value)}
-                  className="apple-pill-input w-full pl-10 pr-4 py-2 text-sm bg-white"
-                />
+            <ResponsiveFilters>
+              <div className="bg-white border border-[#D5DDD0] rounded-xl shadow-[0_1px_3px_rgba(22,71,52,0.04)] p-4 sm:p-5 grid grid-cols-1 md:grid-cols-4 gap-3">
+                <div className="md:col-span-2 relative">
+                  <Search className="w-4 h-4 absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400 pointer-events-none" />
+                  <input
+                    type="text"
+                    placeholder="Buscar por nombre, código, MAC o zona..."
+                    value={searchTerm}
+                    onChange={(e) => setSearchTerm(e.target.value)}
+                    className="apple-pill-input w-full pl-10 pr-4 py-2 text-sm bg-white"
+                  />
+                </div>
+
+                <select
+                  value={estadoFilter}
+                  onChange={(e) => setEstadoFilter(e.target.value)}
+                  className="apple-pill-select py-2 text-sm bg-white"
+                  aria-label="Filtrar por estado"
+                >
+                  <option value="ALL">Todos los estados</option>
+                  <option value="ONLINE">Conectados (ONLINE)</option>
+                  <option value="ADVERTENCIA">Con retraso (ADVERTENCIA)</option>
+                  <option value="OFFLINE">Desconectados (OFFLINE)</option>
+                  <option value="ERROR">Con error (ERROR)</option>
+                  <option value="PENDIENTE">Pendiente de activación</option>
+                  <option value="INACTIVO">Inactivos</option>
+                  <option value="WEAK_SIGNAL">Señal débil (&lt; -80 dBm)</option>
+                </select>
+
+                <select
+                  value={tipoFilter}
+                  onChange={(e) => setTipoFilter(e.target.value)}
+                  className="apple-pill-select py-2 text-sm bg-white"
+                  aria-label="Filtrar por tipo"
+                >
+                  <option value="ALL">Todos los tipos</option>
+                  <option value="ESP32">ESP32</option>
+                  <option value="ESP8266">ESP8266</option>
+                  <option value="Gateway">Gateway</option>
+                </select>
               </div>
-
-              <select
-                value={estadoFilter}
-                onChange={(e) => setEstadoFilter(e.target.value)}
-                className="apple-pill-select py-2 text-sm bg-white"
-                aria-label="Filtrar por estado"
-              >
-                <option value="ALL">Todos los estados</option>
-                <option value="ONLINE">Conectados (ONLINE)</option>
-                <option value="ADVERTENCIA">Con retraso (ADVERTENCIA)</option>
-                <option value="OFFLINE">Desconectados (OFFLINE)</option>
-                <option value="ERROR">Con error (ERROR)</option>
-                <option value="PENDIENTE">Pendiente de activación</option>
-                <option value="INACTIVO">Inactivos</option>
-                <option value="WEAK_SIGNAL">Señal débil (&lt; -80 dBm)</option>
-              </select>
-
-              <select
-                value={tipoFilter}
-                onChange={(e) => setTipoFilter(e.target.value)}
-                className="apple-pill-select py-2 text-sm bg-white"
-                aria-label="Filtrar por tipo"
-              >
-                <option value="ALL">Todos los tipos</option>
-                <option value="ESP32">ESP32</option>
-                <option value="ESP8266">ESP8266</option>
-                <option value="Gateway">Gateway</option>
-              </select>
-            </div>
+            </ResponsiveFilters>
 
             {/* Error de carga */}
             {loadError && (
@@ -568,47 +571,47 @@ export const DeviceManagement: React.FC<DeviceManagementProps> = React.memo(
               />
             ) : (
               <div className="simoa-table-wrap">
-                <table className="w-full text-left border-collapse text-sm">
-                  <thead>
-                    <tr>
-                      <th className="py-3.5 px-4">Dispositivo</th>
-                      <th className="py-3.5 px-4">Código</th>
-                      <th className="py-3.5 px-4">MAC / Tipo</th>
-                      <th className="py-3.5 px-4">Zona</th>
-                      <th className="py-3.5 px-4">Señal WiFi (RSSI)</th>
-                      <th className="py-3.5 px-4">Estado / Último contacto</th>
-                      <th className="py-3.5 px-4 text-right">Acciones</th>
+                <table role="table" className="simoa-records w-full text-left border-collapse text-sm">
+                  <thead role="rowgroup">
+                    <tr role="row">
+                      <th scope="col" role="columnheader" className="py-3.5 px-4">Dispositivo</th>
+                      <th scope="col" role="columnheader" className="py-3.5 px-4">Código</th>
+                      <th scope="col" role="columnheader" className="py-3.5 px-4">MAC / Tipo</th>
+                      <th scope="col" role="columnheader" className="py-3.5 px-4">Zona</th>
+                      <th scope="col" role="columnheader" className="py-3.5 px-4">Señal WiFi (RSSI)</th>
+                      <th scope="col" role="columnheader" className="py-3.5 px-4">Estado / Último contacto</th>
+                      <th scope="col" role="columnheader" className="py-3.5 px-4 text-right">Acciones</th>
                     </tr>
                   </thead>
-                  <tbody className="divide-y divide-[#eaf4e7]">
+                  <tbody role="rowgroup" className="divide-y divide-[#eaf4e7]">
                   {visibleItems.map((dev) => {
                     const live = statusById.get(dev.id_dispositivo);
                     const effectiveState = live?.estado ?? dev.estado;
                     const effectiveRssi = live?.rssi_dbm ?? dev.rssi_dbm;
                     const effectivePing = live?.ultimo_ping ?? dev.ultimo_ping;
                     return (
-                      <tr key={dev.id_dispositivo} className="hover:bg-obsidian-shell/60 transition-colors">
-                        <td className="py-3.5 px-4">
+                      <tr role="row" key={dev.id_dispositivo} className="hover:bg-obsidian-shell/60 transition-colors">
+                        <td data-label="Dispositivo" role="cell" className="py-3.5 px-4">
                           <div className="font-medium text-pure-white">{dev.nombre}</div>
                           <div className="text-[11px] text-slate-text font-mono">
                             FW {dev.firmware_version || '—'} · {dev.historial_mediciones_count} lecturas
                           </div>
                         </td>
-                        <td className="py-3.5 px-4 font-mono text-xs text-neon-pulse">
+                        <td data-label="Código" role="cell" className="py-3.5 px-4 font-mono text-xs text-neon-pulse">
                           {dev.codigo || dev.id_dispositivo}
                         </td>
-                        <td className="py-3.5 px-4 text-xs">
+                        <td data-label="MAC / Tipo" role="cell" className="py-3.5 px-4 text-xs">
                           <div className="font-mono text-pure-white">{dev.mac_address}</div>
                           <div className="text-[11px] text-slate-text">{dev.tipo}</div>
                         </td>
-                        <td className="py-3.5 px-4 text-xs text-slate-text">{dev.ubicacion}</td>
-                        <td className="py-3.5 px-4">
+                        <td data-label="Zona" role="cell" className="py-3.5 px-4 text-xs text-slate-text">{dev.ubicacion}</td>
+                        <td data-label="Señal WiFi (RSSI)" role="cell" className="py-3.5 px-4">
                           <DeviceRssiBadge
                             rssi={effectiveRssi}
                             isOffline={effectiveState === 'OFFLINE'}
                           />
                         </td>
-                        <td className="py-3.5 px-4">
+                        <td data-label="Estado / Último contacto" role="cell" className="py-3.5 px-4">
                           <DeviceConnectivityBadge state={effectiveState} />
                           <p
                             className="mt-1 text-[11px] text-slate-text font-mono"
@@ -623,7 +626,7 @@ export const DeviceManagement: React.FC<DeviceManagementProps> = React.memo(
                             <p className="text-xs text-emerald-300">Comunicación interrumpida</p>
                           )}
                         </td>
-                        <td className="py-3.5 px-4 text-right">
+                        <td data-label="Acciones" role="cell" className="py-3.5 px-4 text-right">
                           <div className="inline-flex items-center justify-end gap-2">
                             <button
                               type="button"
