@@ -44,14 +44,14 @@ def _ensure_admin_and_login(client: TestClient) -> dict:
         if cursor.fetchone() is None:
             cursor.execute(
                 """
-                INSERT INTO usuarios (nombre, correo, password_hash, rol, estado)
-                VALUES (%s, %s, %s, 'Administrador', 'activo')
+                INSERT INTO usuarios (nombre, correo, password_hash, rol, organizacion_id, estado)
+                VALUES (%s, %s, %s, 'Administrador', 'org-simoa-demo', 'activo')
                 """,
                 ("Admin RF08", email, pwd_hash),
             )
         else:
             cursor.execute(
-                "UPDATE usuarios SET password_hash = %s, rol = 'Administrador', estado = 'activo' WHERE correo = %s",
+                "UPDATE usuarios SET password_hash = %s, rol = 'Administrador', organizacion_id = 'org-simoa-demo', estado = 'activo' WHERE correo = %s",
                 (pwd_hash, email),
             )
     res = client.post("/api/auth/login", json={"correo": email, "password": pwd})
@@ -161,13 +161,16 @@ def test_rf08_realtime_mqtt_sse_evaluacion_ubicaciones_y_seguridad():
                 callback_api_version=mqtt.CallbackAPIVersion.VERSION2,
                 client_id=f"simoa-rf08-pub-{uuid.uuid4().hex[:6]}",
             )
-            pub.connect("127.0.0.1", 1883, keepalive=30)
+            if os.environ.get("MQTT_USERNAME"):
+                pub.username_pw_set(os.environ.get("MQTT_USERNAME"), os.environ.get("MQTT_PASSWORD"))
+            pub.connect(os.environ.get("MQTT_BROKER_HOST", "127.0.0.1"), int(os.environ.get("MQTT_BROKER_PORT", "1883")), keepalive=30)
             pub.loop_start()
             try:
                 now_ts = int(time.time()) - 12
+                dev_ns = os.environ.get("SIMOA_MQTT_DEVICE_NS", "dispositivos")
                 # Publicar lectura NOMINAL real por MQTT para loc1
                 pub.publish(
-                    f"simoa/dispositivos/{code1}/telemetria",
+                    f"simoa/{dev_ns}/{code1}/telemetria",
                     json.dumps({"codigo": code1, "temperatura": 21.5, "humedad": 55.0, "timestamp": now_ts}),
                     qos=1,
                 ).wait_for_publish()
@@ -180,7 +183,7 @@ def test_rf08_realtime_mqtt_sse_evaluacion_ubicaciones_y_seguridad():
 
                 # Publicar lectura FUERA DE RANGO (> 25.0) para loc1 y verificar cambio inmediato
                 pub.publish(
-                    f"simoa/dispositivos/{code1}/telemetria",
+                    f"simoa/{dev_ns}/{code1}/telemetria",
                     json.dumps({"codigo": code1, "temperatura": 26.8, "humedad": 55.0, "timestamp": now_ts + 1}),
                     qos=1,
                 ).wait_for_publish()
@@ -191,7 +194,7 @@ def test_rf08_realtime_mqtt_sse_evaluacion_ubicaciones_y_seguridad():
 
                 # Publicar lectura en loc2 (17.2 < 18.0 -> FUERA DE RANGO) y verificar aislamiento entre ubicaciones
                 pub.publish(
-                    f"simoa/dispositivos/{code2}/telemetria",
+                    f"simoa/{dev_ns}/{code2}/telemetria",
                     json.dumps({"codigo": code2, "temperatura": 17.2, "humedad": 52.0, "timestamp": now_ts + 2}),
                     qos=1,
                 ).wait_for_publish()

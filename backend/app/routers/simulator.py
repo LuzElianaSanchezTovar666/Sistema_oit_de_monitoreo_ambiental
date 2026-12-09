@@ -3,8 +3,13 @@ from typing import Any, Dict, Literal, Optional
 from fastapi import APIRouter, Depends, HTTPException, Request, status
 from pydantic import BaseModel, Field
 
-from ..dependencies import require_roles
-from ..services.virtual_simulator import virtual_simulator_service
+from ..dependencies import get_tenant_context
+from ..services.tenant_service import TenantContext
+from ..services.virtual_simulator import (
+    DEMO_ORGANIZATION_ID,
+    SimulationStorageError,
+    virtual_simulator_service,
+)
 
 router = APIRouter(prefix="/api/simulador", tags=["Simulador IoT y Metadatos"])
 
@@ -25,9 +30,7 @@ class SimulatorControlRequest(BaseModel):
     summary="Catálogo oficial de metadatos técnicos de sensores y ESP32",
 )
 def get_hardware_metadata(
-    _current_user: Dict[str, Any] = Depends(
-        require_roles("Administrador", "Operador")
-    ),
+    _ctx: TenantContext = Depends(get_tenant_context),
 ):
     return {"items": virtual_simulator_service.get_hardware_metadata()}
 
@@ -37,31 +40,40 @@ def get_hardware_metadata(
     summary="Estado del simulador de sensores virtuales y escenarios disponibles",
 )
 def get_simulator_status(
-    _current_user: Dict[str, Any] = Depends(
-        require_roles("Administrador", "Operador")
-    ),
+    ctx: TenantContext = Depends(get_tenant_context),
 ):
+    if not ctx.es_demo or ctx.organizacion_id != DEMO_ORGANIZATION_ID:
+        return {"enabled": False, "status": "unavailable", "message": "El simulador virtual solo está habilitado en organizaciones de demostración."}
     return virtual_simulator_service.get_status()
 
 
 @router.post(
     "/control",
-    summary="Iniciar, pausar, detener o configurar los simuladores virtuales (Administrador y Técnico)",
+    summary="Iniciar, pausar, detener o configurar los simuladores virtuales (Administrador de demo)",
 )
 def control_simulator(
     payload: SimulatorControlRequest,
-    _current_user: Dict[str, Any] = Depends(require_roles("Administrador")),
+    ctx: TenantContext = Depends(get_tenant_context),
 ):
-    return virtual_simulator_service.control(
-        action=payload.action,
-        scope=payload.scope,
-        ubicacion_id=payload.ubicacion_id,
-        dispositivo_id=payload.dispositivo_id,
-        sensor_id=payload.sensor_id,
-        intervalo_segundos=payload.intervalo_segundos,
-        escenario=payload.escenario,
-        semilla=payload.semilla,
-    )
+    ctx.require_admin_or_support()
+    if not ctx.es_demo or ctx.organizacion_id != DEMO_ORGANIZATION_ID:
+        raise HTTPException(
+            status_code=status.HTTP_403_FORBIDDEN,
+            detail="El simulador virtual solo está disponible en organizaciones de demostración.",
+        )
+    try:
+        return virtual_simulator_service.control(
+            action=payload.action,
+            scope=payload.scope,
+            ubicacion_id=payload.ubicacion_id,
+            dispositivo_id=payload.dispositivo_id,
+            sensor_id=payload.sensor_id,
+            intervalo_segundos=payload.intervalo_segundos,
+            escenario=payload.escenario,
+            semilla=payload.semilla,
+        )
+    except SimulationStorageError as exc:
+        raise HTTPException(status_code=status.HTTP_507_INSUFFICIENT_STORAGE, detail=str(exc)) from exc
 
 
 def _authorize_nodered_request(request: Request) -> None:
@@ -84,7 +96,7 @@ def _authorize_nodered_request(request: Request) -> None:
 )
 def get_nodered_tick_payload(request: Request):
     _authorize_nodered_request(request)
-    return virtual_simulator_service.generate_reading()
+    return virtual_simulator_service.generate_tick(batch=False)
 
 
 @router.get(
@@ -93,4 +105,4 @@ def get_nodered_tick_payload(request: Request):
 )
 def get_nodered_tick_batch(request: Request):
     _authorize_nodered_request(request)
-    return virtual_simulator_service.generate_batch_readings()
+    return virtual_simulator_service.generate_tick(batch=True)

@@ -66,7 +66,7 @@ def _change_state(
 def lock_device(cursor: Any, device_id: str) -> dict | None:
     cursor.execute(
         """
-        SELECT id_dispositivo, estado, activo_administrativamente, ultimo_ping, ultima_evidencia_origen, rssi_dbm
+        SELECT id_dispositivo, organizacion_id, ubicacion_id, estado, activo_administrativamente, ultimo_ping, ultima_evidencia_origen, rssi_dbm
         FROM dispositivos WHERE id_dispositivo = %s FOR UPDATE
         """,
         (device_id,),
@@ -157,8 +157,8 @@ def _read_inventory() -> list[dict]:
     with db_cursor() as cursor:
         cursor.execute(
             """
-            SELECT d.id_dispositivo, d.codigo, d.nombre, d.ubicacion_id, d.estado,
-                   COALESCE(u.nombre, d.ubicacion) AS ubicacion,
+            SELECT d.id_dispositivo, d.organizacion_id, d.es_virtual, d.codigo, d.nombre, d.ubicacion_id, d.estado,
+                   COALESCE(u.nombre, d.ubicacion) AS ubicacion, u.invernadero_id,
                    d.activo_administrativamente, d.estado_conectividad,
                    d.ultimo_ping, d.fecha_cambio_conectividad, d.rssi_dbm
             FROM dispositivos d LEFT JOIN ubicaciones u ON u.ubicacion_id = d.ubicacion_id
@@ -169,7 +169,10 @@ def _read_inventory() -> list[dict]:
     now = utc_now()
     return [
         {
-            **{key: row[key] for key in ("id_dispositivo", "codigo", "nombre", "ubicacion_id", "ubicacion")},
+            **{
+                key: row[key]
+                for key in ("id_dispositivo", "organizacion_id", "es_virtual", "codigo", "nombre", "ubicacion_id", "ubicacion", "invernadero_id")
+            },
             **serialize_connectivity(row, now),
         }
         for row in rows

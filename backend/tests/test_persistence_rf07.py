@@ -44,14 +44,14 @@ def _ensure_admin_and_login(client: TestClient) -> dict:
         if cursor.fetchone() is None:
             cursor.execute(
                 """
-                INSERT INTO usuarios (nombre, correo, password_hash, rol, estado)
-                VALUES (%s, %s, %s, 'Administrador', 'activo')
+                INSERT INTO usuarios (nombre, correo, password_hash, rol, organizacion_id, estado)
+                VALUES (%s, %s, %s, 'Administrador', 'org-simoa-demo', 'activo')
                 """,
                 ("Admin RF07", email, pwd_hash),
             )
         else:
             cursor.execute(
-                "UPDATE usuarios SET password_hash = %s, rol = 'Administrador', estado = 'activo' WHERE correo = %s",
+                "UPDATE usuarios SET password_hash = %s, rol = 'Administrador', organizacion_id = 'org-simoa-demo', estado = 'activo' WHERE correo = %s",
                 (pwd_hash, email),
             )
     res = client.post("/api/auth/login", json={"correo": email, "password": pwd})
@@ -136,12 +136,15 @@ def test_rf07_flujo_mqtt_persistencia_utc_umbrales_ia_inmutabilidad_indice_y_ren
             callback_api_version=mqtt.CallbackAPIVersion.VERSION2,
             client_id=f"simoa-rf07-pub-{uuid.uuid4().hex[:6]}",
         )
-        pub.connect("127.0.0.1", 1883, keepalive=30)
+        if os.environ.get("MQTT_USERNAME"):
+            pub.username_pw_set(os.environ.get("MQTT_USERNAME"), os.environ.get("MQTT_PASSWORD"))
+        pub.connect(os.environ.get("MQTT_BROKER_HOST", "127.0.0.1"), int(os.environ.get("MQTT_BROKER_PORT", "1883")), keepalive=30)
         pub.loop_start()
         try:
             ts_utc = int(datetime(2026, 11, 20, 12, 30, 0, tzinfo=timezone.utc).timestamp())
+            dev_ns = os.environ.get("SIMOA_MQTT_DEVICE_NS", "dispositivos")
             pub.publish(
-                f"simoa/dispositivos/{code}/telemetria",
+                f"simoa/{dev_ns}/{code}/telemetria",
                 json.dumps({"codigo": code, "temperatura": 23.4, "humedad": 58.1, "timestamp": ts_utc}),
                 qos=1,
             ).wait_for_publish()

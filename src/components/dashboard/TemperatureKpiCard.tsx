@@ -1,5 +1,5 @@
 import React from 'react';
-import { Thermometer, CheckCircle2, AlertTriangle, Clock, Radio } from 'lucide-react';
+import { Thermometer, CheckCircle2, AlertTriangle, Clock } from 'lucide-react';
 import {
   computeThermalGaugeGeometry,
   evaluateThermalStatus,
@@ -37,22 +37,26 @@ export const TemperatureKpiCard: React.FC<TemperatureKpiCardProps> = React.memo(
     > = {
       NOMINAL: {
         label: 'Normal',
-        className: 'bg-emerald-50 text-emerald-700 border border-emerald-200',
+        className:
+          'bg-[#EBF2E4] text-[#164734] border border-[#C7D9B7] dark:bg-[#283A30] dark:text-[#A8C58F] dark:border-[#35483C]',
         Icon: CheckCircle2,
       },
       'FUERA DE RANGO': {
         label: 'Fuera de rango',
-        className: 'bg-red-50 text-red-700 border border-red-200',
+        className:
+          'bg-red-50 text-red-700 border border-red-200 dark:bg-[#F87171]/15 dark:text-[#F87171] dark:border-[#F87171]/30',
         Icon: AlertTriangle,
       },
       SIN_CONFIGURACION: {
-        label: 'Sin límites',
-        className: 'bg-slate-100 text-slate-600 border border-slate-200',
+        label: 'Sin rango',
+        className:
+          'bg-[#F7F8F3] text-[#4F5D56] border border-[#D5DDD0] dark:bg-[#283A30] dark:text-[#B8C9BE] dark:border-[#35483C]',
         Icon: Clock,
       },
       ESPERANDO_DATOS: {
         label: 'En espera',
-        className: 'bg-slate-100 text-slate-600 border border-slate-200',
+        className:
+          'bg-[#F7F8F3] text-[#4F5D56] border border-[#D5DDD0] dark:bg-[#283A30] dark:text-[#B8C9BE] dark:border-[#35483C]',
         Icon: Clock,
       },
     };
@@ -60,7 +64,6 @@ export const TemperatureKpiCard: React.FC<TemperatureKpiCardProps> = React.memo(
     const badge = badgeConfig[thermalState];
     const BadgeIcon = badge.Icon;
 
-    // Semicircular SVG arc geometry (radius = 68, center = 85,82)
     const radius = 68;
     const arcLength = Math.PI * radius;
     const fillPct =
@@ -76,55 +79,58 @@ export const TemperatureKpiCard: React.FC<TemperatureKpiCardProps> = React.memo(
         ? '#CBD5E1'
         : thermalState === 'FUERA DE RANGO'
         ? '#DC2626'
-        : '#EA580C';
+        : '#CB8054';
+
+    const topBarClass =
+      thermalState === 'FUERA DE RANGO'
+        ? 'bg-red-600 dark:bg-[#F87171]'
+        : 'bg-[#CB8054] dark:bg-[#FB923C]';
 
     const valueColor =
       thermalState === 'FUERA DE RANGO'
-        ? 'text-red-600'
+        ? 'text-red-700 dark:text-[#F87171]'
         : effectiveTemp !== null
-        ? 'text-slate-900'
-        : 'text-slate-400';
+        ? 'text-[#26332D] dark:text-[#F1F5EF]'
+        : 'text-slate-400 dark:text-slate-500';
 
     const stabilityLabel =
       effectiveTemp !== null && snapshot?.z_score_disponible && snapshot.z_score !== null
         ? Math.abs(snapshot.z_score) >= 2
-          ? 'Variación inusual'
-          : 'Comportamiento estable'
-        : 'Sin análisis aún';
+          ? 'Cambio fuera de lo habitual'
+          : 'Temperatura estable'
+        : 'Temperatura actual';
 
     return (
       <div
-        className="h-full bg-white rounded-2xl p-5 border border-[#D5DDD0] shadow-[0_1px_3px_rgba(22,71,52,0.04)] flex flex-col justify-between gap-4 font-sans"
+        className="h-full relative overflow-hidden bg-white dark:bg-[#1D2B23] rounded-2xl p-3 sm:p-5 border border-[#EBD5C5] dark:border-[#5C4435] shadow-[0_1px_3px_rgba(22,71,52,0.04)] flex flex-col justify-between gap-3 font-sans transition-colors duration-200 hover:border-[#CB8054]/70"
         aria-label={`Temperatura actual en ${locationName}`}
       >
+        <div className={`absolute top-0 left-0 right-0 h-[3px] ${topBarClass}`} />
+
         {/* Header */}
-        <div className="flex items-start justify-between gap-2">
-          <div className="flex items-center gap-2.5 min-w-0">
-            <div className="w-9 h-9 rounded-lg bg-[#FDF4ED] border border-[#EBD5C5] text-[#CB8054] flex items-center justify-center shrink-0">
+        <div className="flex items-center justify-between gap-2 pt-0.5">
+          <div className="flex items-center gap-2.5">
+            <div className="w-9 h-9 rounded-lg bg-[#FDF4ED] text-[#B56537] border border-[#EBD5C5] dark:bg-[#FB923C]/15 dark:text-[#FB923C] dark:border-[#FB923C]/30 flex items-center justify-center shrink-0">
               <Thermometer className="w-4 h-4" />
             </div>
-            <div className="min-w-0">
-              <h3 className="font-display text-sm font-bold text-[#26332D] leading-tight">Temperatura</h3>
-              <p className="text-xs text-[#4F5D56] truncate mt-0.5" title={locationName}>
-                {snapshot?.ubicacion_nombre || locationName}
-                {snapshot?.sensor_identificador ? ` · ${snapshot.sensor_identificador}` : ''}
-              </p>
-            </div>
+            <h3 className="font-display text-sm font-bold text-[#26332D] dark:text-[#F1F5EF]">
+              Temperatura
+            </h3>
           </div>
 
           <span
-            className={`text-[11px] px-2.5 py-1 rounded-full font-semibold inline-flex items-center gap-1 shrink-0 ${badge.className}`}
+            className={`text-[11px] px-2.5 py-0.5 rounded-md font-semibold inline-flex items-center gap-1 shrink-0 ${badge.className}`}
           >
             <BadgeIcon className="w-3 h-3" aria-hidden="true" />
             <span>{badge.label}</span>
           </span>
         </div>
 
-        {/* Semicircular Gauge */}
-        <div className="relative flex flex-col items-center justify-center pt-1">
+        {/* Indicador semicircular */}
+        <div className="relative flex flex-col items-center justify-center py-1">
           <svg
-            viewBox="0 0 170 98"
-            className="w-full max-w-[210px] h-auto overflow-visible"
+            viewBox="0 0 170 96"
+            className="w-full max-w-[170px] sm:max-w-[214px] h-auto overflow-visible"
             role="progressbar"
             aria-valuemin={gauge.hasScale ? gauge.scaleMin : undefined}
             aria-valuemax={gauge.hasScale ? gauge.scaleMax : undefined}
@@ -135,7 +141,7 @@ export const TemperatureKpiCard: React.FC<TemperatureKpiCardProps> = React.memo(
               d="M 17 82 A 68 68 0 0 1 153 82"
               fill="none"
               stroke="currentColor"
-              className="text-[#F1F5F9] dark:text-[#283A30]"
+              className="text-[#EEF2EC] dark:text-[#283A30]"
               strokeWidth="12"
               strokeLinecap="round"
             />
@@ -153,42 +159,41 @@ export const TemperatureKpiCard: React.FC<TemperatureKpiCardProps> = React.memo(
             )}
           </svg>
 
-          <div className="-mt-11 text-center">
-            <div className={`font-display text-[36px] font-bold tracking-tight tabular-nums leading-none ${valueColor}`}>
+          <div className="-mt-12 text-center">
+            <div className={`font-display text-[32px] sm:text-[40px] font-bold tracking-tight tabular-nums leading-none ${valueColor}`}>
               {effectiveTemp !== null ? effectiveTemp.toFixed(1) : '--'}
-              <span className="text-[18px] font-semibold text-[#CB8054] ml-1">°C</span>
+              <span className="text-[19px] font-semibold text-[#B56537] dark:text-[#FB923C] ml-1">°C</span>
             </div>
-            <p className="text-[11px] font-medium text-slate-500 mt-1">
-              {effectiveTemp !== null ? stabilityLabel : 'Esperando lectura del sensor'}
+            <p className="text-xs font-medium text-[#4F5D56] dark:text-[#B8C9BE] mt-1.5">
+              {effectiveTemp !== null ? stabilityLabel : 'Esperando lectura'}
             </p>
           </div>
         </div>
 
-        {/* Footer details */}
-        <div className="pt-3 border-t border-slate-100 space-y-2 text-xs">
-          <div className="flex items-center justify-between text-slate-600">
-            <span className="font-medium">Rango ideal</span>
-            <span className="font-semibold text-slate-900 tabular-nums">
+        {/* Pie discreto */}
+        <div className="pt-3 border-t border-[#E6EBE1] dark:border-[#35483C] flex items-center justify-between gap-2 text-xs">
+          <span className="text-[#4F5D56] dark:text-[#B8C9BE]">
+            Rango ideal:{' '}
+            <strong className="font-semibold text-[#26332D] dark:text-[#F1F5EF] tabular-nums">
               {tempMin !== null && tempMax !== null
-                ? `${tempMin.toFixed(1)}° – ${tempMax.toFixed(1)}°C`
+                ? `${tempMin.toFixed(0)}° – ${tempMax.toFixed(0)}°C`
                 : 'Sin configurar'}
-            </span>
-          </div>
-
-          <div className="flex items-center justify-between text-[11px] text-slate-500">
-            <span className="inline-flex items-center gap-1.5 font-medium">
-              <Radio
-                className={`w-3 h-3 ${streamConnected ? 'text-emerald-600' : 'text-slate-400'}`}
-                aria-hidden="true"
-              />
-              {streamConnected ? 'En vivo' : 'Reconectando'}
-            </span>
-            <span className="tabular-nums">
-              {snapshot?.fecha_hora_utc && effectiveTemp !== null
-                ? new Date(snapshot.fecha_hora_utc).toLocaleTimeString()
-                : 'Sin lecturas recientes'}
-            </span>
-          </div>
+            </strong>
+          </span>
+          <span className="inline-flex items-center gap-1.5 text-[11px] text-[#4F5D56] dark:text-[#B8C9BE] tabular-nums">
+            <span
+              className={`w-1.5 h-1.5 rounded-full ${
+                streamConnected && effectiveTemp !== null ? 'bg-emerald-500' : 'bg-slate-400'
+              }`}
+            />
+            {snapshot?.fecha_hora_utc && effectiveTemp !== null
+              ? `Última lectura: ${new Date(snapshot.fecha_hora_utc).toLocaleTimeString([], {
+                  hour: '2-digit',
+                  minute: '2-digit',
+                  second: '2-digit',
+                })}`
+              : 'Sin lecturas recientes'}
+          </span>
         </div>
       </div>
     );

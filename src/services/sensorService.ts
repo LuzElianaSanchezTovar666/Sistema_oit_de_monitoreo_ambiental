@@ -16,6 +16,7 @@ export interface SensorDTO {
   ubicacion_id?: string | null;
   ubicacion_nombre?: string | null;
   identificador: string;
+  nombre?: string | null;
   modelo: SensorModelo;
   variables_medidas: VariableMedida[];
   fecha_instalacion: string;
@@ -132,6 +133,7 @@ export async function fetchSensoresByDispositivo(
 export async function createSensor(payload: {
   dispositivo_id: string;
   identificador: string;
+  nombre?: string;
   modelo: SensorModelo;
   variables: VariableNombre[];
   fecha_instalacion: string;
@@ -156,6 +158,7 @@ export async function updateSensor(
   idSensor: string,
   payload: {
     identificador: string;
+    nombre?: string;
     modelo: SensorModelo;
     variables: VariableNombre[];
     fecha_instalacion: string;
@@ -215,6 +218,7 @@ export interface SensorVariablesConfigDTO {
   id_configuracion: string;
   sensor_id: string;
   identificador: string;
+  nombre?: string | null;
   modelo: SensorModelo;
   estado: SensorEstado;
   dispositivo_id: string;
@@ -388,6 +392,7 @@ export interface LocationTemperatureSnapshotDTO {
   codigo_area: string;
   sensor_id: string | null;
   sensor_identificador: string | null;
+  sensor_nombre?: string | null;
   sensor_modelo: string | null;
   sensor_estado: string | null;
   dispositivo_id: string | null;
@@ -489,6 +494,7 @@ export interface LocationHumiditySnapshotDTO {
   codigo_area: string;
   sensor_id: string | null;
   sensor_identificador: string | null;
+  sensor_nombre?: string | null;
   sensor_modelo: string | null;
   sensor_estado: string | null;
   dispositivo_id: string | null;
@@ -547,6 +553,7 @@ export interface HistoricalMeasurementItemDTO {
   dispositivo_codigo?: string | null;
   sensor_id?: string | null;
   sensor_identificador?: string | null;
+  sensor_nombre?: string | null;
   sensor_modelo?: string | null;
   ubicacion_id?: string | null;
   ubicacion_nombre?: string | null;
@@ -649,6 +656,7 @@ export interface TrendPointDTO {
   id_medicion: number;
   sensor_id: string | null;
   sensor_identificador?: string | null;
+  sensor_nombre?: string | null;
   sensor_modelo?: string | null;
   dispositivo_id: string;
   ubicacion_id: string | null;

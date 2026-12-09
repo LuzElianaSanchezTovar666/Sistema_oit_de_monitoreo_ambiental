@@ -1,3 +1,4 @@
+import { ResponsiveFilters } from '../common/ResponsiveFilters';
 import React, { useState, useEffect, useCallback, useRef } from 'react';
 import { useSiteDataVersion } from '../../services/siteData';
 import {
@@ -80,6 +81,7 @@ export const SensorManagementView: React.FC<SensorManagementViewProps> = ({
   const [editing, setEditing] = useState<SensorDTO | null>(null);
   const [dispositivoId, setDispositivoId] = useState('');
   const [identificador, setIdentificador] = useState('');
+  const [nombre, setNombre] = useState('');
   const [modelo, setModelo] = useState<SensorModelo>('DHT22');
   const [variables, setVariables] = useState<VariableNombre[]>(['temperatura', 'humedad']);
   const [fechaInstalacion, setFechaInstalacion] = useState('2026-01-15');
@@ -181,6 +183,7 @@ export const SensorManagementView: React.FC<SensorManagementViewProps> = ({
   const openCreate = () => {
     setEditing(null);
     setIdentificador('');
+    setNombre('');
     setModelo('DHT22');
     setVariables(['temperatura', 'humedad']);
     const today = new Date().toISOString().slice(0, 10);
@@ -197,6 +200,7 @@ export const SensorManagementView: React.FC<SensorManagementViewProps> = ({
     setEditing(s);
     setDispositivoId(s.dispositivo_id);
     setIdentificador(s.identificador);
+    setNombre(s.nombre || '');
     setModelo(s.modelo);
     setVariables(s.variables_medidas.map((v) => v.variable));
     setFechaInstalacion(s.fecha_instalacion.slice(0, 10));
@@ -232,6 +236,7 @@ export const SensorManagementView: React.FC<SensorManagementViewProps> = ({
       if (editing) {
         const res = await updateSensor(editing.id_sensor, {
           identificador: identificador.trim(),
+          nombre: nombre.trim() || undefined,
           modelo,
           variables,
           fecha_instalacion: fechaInstalacion,
@@ -243,6 +248,7 @@ export const SensorManagementView: React.FC<SensorManagementViewProps> = ({
         const res = await createSensor({
           dispositivo_id: dispositivoId,
           identificador: identificador.trim(),
+          nombre: nombre.trim() || undefined,
           modelo,
           variables,
           fecha_instalacion: fechaInstalacion,
@@ -509,43 +515,45 @@ export const SensorManagementView: React.FC<SensorManagementViewProps> = ({
       </div>
 
       {/* Filtros */}
-      <div className="bg-white border border-[#D5DDD0] rounded-xl shadow-[0_1px_3px_rgba(22,71,52,0.04)] p-4 sm:p-5 grid grid-cols-1 md:grid-cols-4 gap-3">
-        <div className="md:col-span-2 relative">
-          <Search className="w-4 h-4 absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400 pointer-events-none" />
-          <input
-            type="text"
-            value={search}
-            onChange={(e) => setSearch(e.target.value)}
-            placeholder="Buscar por identificador, modelo o dispositivo..."
-            className="apple-pill-input w-full pl-10 pr-4 py-2 text-sm bg-white"
-          />
+      <ResponsiveFilters>
+        <div className="bg-white border border-[#D5DDD0] rounded-xl shadow-[0_1px_3px_rgba(22,71,52,0.04)] p-4 sm:p-5 grid grid-cols-1 md:grid-cols-4 gap-3">
+          <div className="md:col-span-2 relative">
+            <Search className="w-4 h-4 absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400 pointer-events-none" />
+            <input
+              type="text"
+              value={search}
+              onChange={(e) => setSearch(e.target.value)}
+              placeholder="Buscar por identificador, modelo o dispositivo..."
+              className="apple-pill-input w-full pl-10 pr-4 py-2 text-sm bg-white"
+            />
+          </div>
+
+          <select
+            value={modeloFilter}
+            onChange={(e) => setModeloFilter(e.target.value)}
+            className="apple-pill-select py-2 text-sm bg-white"
+            aria-label="Filtrar por modelo"
+          >
+            <option value="ALL">Todos los modelos</option>
+            <option value="DHT22">DHT22</option>
+            <option value="BME280">BME280</option>
+            <option value="SHT31">SHT31</option>
+          </select>
+
+          <select
+            value={estadoFilter}
+            onChange={(e) => setEstadoFilter(e.target.value)}
+            className="apple-pill-select py-2 text-sm bg-white"
+            aria-label="Filtrar por estado"
+          >
+            <option value="ALL">Todos los estados</option>
+            <option value="ACTIVO">Activos</option>
+            <option value="FALLA">Con falla</option>
+            <option value="CALIBRACION">En calibración</option>
+            <option value="INACTIVO">Inactivos</option>
+          </select>
         </div>
-
-        <select
-          value={modeloFilter}
-          onChange={(e) => setModeloFilter(e.target.value)}
-          className="apple-pill-select py-2 text-sm bg-white"
-          aria-label="Filtrar por modelo"
-        >
-          <option value="ALL">Todos los modelos</option>
-          <option value="DHT22">DHT22</option>
-          <option value="BME280">BME280</option>
-          <option value="SHT31">SHT31</option>
-        </select>
-
-        <select
-          value={estadoFilter}
-          onChange={(e) => setEstadoFilter(e.target.value)}
-          className="apple-pill-select py-2 text-sm bg-white"
-          aria-label="Filtrar por estado"
-        >
-          <option value="ALL">Todos los estados</option>
-          <option value="ACTIVO">Activos</option>
-          <option value="FALLA">Con falla</option>
-          <option value="CALIBRACION">En calibración</option>
-          <option value="INACTIVO">Inactivos</option>
-        </select>
-      </div>
+      </ResponsiveFilters>
 
       {error && (
         <div className="p-4 rounded-[18px] bg-[#fdecec] border border-[#e2a6ac] text-[#7f1621] text-sm flex items-center gap-2.5">
@@ -580,35 +588,40 @@ export const SensorManagementView: React.FC<SensorManagementViewProps> = ({
         />
       ) : (
         <div className="simoa-table-wrap">
-          <table className="w-full text-left border-collapse text-sm">
-            <thead>
-              <tr>
-                <th className="py-3.5 px-4">Identificador</th>
-                <th className="py-3.5 px-4">Modelo</th>
-                <th className="py-3.5 px-4">Dispositivo y zona</th>
-                <th className="py-3.5 px-4">Variables medidas</th>
-                <th className="py-3.5 px-4">Instalación / Calibración</th>
-                <th className="py-3.5 px-4">Estado</th>
-                <th className="py-3.5 px-4 text-right">Acciones</th>
+          <table role="table" className="simoa-records w-full text-left border-collapse text-sm">
+            <thead role="rowgroup">
+              <tr role="row">
+                <th scope="col" role="columnheader" className="py-3.5 px-4">Sensor</th>
+                <th scope="col" role="columnheader" className="py-3.5 px-4">Modelo</th>
+                <th scope="col" role="columnheader" className="py-3.5 px-4">Dispositivo y zona</th>
+                <th scope="col" role="columnheader" className="py-3.5 px-4">Variables medidas</th>
+                <th scope="col" role="columnheader" className="py-3.5 px-4">Instalación / Calibración</th>
+                <th scope="col" role="columnheader" className="py-3.5 px-4">Estado</th>
+                <th scope="col" role="columnheader" className="py-3.5 px-4 text-right">Acciones</th>
               </tr>
             </thead>
-            <tbody className="divide-y divide-[#eaf4e7]">
+            <tbody role="rowgroup" className="divide-y divide-[#eaf4e7]">
                 {items.map((s) => (
-                  <tr key={s.id_sensor} className="hover:bg-obsidian-shell/60 transition-colors">
-                    <td className="py-3.5 px-4">
-                      <div className="font-mono text-xs text-neon-pulse font-medium">{s.identificador}</div>
+                  <tr role="row" key={s.id_sensor} className="hover:bg-obsidian-shell/60 transition-colors">
+                    <td data-label="Sensor" role="cell" className="py-3.5 px-4">
+                      <div className="text-xs font-semibold text-pure-white">
+                        {s.nombre || s.identificador}
+                      </div>
+                      <div className="font-mono text-[11px] text-neon-pulse font-medium">
+                        {s.identificador}
+                      </div>
                       {s.descripcion && (
                         <div className="text-[11px] text-slate-text truncate max-w-[180px]">{s.descripcion}</div>
                       )}
                     </td>
-                    <td className="py-3.5 px-4 text-xs text-pure-white font-medium">{s.modelo}</td>
-                    <td className="py-3.5 px-4 text-xs">
+                    <td data-label="Modelo" role="cell" className="py-3.5 px-4 text-xs text-pure-white font-medium">{s.modelo}</td>
+                    <td data-label="Dispositivo y zona" role="cell" className="py-3.5 px-4 text-xs">
                       <div className="text-pure-white">{s.dispositivo_nombre}</div>
                       <div className="text-[11px] text-slate-text">
                         {s.dispositivo_codigo} · {s.ubicacion_nombre}
                       </div>
                     </td>
-                    <td className="py-3.5 px-4 text-xs">
+                    <td data-label="Variables medidas" role="cell" className="py-3.5 px-4 text-xs">
                       <div className="flex flex-wrap gap-1">
                         {s.variables_medidas.map((v) => (
                           <span
@@ -620,16 +633,16 @@ export const SensorManagementView: React.FC<SensorManagementViewProps> = ({
                         ))}
                       </div>
                     </td>
-                    <td className="py-3.5 px-4 text-[11px] font-mono text-slate-text">
+                    <td data-label="Instalación / Calibración" role="cell" className="py-3.5 px-4 text-[11px] font-mono text-slate-text">
                       <div>Inst: {s.fecha_instalacion.slice(0, 10)}</div>
                       <div>Cal: {s.ultima_calibracion.slice(0, 10)}</div>
                     </td>
-                    <td className="py-3.5 px-4">
+                    <td data-label="Estado" role="cell" className="py-3.5 px-4">
                       <span className={`px-2.5 py-1 rounded-[56px] text-[11px] font-mono font-medium ${ESTADO_STYLE[s.estado]}`}>
                         {s.estado}
                       </span>
                     </td>
-                    <td className="py-3.5 px-4 text-right">
+                    <td data-label="Acciones" role="cell" className="py-3.5 px-4 text-right">
                       <div className="inline-flex items-center justify-end gap-2">
                         <button
                           type="button"
@@ -709,6 +722,17 @@ export const SensorManagementView: React.FC<SensorManagementViewProps> = ({
                   </select>
                 </div>
               )}
+
+              <div>
+                <label className="block text-xs text-slate-text mb-1">Nombre descriptivo</label>
+                <input
+                  type="text"
+                  value={nombre}
+                  onChange={(e) => setNombre(e.target.value)}
+                  placeholder="Ej. Sensor Climático Germinación Norte"
+                  className="apple-pill-input w-full py-2"
+                />
+              </div>
 
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                 <div>
@@ -855,7 +879,7 @@ export const SensorManagementView: React.FC<SensorManagementViewProps> = ({
               <h3 className="text-lg font-medium">Cambiar estado operativo</h3>
             </div>
             <p className="text-xs text-slate-text">
-              Sensor: <strong className="text-pure-white font-mono">{estadoTarget.identificador}</strong>
+              Sensor: <strong className="text-pure-white">{estadoTarget.nombre || estadoTarget.identificador}</strong> <span className="font-mono text-xs text-slate-text">({estadoTarget.identificador})</span>
             </p>
             <select
               value={nuevoEstado}
@@ -904,7 +928,7 @@ export const SensorManagementView: React.FC<SensorManagementViewProps> = ({
                   LÍMITES Y UMBRALES AMBIENTALES · {cfgModalSensor.modelo}
                 </p>
                 <h3 className="text-lg font-medium">
-                  Configuración de umbrales ({cfgModalSensor.identificador})
+                  Configuración de umbrales ({cfgModalSensor.nombre || cfgModalSensor.identificador})
                 </h3>
               </div>
               <button
@@ -997,7 +1021,7 @@ export const SensorManagementView: React.FC<SensorManagementViewProps> = ({
                     )
                     .map((s) => (
                       <option key={s.id_sensor} value={s.id_sensor}>
-                        {s.identificador} ({s.modelo})
+                        {s.nombre || s.identificador} ({s.identificador} · {s.modelo})
                       </option>
                     ))}
                 </select>
@@ -1307,7 +1331,7 @@ export const SensorManagementView: React.FC<SensorManagementViewProps> = ({
               <div>
                 <p className="sauce-eyebrow text-neon-pulse">MAGNITUDES Y UNIDADES ESTÁNDAR</p>
                 <h3 className="text-lg font-medium">
-                  Variables monitoreadas ({varsModalSensor.identificador})
+                  Variables monitoreadas ({varsModalSensor.nombre || varsModalSensor.identificador})
                 </h3>
                 <p className="text-xs text-slate-text mt-0.5">
                   Modelo {varsModalSensor.modelo} · Dispositivo {varsModalSensor.dispositivo_nombre} · Estado {varsModalSensor.estado}

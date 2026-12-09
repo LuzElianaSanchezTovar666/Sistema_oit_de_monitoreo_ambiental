@@ -10,8 +10,25 @@ from fastapi.middleware.cors import CORSMiddleware
 from fastapi.staticfiles import StaticFiles
 
 from .config import get_settings
-from .database import run_migrations
-from .routers import alertas, auth, cambios, configuraciones, dispositivos, ia, mantenimientos, mediciones, mqtt, protected_simoa, reportes, sensores, simulator, ubicaciones
+from .database import db_cursor, run_migrations
+from .routers import (
+    alertas,
+    auth,
+    cambios,
+    configuraciones,
+    dispositivos,
+    ia,
+    mantenimientos,
+    mediciones,
+    mqtt,
+    organizacion,
+    plataforma,
+    protected_simoa,
+    reportes,
+    sensores,
+    simulator,
+    ubicaciones,
+)
 from .services.alerts_service import alerts_service
 from .services.device_connectivity import connectivity_monitor
 from .services.mqtt_ingest import mqtt_service
@@ -43,7 +60,13 @@ def _auto_start_virtual_simulation(stop_event: threading.Event) -> None:
 
 @asynccontextmanager
 async def lifespan(_app: FastAPI):
-    run_migrations()
+    if os.getenv("SIMOA_RUN_MIGRATIONS_ON_STARTUP", "true").lower() == "false":
+        # The production schema has already been verified. Check it without applying DDL.
+        with db_cursor() as cursor:
+            cursor.execute("SELECT 1 FROM organizaciones LIMIT 0")
+        _logger.info("Esquema verificado en modo de arranque sin migraciones.")
+    else:
+        run_migrations()
     auto_stop = threading.Event()
     try:
         connectivity_monitor.start()
@@ -84,6 +107,8 @@ def create_app() -> FastAPI:
     )
 
     app.include_router(auth.router)
+    app.include_router(plataforma.router)
+    app.include_router(organizacion.router)
     app.include_router(cambios.router)
     app.include_router(ubicaciones.router)
     app.include_router(dispositivos.router)

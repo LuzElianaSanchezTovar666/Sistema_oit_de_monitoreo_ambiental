@@ -1,3 +1,4 @@
+import { ResponsiveFilters } from '../common/ResponsiveFilters';
 import React, { useState, useEffect, useCallback } from 'react';
 import { useSiteDataVersion } from '../../services/siteData';
 import {
@@ -302,98 +303,100 @@ export const AlertsManager: React.FC<AlertsManagerProps> = React.memo(
         </div>
 
         {/* Filtros combinados en backend */}
-        <div className="bg-white border border-[#D5DDD0] rounded-xl shadow-[0_1px_3px_rgba(22,71,52,0.04)] p-4 sm:p-5">
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-6 gap-2.5 text-xs">
-            <div className="relative">
-              <Search className="w-3.5 h-3.5 absolute left-3 top-1/2 -translate-y-1/2 text-slate-400 pointer-events-none" />
-              <input
-                type="text"
-                aria-label="Buscar alertas"
-                placeholder="Buscar ID o mensaje..."
-                value={searchQuery}
-                onChange={(e) => {
-                  setSearchQuery(e.target.value);
-                  setPage(1);
-                }}
-                className="apple-pill-input w-full pl-9 pr-3 py-1.5 text-xs"
-              />
-            </div>
+        <ResponsiveFilters>
+          <div className="bg-white border border-[#D5DDD0] rounded-xl shadow-[0_1px_3px_rgba(22,71,52,0.04)] p-4 sm:p-5">
+            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-6 gap-2.5 text-xs">
+              <div className="relative">
+                <Search className="w-3.5 h-3.5 absolute left-3 top-1/2 -translate-y-1/2 text-slate-400 pointer-events-none" />
+                <input
+                  type="text"
+                  aria-label="Buscar alertas"
+                  placeholder="Buscar ID o mensaje..."
+                  value={searchQuery}
+                  onChange={(e) => {
+                    setSearchQuery(e.target.value);
+                    setPage(1);
+                  }}
+                  className="apple-pill-input w-full pl-9 pr-3 py-1.5 text-xs"
+                />
+              </div>
 
-            <div className="flex items-center gap-1.5">
-              <Filter className="w-3.5 h-3.5 text-slate shrink-0" />
+              <div className="flex items-center gap-1.5">
+                <Filter className="w-3.5 h-3.5 text-slate shrink-0" />
+                <select
+                  aria-label="Filtrar por severidad"
+                  value={filterSeverity}
+                  onChange={(e) => {
+                    setFilterSeverity(e.target.value as '' | 'ADVERTENCIA' | 'CRITICA');
+                    setPage(1);
+                  }}
+                  className="apple-pill-select w-full py-1.5 text-xs"
+                >
+                  <option value="">Severidad: Todas</option>
+                  <option value="CRITICA">CRÍTICA</option>
+                  <option value="ADVERTENCIA">ADVERTENCIA</option>
+                </select>
+              </div>
+
               <select
-                aria-label="Filtrar por severidad"
-                value={filterSeverity}
+                aria-label="Filtrar por ubicación"
+                value={filterUbicacion}
                 onChange={(e) => {
-                  setFilterSeverity(e.target.value as '' | 'ADVERTENCIA' | 'CRITICA');
+                  setFilterUbicacion(e.target.value);
                   setPage(1);
                 }}
                 className="apple-pill-select w-full py-1.5 text-xs"
               >
-                <option value="">Severidad: Todas</option>
-                <option value="CRITICA">CRÍTICA</option>
-                <option value="ADVERTENCIA">ADVERTENCIA</option>
+                <option value="">Ubicación: Todas</option>
+                {locations.map((loc) => (
+                  <option key={loc.id_ubicacion} value={loc.id_ubicacion}>
+                    {loc.nombre}
+                  </option>
+                ))}
               </select>
+
+              <select
+                aria-label="Filtrar por dispositivo"
+                value={filterDispositivo}
+                onChange={(e) => {
+                  setFilterDispositivo(e.target.value);
+                  setFilterSensor('');
+                  setPage(1);
+                }}
+                className="apple-pill-select w-full py-1.5 text-xs"
+              >
+                <option value="">Dispositivo: Todos</option>
+                {devices.map((dev) => (
+                  <option key={dev.id_dispositivo} value={dev.id_dispositivo}>
+                    {dev.nombre}
+                  </option>
+                ))}
+              </select>
+
+              <input
+                type="date"
+                aria-label="Fecha inicial"
+                value={fechaInicio}
+                onChange={(e) => {
+                  setFechaInicio(e.target.value);
+                  setPage(1);
+                }}
+                className="apple-pill-input w-full px-3 py-1.5 text-xs"
+              />
+
+              <input
+                type="date"
+                aria-label="Fecha final"
+                value={fechaFin}
+                onChange={(e) => {
+                  setFechaFin(e.target.value);
+                  setPage(1);
+                }}
+                className="apple-pill-input w-full px-3 py-1.5 text-xs"
+              />
             </div>
-
-            <select
-              aria-label="Filtrar por ubicación"
-              value={filterUbicacion}
-              onChange={(e) => {
-                setFilterUbicacion(e.target.value);
-                setPage(1);
-              }}
-              className="apple-pill-select w-full py-1.5 text-xs"
-            >
-              <option value="">Ubicación: Todas</option>
-              {locations.map((loc) => (
-                <option key={loc.id_ubicacion} value={loc.id_ubicacion}>
-                  {loc.nombre}
-                </option>
-              ))}
-            </select>
-
-            <select
-              aria-label="Filtrar por dispositivo"
-              value={filterDispositivo}
-              onChange={(e) => {
-                setFilterDispositivo(e.target.value);
-                setFilterSensor('');
-                setPage(1);
-              }}
-              className="apple-pill-select w-full py-1.5 text-xs"
-            >
-              <option value="">Dispositivo: Todos</option>
-              {devices.map((dev) => (
-                <option key={dev.id_dispositivo} value={dev.id_dispositivo}>
-                  {dev.nombre}
-                </option>
-              ))}
-            </select>
-
-            <input
-              type="date"
-              aria-label="Fecha inicial"
-              value={fechaInicio}
-              onChange={(e) => {
-                setFechaInicio(e.target.value);
-                setPage(1);
-              }}
-              className="apple-pill-input w-full px-3 py-1.5 text-xs"
-            />
-
-            <input
-              type="date"
-              aria-label="Fecha final"
-              value={fechaFin}
-              onChange={(e) => {
-                setFechaFin(e.target.value);
-                setPage(1);
-              }}
-              className="apple-pill-input w-full px-3 py-1.5 text-xs"
-            />
           </div>
-        </div>
+        </ResponsiveFilters>
 
         {loadError && (
           <div className="p-4 rounded-[18px] bg-[#fdecec] border border-[#e2a6ac] text-xs text-[#7f1621] flex items-center gap-2">
@@ -421,7 +424,7 @@ export const AlertsManager: React.FC<AlertsManagerProps> = React.memo(
               return (
                 <div
                   key={alt.id_alerta}
-                  className={`relative overflow-hidden bg-white rounded-xl p-5 shadow-[0_6px_22px_rgba(15,23,42,0.05)] transition-all border ${
+                  className={`relative overflow-hidden bg-white rounded-xl p-3 sm:p-5 shadow-[0_6px_22px_rgba(15,23,42,0.05)] transition-all border ${
                     alt.nivel === 'CRITICA' && estadoNorm !== 'RESUELTA'
                       ? 'border-red-200'
                       : estadoNorm === 'PENDIENTE'
@@ -478,8 +481,9 @@ export const AlertsManager: React.FC<AlertsManagerProps> = React.memo(
                             {alt.ubicacion_nombre || alt.ubicacion_id}
                           </span>
                           <span className="text-slate">·</span>
-                          <span className="text-xs text-slate font-mono">
-                            {alt.sensor_identificador || alt.sensor_id} ({alt.dispositivo_nombre || alt.dispositivo_id})
+                          <span className="text-xs text-slate">
+                            {alt.sensor_nombre || alt.sensor_identificador || alt.sensor_id}
+                            {currentUser.rol === 'admin' && alt.sensor_nombre && alt.sensor_identificador ? ` (${alt.sensor_identificador})` : ''} · {alt.dispositivo_nombre || alt.dispositivo_id}
                           </span>
                           <span className="text-slate">·</span>
                           <span className="text-xs text-slate font-mono">
@@ -508,7 +512,7 @@ export const AlertsManager: React.FC<AlertsManagerProps> = React.memo(
                       <button
                         type="button"
                         onClick={() => onOpenModal(alt)}
-                        className="simoa-btn-primary h-9 min-w-[128px] px-4 text-xs cursor-pointer"
+                        className="simoa-btn-primary min-h-11 sm:min-w-[128px] px-4 text-xs cursor-pointer"
                       >
                         <Eye className="w-3.5 h-3.5 shrink-0" />
                         <span>{estadoNorm === 'RESUELTA' ? 'Ver detalle' : 'Gestionar'}</span>
@@ -605,7 +609,15 @@ export const AlertsManager: React.FC<AlertsManagerProps> = React.memo(
                       <div><span className="text-slate">Generación:</span> <span className="font-mono text-bark">{new Date(detailAlert.fecha_hora).toLocaleString()}</span></div>
                       <div><span className="text-slate">Ubicación:</span> <span className="text-bark">{orNotRegistered(detailAlert.ubicacion_nombre || detailAlert.ubicacion_id)}</span></div>
                       <div><span className="text-slate">Dispositivo:</span> <span className="text-bark">{orNotRegistered(detailAlert.dispositivo_nombre || detailAlert.dispositivo_id)}</span></div>
-                      <div><span className="text-slate">Sensor:</span> <span className="text-bark">{orNotRegistered(detailAlert.sensor_identificador || detailAlert.sensor_id)}</span></div>
+                      <div>
+                        <span className="text-slate">Sensor:</span>{' '}
+                        <span className="text-bark">
+                          {orNotRegistered(detailAlert.sensor_nombre || detailAlert.sensor_identificador || detailAlert.sensor_id)}
+                          {currentUser.rol === 'admin' && detailAlert.sensor_nombre && detailAlert.sensor_identificador ? (
+                            <span className="ml-1.5 text-xs font-mono text-slate">({detailAlert.sensor_identificador})</span>
+                          ) : null}
+                        </span>
+                      </div>
                       <div><span className="text-slate">Variable:</span> <span className="font-mono text-bark">{orNotRegistered(detailAlert.variable_alterada)}</span></div>
                       <div>
                         <span className="text-slate">Valor / Umbral:</span>{' '}

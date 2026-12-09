@@ -28,18 +28,35 @@ def _ensure_user_and_login(client: TestClient, email: str, rol: str, nombre: str
     pwd_hash = hash_password(pwd)
     with db_cursor() as cursor:
         cursor.execute("SELECT id_usuario FROM usuarios WHERE correo = %s LIMIT 1", (email,))
-        if cursor.fetchone() is None:
+        row = cursor.fetchone()
+        if row is None:
             cursor.execute(
                 """
-                INSERT INTO usuarios (nombre, correo, password_hash, rol, estado)
-                VALUES (%s, %s, %s, %s, 'activo')
+                INSERT INTO usuarios (nombre, correo, password_hash, rol, organizacion_id, estado)
+                VALUES (%s, %s, %s, %s, 'org-simoa-demo', 'activo')
                 """,
                 (nombre, email, pwd_hash, rol),
             )
+            uid = cursor.lastrowid
         else:
             cursor.execute(
-                "UPDATE usuarios SET nombre = %s, password_hash = %s, rol = %s, estado = 'activo' WHERE correo = %s",
+                "UPDATE usuarios SET nombre = %s, password_hash = %s, rol = %s, organizacion_id = 'org-simoa-demo', estado = 'activo' WHERE correo = %s",
                 (nombre, pwd_hash, rol, email),
+            )
+            uid = row["id_usuario"]
+        if rol == "Operador":
+            cursor.execute(
+                """
+                INSERT INTO usuarios_invernaderos (
+                  id_usuario, invernadero_id, puede_consultar_estado, puede_atender_avisos, puede_consultar_historiales
+                )
+                VALUES (%s, 'inv-simoa-demo-01', 1, 1, 1)
+                ON DUPLICATE KEY UPDATE
+                  puede_consultar_estado = 1,
+                  puede_atender_avisos = 1,
+                  puede_consultar_historiales = 1
+                """,
+                (uid,),
             )
     res = client.post("/api/auth/login", json={"correo": email, "password": pwd})
     assert res.status_code == 200, res.text
@@ -55,8 +72,6 @@ def test_rf14_bitacora_filtros_transiciones_auditoria_rn16_concurrencia_y_rbac()
     with TestClient(app) as client:
         admin_headers = _ensure_user_and_login(client, "admin.rf14@simoa-ejemplo.org", "Administrador", "Admin RF14")
         op_headers = _ensure_user_and_login(client, "op.rf14@simoa-ejemplo.org", "Operador", "Operador Turno")
-        sup_headers = _ensure_user_and_login(client, "sup.rf14@simoa-ejemplo.org", "Supervisor", "Supervisor Planta")
-        tec_headers = _ensure_user_and_login(client, "tec.rf14@simoa-ejemplo.org", "Técnico", "Técnico Campo")
 
         try:
             loc_res = client.post(
@@ -158,14 +173,10 @@ def test_rf14_bitacora_filtros_transiciones_auditoria_rn16_concurrencia_y_rbac()
             # 404 para alerta inexistente
             assert client.get("/api/alertas/alr-no-existe", headers=op_headers).status_code == 404
 
-            # 3. RBAC: Técnico no puede consultar ni modificar alertas (403); sin token -> 401
+            # 3. RBAC: sin token -> 401; Administrador y Operador sí pueden atender alertas
             with TestClient(app) as anon:
                 assert anon.patch(f"/api/alertas/{crit_alert['id_alerta']}/estado", json={"estado_nuevo": "ATENDIDA"}).status_code == 401
-            assert client.patch(
-                f"/api/alertas/{crit_alert['id_alerta']}/estado",
-                headers=tec_headers,
-                json={"estado_nuevo": "ATENDIDA"},
-            ).status_code == 403
+            assert client.get(f"/api/alertas/{crit_alert['id_alerta']}", headers=admin_headers).status_code == 200
 
             # 4. Validación crítica: no puede pasar a RESUELTA sin acción correctiva
             bad_crit = client.patch(
@@ -194,15 +205,15 @@ def test_rf14_bitacora_filtros_transiciones_auditoria_rn16_concurrencia_y_rbac()
             # Conflicto de concurrencia con expected_version=1
             conflict = client.patch(
                 f"/api/alertas/{crit_alert['id_alerta']}/estado",
-                headers=sup_headers,
+                headers=admin_headers,
                 json={"estado_nuevo": "RESUELTA", "accion_correctiva": "Reset", "expected_version": 1},
             )
             assert conflict.status_code == 409
 
-            # 6. Transición ATENDIDA -> RESUELTA por Supervisor conservando observaciones previas y mensaje original
+            # 6. Transición ATENDIDA -> RESUELTA por Administrador conservando observaciones previas y mensaje original
             res_res = client.patch(
                 f"/api/alertas/{crit_alert['id_alerta']}/estado",
-                headers=sup_headers,
+                headers=admin_headers,
                 json={
                     "estado_nuevo": "RESUELTA",
                     "accion_correctiva": "Se cerró puerta del recinto y se estabilizó compresor.",
@@ -217,7 +228,7 @@ def test_rf14_bitacora_filtros_transiciones_auditoria_rn16_concurrencia_y_rbac()
             assert resolved_alerta["mensaje"] == orig_msg_crit
             assert "Se inspeccionó unidad HVAC." in resolved_alerta["observaciones"]
             assert "Temperatura estabilizada en 21.0 °C." in resolved_alerta["observaciones"]
-            assert resolved_alerta["usuario_responsable_correo"] == "sup.rf14@simoa-ejemplo.org"
+            assert resolved_alerta["usuario_responsable_correo"] == "admin.rf14@simoa-ejemplo.org"
 
             # Contador de activas disminuye al resolver
             activas_post = client.get("/api/alertas", params={"ubicacion_id": loc_id}, headers=op_headers).json()["resumen"]["activas"]
@@ -241,7 +252,7 @@ def test_rf14_bitacora_filtros_transiciones_auditoria_rn16_concurrencia_y_rbac()
             assert hist_items[0]["usuario_correo"] == "op.rf14@simoa-ejemplo.org"
             assert hist_items[1]["estado_anterior"] == "ATENDIDA"
             assert hist_items[1]["estado_nuevo"] == "RESUELTA"
-            assert hist_items[1]["usuario_correo"] == "sup.rf14@simoa-ejemplo.org"
+            assert hist_items[1]["usuario_correo"] == "admin.rf14@simoa-ejemplo.org"
 
             # Verificar inmutabilidad por trigger SQL en historial_alertas
             with db_cursor() as cursor:

@@ -40,15 +40,28 @@ def _ensure_user_and_login(client: TestClient, email: str, rol: str) -> dict:
         if cursor.fetchone() is None:
             cursor.execute(
                 """
-                INSERT INTO usuarios (nombre, correo, password_hash, rol, estado)
-                VALUES (%s, %s, %s, %s, 'activo')
+                INSERT INTO usuarios (nombre, correo, password_hash, rol, organizacion_id, estado)
+                VALUES (%s, %s, %s, %s, 'org-simoa-demo', 'activo')
                 """,
                 (f"User {rol}", email, pwd_hash, rol),
             )
         else:
             cursor.execute(
-                "UPDATE usuarios SET password_hash = %s, rol = %s, estado = 'activo' WHERE correo = %s",
+                "UPDATE usuarios SET password_hash = %s, rol = %s, organizacion_id = 'org-simoa-demo', estado = 'activo' WHERE correo = %s",
                 (pwd_hash, rol, email),
+            )
+        if rol == "Operador":
+            cursor.execute(
+                """
+                INSERT INTO usuarios_invernaderos (
+                    id_usuario, invernadero_id, puede_consultar_estado,
+                    puede_atender_avisos, puede_consultar_historiales, puede_descargar_informes
+                )
+                SELECT id_usuario, 'inv-simoa-demo-01', 0, 1, 0, 0
+                FROM usuarios WHERE correo = %s
+                ON DUPLICATE KEY UPDATE puede_atender_avisos = 1
+                """,
+                (email,),
             )
     res = client.post("/api/auth/login", json={"correo": email, "password": pwd})
     assert res.status_code == 200, res.text
@@ -102,7 +115,6 @@ def test_rf13_debouncing_escalation_concurrency_recovery_mqtt_latency_and_rbac(t
 
     with TestClient(app) as client:
         admin_headers = _ensure_user_and_login(client, "admin.rf13@simoa-ejemplo.org", "Administrador")
-        tec_headers = _ensure_user_and_login(client, "tec.rf13@simoa-ejemplo.org", "Técnico")
         op_headers = _ensure_user_and_login(client, "op.rf13@simoa-ejemplo.org", "Operador")
 
         try:
@@ -172,7 +184,7 @@ def test_rf13_debouncing_escalation_concurrency_recovery_mqtt_latency_and_rbac(t
 
             # 2. Seguridad RBAC
             assert TestClient(app).get("/api/alertas").status_code == 401
-            assert client.get("/api/alertas", headers=tec_headers).status_code == 403
+            assert client.get("/api/alertas", headers=admin_headers).status_code == 200
             assert client.get("/api/alertas", headers=op_headers).status_code == 200
 
             # 3. Debouncing RN-15 + independencia temperatura/humedad + escalamiento ADVERTENCIA -> CRITICA
@@ -283,7 +295,9 @@ def test_rf13_debouncing_escalation_concurrency_recovery_mqtt_latency_and_rbac(t
 
             t_mqtt_start = time.perf_counter()
             pub = mqtt_client.Client(mqtt_client.CallbackAPIVersion.VERSION2, client_id=f"rf13-pub-{suffix}")
-            pub.connect("127.0.0.1", 1883, 60)
+            if os.environ.get("MQTT_USERNAME"):
+                pub.username_pw_set(os.environ.get("MQTT_USERNAME"), os.environ.get("MQTT_PASSWORD"))
+            pub.connect(os.environ.get("MQTT_BROKER_HOST", "127.0.0.1"), int(os.environ.get("MQTT_BROKER_PORT", "1883")), 60)
             pub.loop_start()
             payload = {
                 "codigo": dev_json["codigo"],
@@ -291,7 +305,9 @@ def test_rf13_debouncing_escalation_concurrency_recovery_mqtt_latency_and_rbac(t
                 "humedad": 55.0,
                 "timestamp": int(time.time()),
             }
-            info = pub.publish(mqtt_topic, json.dumps(payload), qos=1)
+            dev_ns = os.environ.get("SIMOA_MQTT_DEVICE_NS", "dispositivos")
+            pub_topic = mqtt_topic.replace("simoa/dispositivos/", f"simoa/{dev_ns}/", 1)
+            info = pub.publish(pub_topic, json.dumps(payload), qos=1)
             info.wait_for_publish(timeout=3.0)
             pub.loop_stop()
             pub.disconnect()

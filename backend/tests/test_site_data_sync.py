@@ -23,12 +23,22 @@ def test_site_data_revisions_follow_committed_api_and_sql_changes():
         assert observer.get("/api/cambios").status_code == 401
         with db_cursor() as cursor:
             cursor.executemany(
-                "INSERT INTO usuarios (nombre, correo, password_hash, rol) VALUES (%s, %s, %s, %s)",
+                "INSERT INTO usuarios (nombre, correo, password_hash, rol, organizacion_id) VALUES (%s, %s, %s, %s, 'org-simoa-demo')",
                 [
                     ("Prueba de sincronización", emails[0], password_hash, "Administrador"),
-                    ("Prueba de permisos", emails[1], password_hash, "Técnico"),
+                    ("Prueba de permisos", emails[1], password_hash, "Operador"),
                 ],
             )
+            cursor.execute("SELECT id_usuario FROM usuarios WHERE correo = %s LIMIT 1", (emails[1],))
+            op_row = cursor.fetchone()
+            if op_row:
+                cursor.execute(
+                    """
+                    INSERT IGNORE INTO usuarios_invernaderos (id_usuario, invernadero_id, puede_consultar_estado, puede_consultar_historiales)
+                    VALUES (%s, 'inv-simoa-demo-01', 1, 1)
+                    """,
+                    (op_row["id_usuario"],),
+                )
 
         location_id = None
         try:
@@ -44,7 +54,8 @@ def test_site_data_revisions_follow_committed_api_and_sql_changes():
                 response = observer.get("/api/cambios", headers=technician)
                 assert response.status_code == 200
                 assert response.headers["Cache-Control"] == "no-store"
-                assert "alertas" not in response.json()
+                assert "alertas" in response.json()
+                assert "usuarios" not in response.json()
                 return int(response.json()["ubicaciones"])
 
             initial_revision = read_revision()

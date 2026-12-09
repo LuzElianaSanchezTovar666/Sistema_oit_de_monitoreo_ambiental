@@ -29,18 +29,36 @@ def _ensure_user_and_login(client: TestClient, email: str, rol: str) -> dict:
     pwd_hash = hash_password(pwd)
     with db_cursor() as cursor:
         cursor.execute("SELECT id_usuario FROM usuarios WHERE correo = %s LIMIT 1", (email,))
-        if cursor.fetchone() is None:
+        row = cursor.fetchone()
+        if row is None:
             cursor.execute(
                 """
-                INSERT INTO usuarios (nombre, correo, password_hash, rol, estado)
-                VALUES (%s, %s, %s, %s, 'activo')
+                INSERT INTO usuarios (nombre, correo, password_hash, rol, organizacion_id, estado)
+                VALUES (%s, %s, %s, %s, 'org-simoa-demo', 'activo')
                 """,
                 (f"User {rol}", email, pwd_hash, rol),
             )
+            uid = cursor.lastrowid
         else:
             cursor.execute(
-                "UPDATE usuarios SET password_hash = %s, rol = %s, estado = 'activo' WHERE correo = %s",
+                "UPDATE usuarios SET password_hash = %s, rol = %s, organizacion_id = 'org-simoa-demo', estado = 'activo' WHERE correo = %s",
                 (pwd_hash, rol, email),
+            )
+            uid = row["id_usuario"]
+        if rol == "Operador":
+            cursor.execute(
+                """
+                INSERT INTO usuarios_invernaderos (
+                  id_usuario, invernadero_id, puede_consultar_estado, puede_consultar_historiales,
+                  puede_configurar_condiciones
+                )
+                VALUES (%s, 'inv-simoa-demo-01', 1, 1, 0)
+                ON DUPLICATE KEY UPDATE
+                  puede_consultar_estado = 1,
+                  puede_consultar_historiales = 1,
+                  puede_configurar_condiciones = 0
+                """,
+                (uid,),
             )
     login_res = client.post("/api/auth/login", json={"correo": email, "password": pwd})
     assert login_res.status_code == 200, login_res.text

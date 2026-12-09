@@ -681,30 +681,33 @@ export const DeviceFichaTecnicaModal: React.FC<DeviceFichaTecnicaModalProps> = (
                     </div>
                   ) : (
                     <div className="overflow-x-auto rounded-[18px] border border-graphite-fill bg-obsidian-shell">
-                      <table className="w-full text-left text-xs">
-                        <thead>
-                          <tr className="border-b border-graphite-fill bg-graphite-fill/20 text-slate-text">
-                            <th className="py-2.5 px-3">Identificador</th>
-                            <th className="py-2.5 px-3">Modelo</th>
-                            <th className="py-2.5 px-3">Variables Medidas</th>
-                            <th className="py-2.5 px-3">Estado</th>
-                            <th className="py-2.5 px-3">Instalación</th>
-                            <th className="py-2.5 px-3">Última Calibración</th>
-                            <th className="py-2.5 px-3 text-right">Lecturas</th>
+                      <table role="table" className="simoa-records w-full text-left text-xs">
+                        <thead role="rowgroup">
+                          <tr role="row" className="border-b border-graphite-fill bg-graphite-fill/20 text-slate-text">
+                            <th scope="col" role="columnheader" className="py-2.5 px-3">Identificador</th>
+                            <th scope="col" role="columnheader" className="py-2.5 px-3">Modelo</th>
+                            <th scope="col" role="columnheader" className="py-2.5 px-3">Variables Medidas</th>
+                            <th scope="col" role="columnheader" className="py-2.5 px-3">Estado</th>
+                            <th scope="col" role="columnheader" className="py-2.5 px-3">Instalación</th>
+                            <th scope="col" role="columnheader" className="py-2.5 px-3">Última Calibración</th>
+                            <th scope="col" role="columnheader" className="py-2.5 px-3 text-right">Lecturas</th>
                           </tr>
                         </thead>
-                        <tbody className="divide-y divide-graphite-fill/40">
+                        <tbody role="rowgroup" className="divide-y divide-graphite-fill/40">
                           {ficha.sensores.map((s) => (
-                            <tr key={s.id_sensor} className="hover:bg-graphite-fill/20">
-                              <td className="py-2.5 px-3 font-mono font-medium text-pure-white">
-                                {s.identificador}
+                            <tr role="row" key={s.id_sensor} className="hover:bg-graphite-fill/20">
+                              <td data-label="Identificador" role="cell" className="py-2.5 px-3 font-medium text-pure-white">
+                                <div>{s.nombre || s.identificador}</div>
+                                {s.nombre && (
+                                  <div className="text-[11px] font-mono text-slate-text">{s.identificador}</div>
+                                )}
                               </td>
-                              <td className="py-2.5 px-3">
+                              <td data-label="Modelo" role="cell" className="py-2.5 px-3">
                                 <span className="px-2 py-0.5 rounded bg-sheet-white text-pure-white font-mono">
                                   {s.modelo}
                                 </span>
                               </td>
-                              <td className="py-2.5 px-3">
+                              <td data-label="Variables Medidas" role="cell" className="py-2.5 px-3">
                                 <div className="flex flex-wrap gap-1">
                                   {s.variables_medidas.map((value) => {
                                     const label = typeof value === 'string'
@@ -721,7 +724,7 @@ export const DeviceFichaTecnicaModal: React.FC<DeviceFichaTecnicaModalProps> = (
                                   })}
                                 </div>
                               </td>
-                              <td className="py-2.5 px-3">
+                              <td data-label="Estado" role="cell" className="py-2.5 px-3">
                                 <span
                                   className={`px-2 py-0.5 rounded-full text-[10px] font-semibold ${
                                     s.estado === 'ACTIVO'
@@ -732,9 +735,9 @@ export const DeviceFichaTecnicaModal: React.FC<DeviceFichaTecnicaModalProps> = (
                                   {s.estado}
                                 </span>
                               </td>
-                              <td className="py-2.5 px-3 text-slate-text">{s.fecha_instalacion}</td>
-                              <td className="py-2.5 px-3 text-slate-text">{s.ultima_calibracion}</td>
-                              <td className="py-2.5 px-3 text-right font-mono text-pure-white">
+                              <td data-label="Instalación" role="cell" className="py-2.5 px-3 text-slate-text">{s.fecha_instalacion}</td>
+                              <td data-label="Última Calibración" role="cell" className="py-2.5 px-3 text-slate-text">{s.ultima_calibracion}</td>
+                              <td data-label="Lecturas" role="cell" className="py-2.5 px-3 text-right font-mono text-pure-white">
                                 {s.historial_mediciones_count.toLocaleString()}
                               </td>
                             </tr>
@@ -823,7 +826,7 @@ export const DeviceFichaTecnicaModal: React.FC<DeviceFichaTecnicaModalProps> = (
                               <option value="">Aplica al nodo en general</option>
                               {ficha.sensores.map((s) => (
                                 <option key={s.id_sensor} value={s.id_sensor}>
-                                  {s.identificador} ({s.modelo})
+                                  {s.nombre || s.identificador} ({s.identificador} · {s.modelo})
                                 </option>
                               ))}
                             </select>
@@ -939,35 +942,35 @@ export const DeviceFichaTecnicaModal: React.FC<DeviceFichaTecnicaModalProps> = (
                     </div>
                   ) : (
                     <div className="overflow-x-auto rounded-[18px] border border-graphite-fill bg-obsidian-shell">
-                      <table className="w-full text-left text-xs">
-                        <thead>
-                          <tr className="border-b border-graphite-fill bg-graphite-fill/20 text-slate-text">
-                            <th className="py-2.5 px-3">Fecha</th>
-                            <th className="py-2.5 px-3">Tipo</th>
-                            <th className="py-2.5 px-3">Responsable</th>
-                            <th className="py-2.5 px-3">Descripción</th>
-                            <th className="py-2.5 px-3">Resultado</th>
-                            <th className="py-2.5 px-3 text-right">Costo USD</th>
+                      <table role="table" className="simoa-records w-full text-left text-xs">
+                        <thead role="rowgroup">
+                          <tr role="row" className="border-b border-graphite-fill bg-graphite-fill/20 text-slate-text">
+                            <th scope="col" role="columnheader" className="py-2.5 px-3">Fecha</th>
+                            <th scope="col" role="columnheader" className="py-2.5 px-3">Tipo</th>
+                            <th scope="col" role="columnheader" className="py-2.5 px-3">Responsable</th>
+                            <th scope="col" role="columnheader" className="py-2.5 px-3">Descripción</th>
+                            <th scope="col" role="columnheader" className="py-2.5 px-3">Resultado</th>
+                            <th scope="col" role="columnheader" className="py-2.5 px-3 text-right">Costo USD</th>
                           </tr>
                         </thead>
-                        <tbody className="divide-y divide-graphite-fill/40">
+                        <tbody role="rowgroup" className="divide-y divide-graphite-fill/40">
                           {ficha.mantenimientos.map((m) => (
-                            <tr key={m.id_mantenimiento} className="hover:bg-graphite-fill/20">
-                              <td className="py-2.5 px-3 text-slate-text whitespace-nowrap">
+                            <tr role="row" key={m.id_mantenimiento} className="hover:bg-graphite-fill/20">
+                              <td data-label="Fecha" role="cell" className="py-2.5 px-3 text-slate-text whitespace-nowrap">
                                 {formatLastContact(m.fecha_intervencion || m.fecha_realizacion)}
                               </td>
-                              <td className="py-2.5 px-3">
+                              <td data-label="Tipo" role="cell" className="py-2.5 px-3">
                                 <span className="px-2 py-0.5 rounded bg-sheet-white text-pure-white font-medium">
                                   {m.tipo_mantenimiento}
                                 </span>
                               </td>
-                              <td className="py-2.5 px-3 text-pure-white font-medium">
+                              <td data-label="Responsable" role="cell" className="py-2.5 px-3 text-pure-white font-medium">
                                 {m.tecnico_nombre}
                               </td>
-                              <td className="py-2.5 px-3 max-w-xs truncate text-pure-white" title={m.descripcion}>
+                              <td data-label="Descripción" role="cell" className="py-2.5 px-3 max-w-xs truncate text-pure-white" title={m.descripcion}>
                                 {m.descripcion}
                               </td>
-                              <td className="py-2.5 px-3">
+                              <td data-label="Resultado" role="cell" className="py-2.5 px-3">
                                 <span
                                   className={`px-2 py-0.5 rounded-full text-[10px] font-semibold ${
                                     m.resultado === 'EXITOSO'
@@ -978,7 +981,7 @@ export const DeviceFichaTecnicaModal: React.FC<DeviceFichaTecnicaModalProps> = (
                                   {m.resultado}
                                 </span>
                               </td>
-                              <td className="py-2.5 px-3 text-right font-mono text-pure-white">
+                              <td data-label="Costo USD" role="cell" className="py-2.5 px-3 text-right font-mono text-pure-white">
                                 ${(m.costo_estimado_usd || 0).toFixed(2)}
                               </td>
                             </tr>

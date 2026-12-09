@@ -599,13 +599,41 @@
     linear-gradient(0deg, rgb(10 38 25 / 96%) 0%, transparent 46%);
 }
 
+/* El encabezado, el título y los beneficios comparten el mismo margen. */
+.simoa-landing-frame {
+  width: min(100% - 2rem, 100rem);
+  margin-inline: auto;
+}
+
+.simoa-hero-copy {
+  max-inline-size: min(66%, 52rem);
+}
+
+.simoa-hero-benefits {
+  max-inline-size: min(86%, 77rem);
+}
+
 @media (max-width: 639px) {
+  .simoa-hero {
+    padding-top: clamp(8rem, 38vw, 12rem);
+  }
+
+  .simoa-garden-hero-image,
+  .simoa-garden-hero-shade {
+    height: calc(clamp(8rem, 38vw, 12rem) + 3rem);
+  }
+
   .simoa-garden-hero-image {
-    object-position: 72% center;
+    object-position: 83% 34%;
   }
 
   .simoa-garden-hero-shade {
-    background: linear-gradient(0deg, rgb(10 38 25 / 98%) 0%, rgb(10 38 25 / 86%) 54%, rgb(10 38 25 / 30%) 100%);
+    background: linear-gradient(to top, #164734, transparent 72%);
+  }
+
+  .simoa-hero-copy,
+  .simoa-hero-benefits {
+    max-inline-size: none;
   }
 }
 
@@ -1159,4 +1187,123 @@ html.dark .console-content svg text {
     animation-iteration-count: 1 !important;
     transition-duration: 0.01ms !important;
   }
+}
+
+.simoa-filter-trigger {
+  display: flex;
+  align-items: center;
+  gap: 0.625rem;
+  min-height: 44px;
+  padding: 0.5rem 0.75rem;
+  border: 1px solid var(--color-garden-border);
+  border-radius: 0.75rem;
+  background: var(--color-sheet-white);
+  color: var(--text-heading);
+  cursor: pointer;
+  font-size: 0.875rem;
+  font-weight: 600;
+  list-style: none;
+}
+
+.simoa-filter-trigger::-webkit-details-marker { display: none; }
+
+@media (min-width: 768px) {
+  .simoa-filter-trigger { display: none; }
+}
+
+@media (max-width: 767px) {
+  .simoa-filters[open] > summary { margin-block-end: 0.5rem; }
+
+  .simoa-console-actions button {
+    min-height: 40px;
+    min-width: 40px;
+    padding-inline: 0.375rem;
+    justify-content: center;
+  }
+
+  .console-content { overflow-wrap: anywhere; }
+  .console-content :is(input, select, textarea) { max-inline-size: 100%; min-inline-size: 0; }
+  .console-content :is(select, input:not([type="checkbox"], [type="radio"]), textarea) { min-height: 44px; }
+
+}
+
+@media (max-width: 1279px) {
+  .simoa-records,
+  .simoa-records tbody { display: block; }
+
+  .simoa-records thead {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+  }
+
+  .simoa-records tbody tr {
+    display: block;
+    padding: 0.5rem 0.75rem;
+    border-bottom: 1px solid var(--color-garden-border);
+  }
+
+  .simoa-records tbody tr:last-child { border-bottom: 0; }
+
+  .simoa-records td[data-label] {
+    display: grid;
+    grid-template-columns: minmax(0, 2fr) minmax(0, 3fr);
+    gap: 0.375rem 0.5rem;
+    padding: 0.3rem 0;
+    text-align: start;
+    white-space: normal;
+    overflow-wrap: anywhere;
+  }
+
+  .simoa-records td[data-label]::before {
+    content: attr(data-label);
+    font-weight: 600;
+    color: var(--text-secondary);
+  }
+
+  .simoa-records td:first-child {
+    display: block;
+    font-weight: 700;
+  }
+
+  .simoa-records td:first-child::before { content: none; }
+  .simoa-records td[data-label="Acciones"] button { min-width: 40px; min-height: 40px; }
+  .simoa-records td[data-label="Acciones"] > div { flex-wrap: wrap; justify-content: flex-start; }
+}
+
+.simoa-detail-trigger {
+  min-height: 44px;
+  display: list-item;
+  align-content: center;
+  cursor: pointer;
+  font-size: 0.875rem;
+  font-weight: 600;
+}
+
+@media (max-width: 1279px) {
+  .simoa-console-header:has(.simoa-module-nav) header {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    min-height: 4rem;
+    height: auto;
+    padding-block: 0.375rem;
+  }
+
+  .simoa-module-nav {
+    grid-row: 2;
+    grid-column: 1 / -1;
+    border-radius: 0.75rem;
+  }
+
+  .simoa-console-actions { grid-area: 1 / 2; }
+}
+
+@media (max-width: 1279px) {
+  .simoa-records td[data-label="Acciones"] { display: block; }
+  .simoa-records td[data-label="Acciones"]::before { content: none; }
+  .simoa-records td[data-label="Acciones"] > div { max-inline-size: 100%; }
+  .simoa-records td[data-label="Acciones"] button { min-inline-size: 0; padding-inline: 0.375rem; white-space: normal; }
+  .console-content :is(.simoa-btn-primary, .simoa-btn-secondary, .simoa-action-btn) { min-height: 44px; }
 }

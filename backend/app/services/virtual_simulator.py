@@ -6,6 +6,7 @@ import math
 import os
 import random
 import threading
+from time import monotonic
 import urllib.request
 from typing import Any, Dict, List, Optional
 
@@ -15,6 +16,11 @@ logger = logging.getLogger("simoa.virtual_simulator")
 
 NODERED_BASE_URL = os.getenv("SIMOA_NODERED_URL", "http://127.0.0.1:1880").rstrip("/")
 SIMULATOR_SHARED_TOKEN = os.getenv("SIMOA_SIMULATOR_TOKEN", "").strip()
+DEMO_ORGANIZATION_ID = "org-simoa-demo"
+
+
+class SimulationStorageError(RuntimeError):
+    """The simulator cannot safely start recording measurements."""
 
 SCENARIOS_CATALOG: List[Dict[str, str]] = [
     {"id": "NORMAL", "label": "Condiciones normales", "description": "Ciclo día/noche estable dentro del rango ideal de la zona."},
@@ -61,6 +67,7 @@ class SimulatorState:
     transmitting_sensor_ids: List[str] = field(default_factory=list)
     nodered_synced: bool = False
     nodered_error: Optional[str] = None
+    stop_reason: Optional[str] = None
     _rng: random.Random = field(default_factory=lambda: random.Random(2026))
 
 
@@ -70,6 +77,76 @@ class VirtualSimulatorService:
     def __init__(self) -> None:
         self._lock = threading.RLock()
         self._state = SimulatorState()
+        self._max_schema_bytes = int(os.getenv("SIMOA_SIMULATION_MAX_SCHEMA_BYTES", "0"))
+        self._max_session_seconds = int(os.getenv("SIMOA_SIMULATION_MAX_SESSION_SECONDS", "0"))
+        if min(self._max_schema_bytes, self._max_session_seconds) < 0:
+            raise ValueError("Los límites de simulación deben ser positivos o cero.")
+        self._session_deadline: Optional[float] = None
+        self._storage_checked_until = 0.0
+        self._storage_warning: Optional[str] = None
+
+    def _check_storage(self, *, force: bool = False) -> Optional[str]:
+        if not self._max_schema_bytes:
+            return None
+
+        now = monotonic()
+        if not force and now < self._storage_checked_until:
+            return self._storage_warning
+
+        unavailable = "No se pudo verificar el almacenamiento para la simulación."
+        warning = None
+        try:
+            with db_cursor() as cursor:
+                cursor.execute("SET SESSION information_schema_stats_expiry = 0")
+                cursor.execute(
+                    """
+                    SELECT SUM(data_length + index_length) AS allocated_bytes
+                    FROM information_schema.tables
+                    WHERE table_schema = DATABASE() AND table_type = 'BASE TABLE'
+                    """
+                )
+                row = cursor.fetchone()
+            allocated_bytes = row["allocated_bytes"] if row else None
+            if allocated_bytes is None:
+                warning = unavailable
+            elif allocated_bytes >= self._max_schema_bytes:
+                warning = "La base alcanzó el límite de almacenamiento reservado para la simulación."
+        except Exception:
+            logger.warning(unavailable)
+            warning = unavailable
+
+        self._storage_warning = warning
+        self._storage_checked_until = now + 15
+        return warning
+
+    def _stop_transmitting(self, status: str, reason: Optional[str] = None) -> None:
+        self._state.status = status
+        self._state.stop_reason = reason
+        self._state.transmitting_sensor_ids = []
+        self._session_deadline = None
+        self._sync_nodered()
+
+    def _session_expired(self) -> bool:
+        return self._session_deadline is not None and monotonic() >= self._session_deadline
+
+    def generate_tick(self, *, batch: bool) -> Dict[str, Any]:
+        """Produce readings only while a simulator session is active."""
+        with self._lock:
+            if self._state.status == "RUNNING":
+                reason = (
+                    "La sesión de demostración terminó al alcanzar su tiempo máximo."
+                    if self._session_expired() else self._check_storage()
+                )
+                if not reason:
+                    return self.generate_batch_readings() if batch else self.generate_reading()
+                self._stop_transmitting("PAUSED", reason)
+                logger.info("Simulación en pausa: %s", reason)
+
+            return {
+                "skip": True,
+                "readings": [],
+                "reason": self._state.stop_reason or "La simulación no está activa.",
+            }
 
     def get_hardware_metadata(self) -> List[Dict[str, Any]]:
         with db_cursor() as cursor:
@@ -124,12 +201,13 @@ class VirtualSimulatorService:
                            d.ubicacion_id, d.es_virtual AS dispositivo_virtual,
                            u.temp_min, u.temp_max, u.hum_min, u.hum_max
                     FROM sensores s
-                    INNER JOIN dispositivos d ON d.id_dispositivo = s.dispositivo_id
+                    INNER JOIN dispositivos d ON d.id_dispositivo = s.dispositivo_id AND d.organizacion_id = s.organizacion_id
                     LEFT JOIN umbrales_alerta u ON u.sensor_id = s.id_sensor
-                    WHERE s.id_sensor = %s
+                    WHERE s.id_sensor = %s AND d.organizacion_id = %s
+                      AND d.es_virtual = 1 AND s.es_virtual = 1
                     LIMIT 1
                     """,
-                    (sensor_id,),
+                    (sensor_id, DEMO_ORGANIZATION_ID),
                 )
                 row = cursor.fetchone()
                 if row:
@@ -144,13 +222,14 @@ class VirtualSimulatorService:
                            d.ubicacion_id, d.es_virtual AS dispositivo_virtual,
                            u.temp_min, u.temp_max, u.hum_min, u.hum_max
                     FROM dispositivos d
-                    LEFT JOIN sensores s ON s.dispositivo_id = d.id_dispositivo AND s.estado = 'ACTIVO'
+                    LEFT JOIN sensores s ON s.dispositivo_id = d.id_dispositivo AND s.organizacion_id = d.organizacion_id AND s.estado = 'ACTIVO'
                     LEFT JOIN umbrales_alerta u ON u.sensor_id = s.id_sensor
-                    WHERE d.id_dispositivo = %s
+                    WHERE d.id_dispositivo = %s AND d.organizacion_id = %s
+                      AND d.es_virtual = 1 AND s.es_virtual = 1
                     ORDER BY s.id_sensor ASC
                     LIMIT 1
                     """,
-                    (dispositivo_id,),
+                    (dispositivo_id, DEMO_ORGANIZATION_ID),
                 )
                 row = cursor.fetchone()
                 if row:
@@ -165,14 +244,15 @@ class VirtualSimulatorService:
                        d.ubicacion_id, d.es_virtual AS dispositivo_virtual,
                        u.temp_min, u.temp_max, u.hum_min, u.hum_max
                 FROM dispositivos d
-                LEFT JOIN sensores s ON s.dispositivo_id = d.id_dispositivo AND s.estado = 'ACTIVO'
+                LEFT JOIN sensores s ON s.dispositivo_id = d.id_dispositivo AND s.organizacion_id = d.organizacion_id AND s.estado = 'ACTIVO'
                 LEFT JOIN umbrales_alerta u ON u.sensor_id = s.id_sensor
                 WHERE d.activo_administrativamente = 1
+                  AND d.organizacion_id = %s AND d.es_virtual = 1 AND s.es_virtual = 1
                   AND (%s = '' OR d.ubicacion_id = %s)
                 ORDER BY d.es_virtual DESC, d.codigo ASC, s.id_sensor ASC
                 LIMIT 1
                 """,
-                (target_ubi, target_ubi),
+                (DEMO_ORGANIZATION_ID, target_ubi, target_ubi),
             )
             row = cursor.fetchone()
             return dict(row) if row else {}
@@ -288,12 +368,13 @@ class VirtualSimulatorService:
                        d.ubicacion_id, d.es_virtual AS dispositivo_virtual,
                        u.temp_min, u.temp_max, u.hum_min, u.hum_max
                 FROM sensores s
-                INNER JOIN dispositivos d ON d.id_dispositivo = s.dispositivo_id
+                INNER JOIN dispositivos d ON d.id_dispositivo = s.dispositivo_id AND d.organizacion_id = s.organizacion_id
                 LEFT JOIN umbrales_alerta u ON u.sensor_id = s.id_sensor
                 WHERE d.activo_administrativamente = 1
-                  AND s.estado = 'ACTIVO'
+                  AND d.organizacion_id = %s AND s.organizacion_id = %s
+                  AND d.es_virtual = 1 AND s.es_virtual = 1 AND s.estado = 'ACTIVO'
             """
-            params: List[Any] = []
+            params: List[Any] = [DEMO_ORGANIZATION_ID, DEMO_ORGANIZATION_ID]
             if self._state.scope == "SENSOR" and self._state.sensor_id:
                 base_sql += " AND s.id_sensor = %s"
                 params.append(self._state.sensor_id)
@@ -373,6 +454,16 @@ class VirtualSimulatorService:
         semilla: Optional[int] = None,
     ) -> Dict[str, Any]:
         with self._lock:
+            if action in ("pause", "stop"):
+                self._stop_transmitting("PAUSED" if action == "pause" else "STOPPED")
+                return self.get_status()
+
+            if action == "start":
+                warning = self._check_storage(force=True)
+                if warning:
+                    self._stop_transmitting("PAUSED", warning)
+                    raise SimulationStorageError(warning)
+
             if semilla is not None and semilla != self._state.semilla:
                 self._state.semilla = int(semilla)
                 self._state._rng = random.Random(self._state.semilla)
@@ -405,22 +496,17 @@ class VirtualSimulatorService:
                 self._state.sensor_modelo = target.get("modelo") or self._state.sensor_modelo
 
             if action == "start":
+                if self._max_session_seconds and (self._state.status != "RUNNING" or self._session_expired()):
+                    self._session_deadline = monotonic() + self._max_session_seconds
                 self._state.status = "RUNNING"
+                self._state.stop_reason = None
                 self._state.transmitting_sensor_ids = [
                     str(t["id_sensor"]) for t in self._resolve_targets_for_scope() if t.get("id_sensor")
                 ]
-            elif action == "pause":
-                self._state.status = "PAUSED"
-                self._state.transmitting_sensor_ids = []
-            elif action == "stop":
-                self._state.status = "STOPPED"
-                self._state.transmitting_sensor_ids = []
             elif action == "reset":
                 self._state.escenario = "NORMAL"
                 self._state.step_counter = 0
                 self._state._rng = random.Random(self._state.semilla)
-                if self._state.status == "PAUSED":
-                    self._state.status = "RUNNING"
                 if self._state.status == "RUNNING":
                     self._state.transmitting_sensor_ids = [
                         str(t["id_sensor"]) for t in self._resolve_targets_for_scope() if t.get("id_sensor")
@@ -431,6 +517,8 @@ class VirtualSimulatorService:
 
     def get_status(self) -> Dict[str, Any]:
         with self._lock:
+            if self._session_expired():
+                self._stop_transmitting("PAUSED", "La sesión de demostración terminó al alcanzar su tiempo máximo.")
             with db_cursor() as cursor:
                 cursor.execute(
                     """
@@ -438,18 +526,22 @@ class VirtualSimulatorService:
                            d.estado, d.rssi_dbm, d.ultimo_ping, d.es_virtual
                     FROM dispositivos d
                     WHERE d.activo_administrativamente = 1
-                    ORDER BY d.es_virtual DESC, d.codigo ASC
-                    """
+                      AND d.organizacion_id = %s AND d.es_virtual = 1
+                    ORDER BY d.codigo ASC
+                    """,
+                    (DEMO_ORGANIZATION_ID,),
                 )
                 devices = [dict(r) for r in cursor.fetchall()]
 
                 cursor.execute(
                     """
-                    SELECT s.id_sensor, s.dispositivo_id, s.identificador, s.modelo,
+                    SELECT s.id_sensor, s.dispositivo_id, s.identificador, s.nombre, s.modelo,
                            s.estado, s.es_virtual
                     FROM sensores s
-                    ORDER BY s.es_virtual DESC, s.identificador ASC
-                    """
+                    WHERE s.organizacion_id = %s AND s.es_virtual = 1
+                    ORDER BY s.identificador ASC
+                    """,
+                    (DEMO_ORGANIZATION_ID,),
                 )
                 sensors = [dict(r) for r in cursor.fetchall()]
 
@@ -474,6 +566,7 @@ class VirtualSimulatorService:
                 "transmitting_sensor_ids": self._state.transmitting_sensor_ids,
                 "nodered_synced": self._state.nodered_synced,
                 "nodered_error": self._state.nodered_error,
+                "stop_reason": self._state.stop_reason,
                 "scenarios": SCENARIOS_CATALOG,
                 "devices": devices,
                 "sensors": sensors,

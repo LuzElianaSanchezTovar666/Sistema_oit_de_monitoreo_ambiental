@@ -27,8 +27,6 @@ from app.security import hash_password, login_rate_limiter  # noqa: E402
 RF03_TEST_USERS = [
     ("Admin RF03", "admin.rf03@simoa-ejemplo.org", "AdminPass123!", "Administrador", "activo"),
     ("Operador RF03", "operador.rf03@simoa-ejemplo.org", "OperadorPass123!", "Operador", "activo"),
-    ("Tecnico RF03", "tecnico.rf03@simoa-ejemplo.org", "TecnicoPass123!", "Técnico", "activo"),
-    ("Supervisor RF03", "supervisor.rf03@simoa-ejemplo.org", "SupervisorPass123!", "Supervisor", "activo"),
 ]
 
 TEST_MAC = "DD:11:22:33:44:88"
@@ -274,10 +272,8 @@ def test_rf03_asignacion_reasignacion_historial_mediciones_y_rn04():
 def test_rf03_rbac_restriccion_por_rol():
     with TestClient(app) as client:
         op_token = _login_token(client, "operador.rf03@simoa-ejemplo.org", "OperadorPass123!")
-        tec_token = _login_token(client, "tecnico.rf03@simoa-ejemplo.org", "TecnicoPass123!")
-        sup_token = _login_token(client, "supervisor.rf03@simoa-ejemplo.org", "SupervisorPass123!")
 
-        for tok in (op_token, tec_token, sup_token):
+        for tok in (op_token,):
             assert client.get("/api/ubicaciones", headers={"Authorization": f"Bearer {tok}"}).status_code == 200
             assert (
                 client.post(

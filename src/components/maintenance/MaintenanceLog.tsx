@@ -194,44 +194,44 @@ export const MaintenanceLog: React.FC<MaintenanceLogProps> = ({
           />
         ) : (
           <div className="simoa-table-wrap">
-            <table className="w-full text-left text-xs">
-              <thead>
-                <tr>
-                  <th className="px-5 py-3">Fecha</th>
-                  <th className="px-5 py-3">Tipo</th>
-                  <th className="px-5 py-3">Dispositivo</th>
-                  <th className="px-5 py-3">Técnico responsable</th>
-                  <th className="px-5 py-3">Descripción</th>
-                  <th className="px-5 py-3 text-right">Costo (USD)</th>
-                  <th className="px-5 py-3 text-center">Estado</th>
+            <table role="table" className="simoa-records w-full text-left text-xs">
+              <thead role="rowgroup">
+                <tr role="row">
+                  <th scope="col" role="columnheader" className="px-5 py-3">Fecha</th>
+                  <th scope="col" role="columnheader" className="px-5 py-3">Tipo</th>
+                  <th scope="col" role="columnheader" className="px-5 py-3">Dispositivo</th>
+                  <th scope="col" role="columnheader" className="px-5 py-3">Técnico responsable</th>
+                  <th scope="col" role="columnheader" className="px-5 py-3">Descripción</th>
+                  <th scope="col" role="columnheader" className="px-5 py-3 text-right">Costo (USD)</th>
+                  <th scope="col" role="columnheader" className="px-5 py-3 text-center">Estado</th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-[#eaf4e7] font-sans">
+              <tbody role="rowgroup" className="divide-y divide-[#eaf4e7] font-sans">
                 {backendMaintenances.map((mnt) => {
                   const dev = devices.find((d) => d.id_dispositivo === mnt.dispositivo_id);
                   const fecha = (mnt as any).fecha_intervencion || mnt.fecha_realizacion;
                   const devName = (mnt as any).dispositivo_nombre || dev?.nombre || mnt.dispositivo_id;
                   return (
-                    <tr key={mnt.id_mantenimiento}>
-                      <td className="px-5 py-3.5 font-mono text-[#405b4b]">
+                    <tr role="row" key={mnt.id_mantenimiento}>
+                      <td data-label="Fecha" role="cell" className="px-5 py-3.5 font-mono text-[#405b4b]">
                         {fecha ? new Date(fecha).toLocaleDateString() : 'N/D'}
                       </td>
-                      <td className="px-5 py-3.5">
+                      <td data-label="Tipo" role="cell" className="px-5 py-3.5">
                         <span className="garden-badge font-mono">{mnt.tipo_mantenimiento}</span>
                       </td>
-                      <td className="px-5 py-3.5 font-semibold text-[#26332D]">
+                      <td data-label="Dispositivo" role="cell" className="px-5 py-3.5 font-semibold text-[#26332D]">
                         {devName}
                       </td>
-                      <td className="px-5 py-3.5 text-[#405b4b]">
+                      <td data-label="Técnico responsable" role="cell" className="px-5 py-3.5 text-[#405b4b]">
                         {mnt.tecnico_nombre}
                       </td>
-                      <td className="px-5 py-3.5 text-[#405b4b] max-w-xs truncate" title={mnt.descripcion}>
+                      <td data-label="Descripción" role="cell" className="px-5 py-3.5 text-[#405b4b] max-w-xs truncate" title={mnt.descripcion}>
                         {mnt.descripcion}
                       </td>
-                      <td className="px-5 py-3.5 text-right font-mono font-semibold text-[#26332D]">
+                      <td data-label="Costo (USD)" role="cell" className="px-5 py-3.5 text-right font-mono font-semibold text-[#26332D]">
                         ${mnt.costo_estimado_usd || 0}
                       </td>
-                      <td className="px-5 py-3.5 text-center">
+                      <td data-label="Estado" role="cell" className="px-5 py-3.5 text-center">
                         <span className="inline-flex items-center gap-1 text-[11px] text-[#164734] font-semibold">
                           <CheckCircle2 className="w-3.5 h-3.5" />
                           Completado

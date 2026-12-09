@@ -1,3 +1,4 @@
+import { ResponsiveFilters } from '../common/ResponsiveFilters';
 import React, { useState, useEffect, useMemo, useRef, useCallback } from 'react';
 import {
   Search,
@@ -370,155 +371,158 @@ export const HistoricalAnalytics: React.FC<HistoricalAnalyticsProps> = React.mem
       />
 
       {/* Panel de Filtros */}
-      <form onSubmit={handleConsultar} className="bg-white border border-[#D5DDD0] shadow-[0_1px_3px_rgba(22,71,52,0.04)] p-5 sm:p-6 rounded-2xl space-y-4">
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3">
-          <div>
-            <label htmlFor="rf10-ubi" className="block text-xs text-slate font-medium mb-1">
-              Ubicación
-            </label>
-            <select
-              id="rf10-ubi"
-              value={ubicacionId}
-              onChange={(e) => handleUbicacionChange(e.target.value)}
-              className="w-full px-3 py-2 rounded-[8px] bg-cream-paper border border-sage-mist text-xs text-bark"
-            >
-              <option value="">Todas las ubicaciones</option>
-              {ubicaciones.map((u) => (
-                <option key={u.ubicacion_id} value={u.ubicacion_id}>
-                  {u.nombre} ({u.codigo_area})
-                </option>
-              ))}
-            </select>
-          </div>
-
-          <div>
-            <label htmlFor="rf10-dev" className="block text-xs text-slate font-medium mb-1">
-              Dispositivo
-            </label>
-            <select
-              id="rf10-dev"
-              value={dispositivoId}
-              onChange={(e) => handleDispositivoChange(e.target.value)}
-              className="w-full px-3 py-2 rounded-[8px] bg-cream-paper border border-sage-mist text-xs text-bark"
-            >
-              <option value="">Todos los dispositivos</option>
-              {filteredDispositivos.map((d) => (
-                <option key={d.id_dispositivo} value={d.id_dispositivo}>
-                  {d.nombre} ({d.codigo})
-                </option>
-              ))}
-            </select>
-          </div>
-
-          <div>
-            <label htmlFor="rf10-sen" className="block text-xs text-slate font-medium mb-1">
-              Sensor
-            </label>
-            <select
-              id="rf10-sen"
-              value={sensorId}
-              onChange={(e) => setSensorId(e.target.value)}
-              className="w-full px-3 py-2 rounded-[8px] bg-cream-paper border border-sage-mist text-xs text-bark"
-            >
-              <option value="">Todos los sensores</option>
-              {filteredSensores.map((s) => (
-                <option key={s.id_sensor} value={s.id_sensor}>
-                  {s.identificador} ({s.modelo})
-                </option>
-              ))}
-            </select>
-          </div>
-
-          <div>
-            <label htmlFor="rf10-fini" className="block text-xs text-slate font-medium mb-1">
-              Fecha inicial
-            </label>
-            <input
-              id="rf10-fini"
-              type="date"
-              value={fechaInicio}
-              onChange={(e) => {
-                setFechaInicio(e.target.value);
-                setError('');
-              }}
-              className="w-full px-3 py-2 rounded-[8px] bg-cream-paper border border-sage-mist text-xs text-bark font-mono"
-            />
-          </div>
-
-          <div>
-            <label htmlFor="rf10-ffin" className="block text-xs text-slate font-medium mb-1">
-              Fecha final
-            </label>
-            <input
-              id="rf10-ffin"
-              type="date"
-              value={fechaFin}
-              onChange={(e) => {
-                setFechaFin(e.target.value);
-                setError('');
-              }}
-              className="w-full px-3 py-2 rounded-[8px] bg-cream-paper border border-sage-mist text-xs text-bark font-mono"
-            />
-          </div>
-        </div>
-
-        <div className="flex flex-wrap items-center justify-between gap-3 pt-1">
-          <div className="flex items-center gap-2">
-            <button
-              type="submit"
-              disabled={loading}
-              className="apple-blue-pill px-5 py-2 text-xs font-semibold inline-flex items-center gap-1.5 cursor-pointer"
-            >
-              <Search className="w-3.5 h-3.5" />
-              Consultar
-            </button>
-            <button
-              type="button"
-              onClick={handleLimpiarFiltros}
-              className="px-4 py-2 rounded-[56px] bg-cream-paper border border-sage-mist text-xs text-bark hover:border-canopy inline-flex items-center gap-1.5 cursor-pointer"
-            >
-              <RotateCcw className="w-3.5 h-3.5" />
-              Limpiar filtros
-            </button>
-          </div>
-
-          <div className="flex flex-wrap items-center gap-3 text-xs text-slate">
-            {ubicacionId && (
-              <label className="inline-flex items-center gap-1.5 cursor-pointer text-bark">
-                <input
-                  type="checkbox"
-                  checked={liveFollow}
-                  onChange={(e) => setLiveFollow(e.target.checked)}
-                  className="accent-canopy"
-                />
-                <span>Actualizar historial automáticamente</span>
+      <ResponsiveFilters>
+        <form onSubmit={handleConsultar} className="bg-white border border-[#D5DDD0] shadow-[0_1px_3px_rgba(22,71,52,0.04)] p-5 sm:p-6 rounded-2xl space-y-4">
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3">
+            <div>
+              <label htmlFor="rf10-ubi" className="block text-xs text-slate font-medium mb-1">
+                Ubicación
               </label>
-            )}
-            <label htmlFor="rf10-psize">Filas por página:</label>
-            <select
-              id="rf10-psize"
-              value={pageSize}
-              onChange={(e) => handlePageSizeChange(Number(e.target.value))}
-              className="px-2.5 py-1 rounded-[8px] bg-cream-paper border border-sage-mist text-xs text-bark font-mono"
-            >
-              <option value={10}>10</option>
-              <option value={20}>20</option>
-              <option value={50}>50</option>
-              <option value={100}>100</option>
-            </select>
-          </div>
-        </div>
+              <select
+                id="rf10-ubi"
+                value={ubicacionId}
+                onChange={(e) => handleUbicacionChange(e.target.value)}
+                className="w-full px-3 py-2 rounded-[8px] bg-cream-paper border border-sage-mist text-xs text-bark"
+              >
+                <option value="">Todas las ubicaciones</option>
+                {ubicaciones.map((u) => (
+                  <option key={u.ubicacion_id} value={u.ubicacion_id}>
+                    {u.nombre} ({u.codigo_area})
+                  </option>
+                ))}
+              </select>
+            </div>
 
-        {error && (
-          <div
-            role="alert"
-            className="p-3 rounded-[10px] bg-[#15803d]/10 border border-[#15803d]/40 text-xs text-[#15803d] flex items-center gap-2"
-          >
-            <AlertCircle className="w-4 h-4 shrink-0" />
-            <span>{error}</span>
+            <div>
+              <label htmlFor="rf10-dev" className="block text-xs text-slate font-medium mb-1">
+                Dispositivo
+              </label>
+              <select
+                id="rf10-dev"
+                value={dispositivoId}
+                onChange={(e) => handleDispositivoChange(e.target.value)}
+                className="w-full px-3 py-2 rounded-[8px] bg-cream-paper border border-sage-mist text-xs text-bark"
+              >
+                <option value="">Todos los dispositivos</option>
+                {filteredDispositivos.map((d) => (
+                  <option key={d.id_dispositivo} value={d.id_dispositivo}>
+                    {d.nombre} ({d.codigo})
+                  </option>
+                ))}
+              </select>
+            </div>
+
+            <div>
+              <label htmlFor="rf10-sen" className="block text-xs text-slate font-medium mb-1">
+                Sensor
+              </label>
+              <select
+                id="rf10-sen"
+                value={sensorId}
+                onChange={(e) => setSensorId(e.target.value)}
+                className="w-full px-3 py-2 rounded-[8px] bg-cream-paper border border-sage-mist text-xs text-bark"
+              >
+                <option value="">Todos los sensores</option>
+                {filteredSensores.map((s) => (
+                  <option key={s.id_sensor} value={s.id_sensor}>
+                    {s.nombre || s.identificador}{userRole === 'admin' ? ` (${s.identificador} · ${s.modelo})` : ''}
+                  </option>
+                ))}
+              </select>
+            </div>
+
+            <div>
+              <label htmlFor="rf10-fini" className="block text-xs text-slate font-medium mb-1">
+                Fecha inicial
+              </label>
+              <input
+                id="rf10-fini"
+                type="date"
+                value={fechaInicio}
+                onChange={(e) => {
+                  setFechaInicio(e.target.value);
+                  setError('');
+                }}
+                className="w-full px-3 py-2 rounded-[8px] bg-cream-paper border border-sage-mist text-xs text-bark font-mono"
+              />
+            </div>
+
+            <div>
+              <label htmlFor="rf10-ffin" className="block text-xs text-slate font-medium mb-1">
+                Fecha final
+              </label>
+              <input
+                id="rf10-ffin"
+                type="date"
+                value={fechaFin}
+                onChange={(e) => {
+                  setFechaFin(e.target.value);
+                  setError('');
+                }}
+                className="w-full px-3 py-2 rounded-[8px] bg-cream-paper border border-sage-mist text-xs text-bark font-mono"
+              />
+            </div>
           </div>
-        )}
-      </form>
+
+          <div className="flex flex-wrap items-center justify-between gap-3 pt-1">
+            <div className="flex items-center gap-2">
+              <button
+                type="submit"
+                disabled={loading}
+                className="apple-blue-pill px-5 py-2 text-xs font-semibold inline-flex items-center gap-1.5 cursor-pointer"
+              >
+                <Search className="w-3.5 h-3.5" />
+                Consultar
+              </button>
+              <button
+                type="button"
+                onClick={handleLimpiarFiltros}
+                className="px-4 py-2 rounded-[56px] bg-cream-paper border border-sage-mist text-xs text-bark hover:border-canopy inline-flex items-center gap-1.5 cursor-pointer"
+              >
+                <RotateCcw className="w-3.5 h-3.5" />
+                Limpiar filtros
+              </button>
+            </div>
+
+            <div className="flex flex-wrap items-center gap-3 text-xs text-slate">
+              {ubicacionId && (
+                <label className="inline-flex items-center gap-1.5 cursor-pointer text-bark">
+                  <input
+                    type="checkbox"
+                    checked={liveFollow}
+                    onChange={(e) => setLiveFollow(e.target.checked)}
+                    className="accent-canopy"
+                  />
+                  <span>Actualizar historial automáticamente</span>
+                </label>
+              )}
+              <label htmlFor="rf10-psize">Filas por página:</label>
+              <select
+                id="rf10-psize"
+                value={pageSize}
+                onChange={(e) => handlePageSizeChange(Number(e.target.value))}
+                className="px-2.5 py-1 rounded-[8px] bg-cream-paper border border-sage-mist text-xs text-bark font-mono"
+              >
+                <option value={10}>10</option>
+                <option value={20}>20</option>
+                <option value={50}>50</option>
+                <option value={100}>100</option>
+              </select>
+            </div>
+          </div>
+
+          {error && (
+            <div
+              role="alert"
+              className="p-3 rounded-[10px] bg-[#15803d]/10 border border-[#15803d]/40 text-xs text-[#15803d] flex items-center gap-2"
+            >
+              <AlertCircle className="w-4 h-4 shrink-0" />
+              <span>{error}</span>
+            </div>
+          )}
+        </form>
+      </ResponsiveFilters>
+
 
       {/* RF-16 y RF-17: Sección de Exportación y Descarga de Reportes Ambientales */}
       <div className="bg-sheet-white rounded-[16px] p-5 border border-sage-mist/60 space-y-3">
@@ -751,44 +755,47 @@ export const HistoricalAnalytics: React.FC<HistoricalAnalyticsProps> = React.mem
           </div>
         ) : (
           <div className="overflow-x-auto">
-            <table className="w-full text-left border-collapse text-xs">
-              <thead>
-                <tr className="bg-cream-paper text-slate font-mono uppercase tracking-wider border-b border-sage-mist/60">
-                  <th className="py-3 px-4">Fecha y hora</th>
-                  <th className="py-3 px-4">Ubicación</th>
-                  <th className="py-3 px-4">Dispositivo</th>
-                  <th className="py-3 px-4">Sensor</th>
-                  <th className="py-3 px-4 text-right">Temperatura (°C)</th>
-                  <th className="py-3 px-4 text-right">Humedad (%RH)</th>
-                  <th className="py-3 px-4 text-center">Estado Límite</th>
-                  <th className="py-3 px-4 text-center">Cambio fuera de lo normal</th>
+            <table role="table" className="simoa-records w-full text-left border-collapse text-xs">
+              <thead role="rowgroup">
+                <tr role="row" className="bg-cream-paper text-slate font-mono uppercase tracking-wider border-b border-sage-mist/60">
+                  <th scope="col" role="columnheader" className="py-3 px-4">Fecha y hora</th>
+                  <th scope="col" role="columnheader" className="py-3 px-4">Ubicación</th>
+                  <th scope="col" role="columnheader" className="py-3 px-4">Dispositivo</th>
+                  <th scope="col" role="columnheader" className="py-3 px-4">Sensor</th>
+                  <th scope="col" role="columnheader" className="py-3 px-4 text-right">Temperatura (°C)</th>
+                  <th scope="col" role="columnheader" className="py-3 px-4 text-right">Humedad (%RH)</th>
+                  <th scope="col" role="columnheader" className="py-3 px-4 text-center">Estado Límite</th>
+                  <th scope="col" role="columnheader" className="py-3 px-4 text-center">Cambio fuera de lo normal</th>
                 </tr>
               </thead>
-              <tbody>
+              <tbody role="rowgroup">
                 {result.items.map((m) => (
                   <tr
                     key={m.id_medicion}
                     className="border-b border-sage-mist/40 hover:bg-cream-paper/50 font-mono tabular-nums"
                   >
-                    <td className="py-3 px-4 text-bark whitespace-nowrap" title={`UTC: ${m.fecha_hora_utc}`}>
+                    <td data-label="Fecha y hora" role="cell" className="py-3 px-4 text-bark whitespace-nowrap" title={`UTC: ${m.fecha_hora_utc}`}>
                       {new Date(m.fecha_hora_utc).toLocaleString()}
                     </td>
-                    <td className="py-3 px-4 font-sans text-bark">
+                    <td data-label="Ubicación" role="cell" className="py-3 px-4 font-sans text-bark">
                       {m.ubicacion_nombre || m.ubicacion_id || '—'}
                     </td>
-                    <td className="py-3 px-4 font-sans text-bark">
+                    <td data-label="Dispositivo" role="cell" className="py-3 px-4 font-sans text-bark">
                       {m.dispositivo_nombre || m.dispositivo_codigo || m.dispositivo_id}
                     </td>
-                    <td className="py-3 px-4 text-slate">
-                      {m.sensor_identificador || m.sensor_id || '—'}
+                    <td data-label="Sensor" role="cell" className="py-3 px-4 text-slate">
+                      <span className="font-sans text-bark font-medium">{m.sensor_nombre || m.sensor_identificador || m.sensor_id || '—'}</span>
+                      {userRole === 'admin' && m.sensor_nombre && m.sensor_identificador && (
+                        <span className="block text-[11px] font-mono text-slate/80">{m.sensor_identificador}</span>
+                      )}
                     </td>
-                    <td className="py-3 px-4 text-right text-canopy font-semibold">
+                    <td data-label="Temperatura (°C)" role="cell" className="py-3 px-4 text-right text-canopy font-semibold">
                       {m.temperatura !== null ? `${m.temperatura.toFixed(2)} °C` : '—'}
                     </td>
-                    <td className="py-3 px-4 text-right text-bark">
+                    <td data-label="Humedad (%RH)" role="cell" className="py-3 px-4 text-right text-bark">
                       {m.humedad !== null ? `${m.humedad.toFixed(1)} %RH` : '—'}
                     </td>
-                    <td className="py-3 px-4 text-center font-sans">
+                    <td data-label="Estado Límite" role="cell" className="py-3 px-4 text-center font-sans">
                       <span
                         className={`px-2 py-0.5 rounded-[5px] text-[11px] font-semibold ${
                           m.estado_evaluacion === 'Conforme'
@@ -801,7 +808,7 @@ export const HistoricalAnalytics: React.FC<HistoricalAnalyticsProps> = React.mem
                         {m.estado_evaluacion}
                       </span>
                     </td>
-                    <td className="py-3 px-4 text-center font-sans">
+                    <td data-label="Cambio fuera de lo normal" role="cell" className="py-3 px-4 text-center font-sans">
                       {m.es_anomalia_ia || m.valor_anomalo ? (
                         <span
                           className="px-2 py-0.5 rounded-[5px] text-[11px] font-bold bg-emerald-100 text-emerald-900 border border-emerald-300 inline-flex items-center gap-1"

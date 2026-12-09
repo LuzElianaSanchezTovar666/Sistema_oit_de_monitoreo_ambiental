@@ -12,9 +12,10 @@ import pymysql
 
 from ..config import get_settings
 from ..database import db_cursor
-from ..dependencies import require_roles
+from ..dependencies import get_tenant_context, require_permission
 from ..security import hash_password
 from ..services.device_connectivity import deactivate_device, lock_device, record_contact, serialize_connectivity, utc_now
+from ..services.tenant_service import TenantContext, check_license_quota
 from .mantenimientos import MantenimientoCreateRequest, serialize_mantenimiento
 from .sensores import _SENSOR_SELECT, _serialize_sensor
 
@@ -174,8 +175,13 @@ def _normalize_mac_or_400(mac_raw: str) -> str:
     return cleaned
 
 
-def _resolve_active_ubicacion(cursor: Any, ubicacion_id: Optional[str], ubicacion_name: Optional[str]) -> Dict[str, Any]:
-    """Valida que la ubicación exista en MySQL y esté ACTIVA (RN-04)."""
+def _resolve_active_ubicacion(
+    cursor: Any,
+    organizacion_id: str,
+    ubicacion_id: Optional[str],
+    ubicacion_name: Optional[str],
+) -> Dict[str, Any]:
+    """Valida que la ubicación exista en MySQL dentro de la organización y esté ACTIVA (RN-04)."""
     uid = (ubicacion_id or "").strip()
     uname = (ubicacion_name or "").strip()
 
@@ -187,13 +193,13 @@ def _resolve_active_ubicacion(cursor: Any, ubicacion_id: Optional[str], ubicacio
 
     if uid:
         cursor.execute(
-            "SELECT ubicacion_id, nombre, codigo_area, estado FROM ubicaciones WHERE ubicacion_id = %s LIMIT 1",
-            (uid,),
+            "SELECT ubicacion_id, invernadero_id, nombre, codigo_area, estado FROM ubicaciones WHERE ubicacion_id = %s AND organizacion_id = %s LIMIT 1",
+            (uid, organizacion_id),
         )
     else:
         cursor.execute(
-            "SELECT ubicacion_id, nombre, codigo_area, estado FROM ubicaciones WHERE ubicacion_id = %s OR nombre = %s LIMIT 1",
-            (uname, uname),
+            "SELECT ubicacion_id, invernadero_id, nombre, codigo_area, estado FROM ubicaciones WHERE organizacion_id = %s AND (ubicacion_id = %s OR nombre = %s) LIMIT 1",
+            (organizacion_id, uname, uname),
         )
 
     ubi = cursor.fetchone()
@@ -238,8 +244,8 @@ def _serialize_device(row: Dict[str, Any]) -> Dict[str, Any]:
 
 _DEVICE_SELECT = """
     SELECT
-      d.id_dispositivo, d.id_usuario, d.codigo, d.nombre, d.mac_address, d.ip_address, d.tipo,
-      d.ubicacion_id, d.ubicacion, u.nombre AS ubicacion_nombre, u.codigo_area,
+      d.id_dispositivo, d.organizacion_id, d.id_usuario, d.codigo, d.nombre, d.mac_address, d.ip_address, d.tipo,
+      d.ubicacion_id, d.ubicacion, u.nombre AS ubicacion_nombre, u.codigo_area, u.invernadero_id,
       d.estado, d.firmware_version, d.observacion_tecnica, d.activo_administrativamente,
       d.estado_conectividad, d.ultimo_ping, d.fecha_cambio_conectividad, d.rssi_dbm,
       d.mqtt_client_id, d.mqtt_topic, d.mqtt_username, d.fecha_registro, d.fecha_actualizacion,
@@ -256,17 +262,31 @@ class PingSimulatorRequest(BaseModel):
 
 @router.get("/resumen-conectividad")
 def resumen_conectividad(
-    _current_user: Dict[str, Any] = Depends(
-        require_roles("Administrador", "Operador")
-    ),
+    ctx: TenantContext = Depends(get_tenant_context),
 ) -> Dict[str, Any]:
     """RF-19: Resumen global de conectividad de nodos IoT en tiempo real."""
+    conditions: List[str] = ["d.organizacion_id = %s"]
+    params: List[Any] = [ctx.organizacion_id]
+    if ctx.invernadero_ids is not None:
+        if not ctx.invernadero_ids:
+            return {
+                "online": 0, "offline": 0, "advertencia": 0, "error": 0, "pendiente": 0,
+                "inactivo": 0, "senal_debil": 0, "total_activos": 0, "total_registrados": 0,
+                "porcentaje_online": 0.0, "texto_resumen": "0 de 0 dispositivos conectados",
+            }
+        placeholders = ",".join(["%s"] * len(ctx.invernadero_ids))
+        conditions.append(f"u.invernadero_id IN ({placeholders})")
+        params.extend(sorted(ctx.invernadero_ids))
+
     with db_cursor() as cursor:
         cursor.execute(
-            """
-            SELECT id_dispositivo, estado, activo_administrativamente, estado_conectividad, ultimo_ping, rssi_dbm
-            FROM dispositivos
-            """
+            f"""
+            SELECT d.id_dispositivo, d.estado, d.activo_administrativamente, d.estado_conectividad, d.ultimo_ping, d.rssi_dbm
+            FROM dispositivos d
+            LEFT JOIN ubicaciones u ON u.ubicacion_id = d.ubicacion_id
+            WHERE {' AND '.join(conditions)}
+            """,
+            tuple(params),
         )
         rows = cursor.fetchall()
 
@@ -325,12 +345,17 @@ def list_dispositivos(
     estado: Optional[str] = Query(default=None),
     tipo: Optional[str] = Query(default=None),
     ubicacion_id: Optional[str] = Query(default=None),
-    _current_user: Dict[str, Any] = Depends(
-        require_roles("Administrador", "Operador")
-    ),
+    ctx: TenantContext = Depends(get_tenant_context),
 ) -> Dict[str, Any]:
-    conditions: List[str] = []
-    params: List[Any] = []
+    conditions: List[str] = ["d.organizacion_id = %s"]
+    params: List[Any] = [ctx.organizacion_id]
+
+    if ctx.invernadero_ids is not None:
+        if not ctx.invernadero_ids:
+            return {"items": [], "total": 0, **_check_mqtt_broker_status()}
+        placeholders = ",".join(["%s"] * len(ctx.invernadero_ids))
+        conditions.append(f"u.invernadero_id IN ({placeholders})")
+        params.extend(sorted(ctx.invernadero_ids))
 
     if search and search.strip():
         q = f"%{search.strip()}%"
@@ -346,7 +371,7 @@ def list_dispositivos(
         conditions.append("d.ubicacion_id = %s")
         params.append(ubicacion_id.strip())
 
-    where_clause = f"WHERE {' AND '.join(conditions)}" if conditions else ""
+    where_clause = f"WHERE {' AND '.join(conditions)}"
 
     with db_cursor() as cursor:
         cursor.execute(
@@ -371,23 +396,21 @@ def list_dispositivos(
 @router.get("/{id_dispositivo}")
 def get_dispositivo(
     id_dispositivo: str,
-    _current_user: Dict[str, Any] = Depends(
-        require_roles("Administrador", "Operador")
-    ),
+    ctx: TenantContext = Depends(get_tenant_context),
 ) -> Dict[str, Any]:
     with db_cursor() as cursor:
         cursor.execute(
             f"""
             {_DEVICE_SELECT}
-            WHERE d.id_dispositivo = %s
+            WHERE d.id_dispositivo = %s AND d.organizacion_id = %s
             GROUP BY d.id_dispositivo
             LIMIT 1
             """,
-            (id_dispositivo,),
+            (id_dispositivo, ctx.organizacion_id),
         )
         row = cursor.fetchone()
 
-    if row is None:
+    if row is None or not ctx.can_access_invernadero(row.get("invernadero_id")):
         raise HTTPException(
             status_code=status.HTTP_404_NOT_FOUND,
             detail="Dispositivo no encontrado.",
@@ -403,15 +426,14 @@ def get_dispositivo(
 def simular_ping_dispositivo(
     id_dispositivo: str,
     payload: PingSimulatorRequest,
-    _current_user: Dict[str, Any] = Depends(
-        require_roles("Administrador")
-    ),
+    ctx: TenantContext = Depends(get_tenant_context),
 ) -> Dict[str, Any]:
     """RF-19: Registro manual / simulación de contacto y nivel de señal RSSI."""
+    ctx.require_admin_or_support()
     now = utc_now()
     with db_cursor() as cursor:
         device = lock_device(cursor, id_dispositivo)
-        if not device:
+        if not device or device.get("organizacion_id") != ctx.organizacion_id:
             raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Dispositivo no encontrado.")
         if not device.get("activo_administrativamente"):
             raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail="Dispositivo administrativamente inactivo.")
@@ -429,7 +451,7 @@ def simular_ping_dispositivo(
 @router.post("", status_code=status.HTTP_201_CREATED)
 def create_dispositivo(
     payload: DispositivoCreateRequest,
-    current_user: Dict[str, Any] = Depends(require_roles("Administrador")),
+    ctx: TenantContext = Depends(require_permission("puede_gestionar_dispositivos")),
 ) -> Dict[str, Any]:
     mac_normalized = _normalize_mac_or_400(payload.mac_address)
 
@@ -444,7 +466,9 @@ def create_dispositivo(
 
     try:
         with db_cursor() as cursor:
-            ubi = _resolve_active_ubicacion(cursor, payload.ubicacion_id, payload.ubicacion)
+            ubi = _resolve_active_ubicacion(cursor, ctx.organizacion_id, payload.ubicacion_id, payload.ubicacion)
+            ctx.require_permission("puede_gestionar_dispositivos", ubi.get("invernadero_id"))
+            check_license_quota(cursor, ctx.organizacion_id, "dispositivos")
 
             cursor.execute(
                 "SELECT id_dispositivo FROM dispositivos WHERE mac_address = %s LIMIT 1",
@@ -459,15 +483,16 @@ def create_dispositivo(
             cursor.execute(
                 """
                 INSERT INTO dispositivos (
-                  id_dispositivo, id_usuario, codigo, nombre, mac_address, ip_address, tipo,
+                  id_dispositivo, organizacion_id, id_usuario, codigo, nombre, mac_address, ip_address, tipo,
                   ubicacion_id, ubicacion, estado, firmware_version, observacion_tecnica,
                   mqtt_client_id, mqtt_topic, mqtt_username, mqtt_password_hash, creado_por
                 )
-                VALUES (%s, %s, %s, %s, %s, %s, %s, %s, %s, 'PENDIENTE', %s, %s, %s, %s, %s, %s, %s)
+                VALUES (%s, %s, %s, %s, %s, %s, %s, %s, %s, %s, 'PENDIENTE', %s, %s, %s, %s, %s, %s, %s)
                 """,
                 (
                     device_id,
-                    int(current_user["id_usuario"]),
+                    ctx.organizacion_id,
+                    ctx.user_id,
                     codigo,
                     payload.nombre,
                     mac_normalized,
@@ -481,7 +506,7 @@ def create_dispositivo(
                     mqtt_topic,
                     mqtt_username,
                     mqtt_password_hash,
-                    current_user["correo"],
+                    ctx.correo,
                 ),
             )
 
@@ -496,8 +521,8 @@ def create_dispositivo(
                 (
                     device_id,
                     ubi["ubicacion_id"],
-                    int(current_user["id_usuario"]),
-                    current_user["correo"],
+                    ctx.user_id,
+                    ctx.correo,
                 ),
             )
 
@@ -531,15 +556,21 @@ def create_dispositivo(
 def update_dispositivo(
     id_dispositivo: str,
     payload: DispositivoUpdateRequest,
-    current_user: Dict[str, Any] = Depends(require_roles("Administrador")),
+    ctx: TenantContext = Depends(require_permission("puede_gestionar_dispositivos")),
 ) -> Dict[str, Any]:
     mac_normalized = _normalize_mac_or_400(payload.mac_address)
 
     try:
         with db_cursor() as cursor:
             cursor.execute(
-                "SELECT id_dispositivo, ubicacion_id, estado FROM dispositivos WHERE id_dispositivo = %s LIMIT 1",
-                (id_dispositivo,),
+                """
+                SELECT d.id_dispositivo, d.ubicacion_id, d.estado, u.invernadero_id
+                FROM dispositivos d
+                LEFT JOIN ubicaciones u ON u.ubicacion_id = d.ubicacion_id
+                WHERE d.id_dispositivo = %s AND d.organizacion_id = %s
+                LIMIT 1
+                """,
+                (id_dispositivo, ctx.organizacion_id),
             )
             existing = cursor.fetchone()
             if existing is None:
@@ -547,8 +578,10 @@ def update_dispositivo(
                     status_code=status.HTTP_404_NOT_FOUND,
                     detail="Dispositivo no encontrado.",
                 )
+            ctx.require_permission("puede_gestionar_dispositivos", existing.get("invernadero_id"))
 
-            ubi = _resolve_active_ubicacion(cursor, payload.ubicacion_id, payload.ubicacion)
+            ubi = _resolve_active_ubicacion(cursor, ctx.organizacion_id, payload.ubicacion_id, payload.ubicacion)
+            ctx.require_permission("puede_gestionar_dispositivos", ubi.get("invernadero_id"))
 
             cursor.execute(
                 """
@@ -603,8 +636,8 @@ def update_dispositivo(
                         id_dispositivo,
                         existing["ubicacion_id"],
                         ubi["ubicacion_id"],
-                        int(current_user["id_usuario"]),
-                        current_user["correo"],
+                        ctx.user_id,
+                        ctx.correo,
                     ),
                 )
 
@@ -629,17 +662,24 @@ def update_dispositivo(
 def assign_dispositivo_ubicacion(
     id_dispositivo: str,
     payload: DispositivoReasignarUbicacionRequest,
-    current_user: Dict[str, Any] = Depends(require_roles("Administrador")),
+    ctx: TenantContext = Depends(require_permission("puede_gestionar_dispositivos")),
 ) -> Dict[str, Any]:
     """RF-03: Asigna o reasigna la ubicación física de un dispositivo conservando historial."""
     with db_cursor() as cursor:
         cursor.execute(
-            "SELECT id_dispositivo, ubicacion_id, estado FROM dispositivos WHERE id_dispositivo = %s LIMIT 1",
-            (id_dispositivo,),
+            """
+            SELECT d.id_dispositivo, d.ubicacion_id, d.estado, u.invernadero_id
+            FROM dispositivos d
+            LEFT JOIN ubicaciones u ON u.ubicacion_id = d.ubicacion_id
+            WHERE d.id_dispositivo = %s AND d.organizacion_id = %s
+            LIMIT 1
+            """,
+            (id_dispositivo, ctx.organizacion_id),
         )
         existing = cursor.fetchone()
         if existing is None:
             raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Dispositivo no encontrado.")
+        ctx.require_permission("puede_gestionar_dispositivos", existing.get("invernadero_id"))
 
         if existing["estado"] == "INACTIVO":
             raise HTTPException(
@@ -647,7 +687,8 @@ def assign_dispositivo_ubicacion(
                 detail="Un dispositivo INACTIVO conserva su última ubicación como historial (RN-04).",
             )
 
-        ubi = _resolve_active_ubicacion(cursor, payload.ubicacion_id, None)
+        ubi = _resolve_active_ubicacion(cursor, ctx.organizacion_id, payload.ubicacion_id, None)
+        ctx.require_permission("puede_gestionar_dispositivos", ubi.get("invernadero_id"))
 
         cursor.execute(
             "UPDATE dispositivos SET ubicacion_id = %s, ubicacion = %s WHERE id_dispositivo = %s",
@@ -666,8 +707,8 @@ def assign_dispositivo_ubicacion(
                 id_dispositivo,
                 existing["ubicacion_id"],
                 ubi["ubicacion_id"],
-                int(current_user["id_usuario"]),
-                current_user["correo"],
+                ctx.user_id,
+                ctx.correo,
                 payload.motivo.strip() if payload.motivo else "Reasignación de ubicación",
             ),
         )
@@ -687,16 +728,21 @@ def assign_dispositivo_ubicacion(
 @router.get("/{id_dispositivo}/historial-ubicaciones")
 def get_dispositivo_historial_ubicaciones(
     id_dispositivo: str,
-    _current_user: Dict[str, Any] = Depends(
-        require_roles("Administrador", "Operador")
-    ),
+    ctx: TenantContext = Depends(get_tenant_context),
 ) -> Dict[str, Any]:
     with db_cursor() as cursor:
         cursor.execute(
-            "SELECT id_dispositivo FROM dispositivos WHERE id_dispositivo = %s LIMIT 1",
-            (id_dispositivo,),
+            """
+            SELECT d.id_dispositivo, u.invernadero_id
+            FROM dispositivos d
+            LEFT JOIN ubicaciones u ON u.ubicacion_id = d.ubicacion_id
+            WHERE d.id_dispositivo = %s AND d.organizacion_id = %s
+            LIMIT 1
+            """,
+            (id_dispositivo, ctx.organizacion_id),
         )
-        if cursor.fetchone() is None:
+        dev_row = cursor.fetchone()
+        if dev_row is None or not ctx.can_access_invernadero(dev_row.get("invernadero_id")):
             raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Dispositivo no encontrado.")
 
         cursor.execute(
@@ -736,15 +782,18 @@ def get_dispositivo_historial_ubicaciones(
 @router.patch("/{id_dispositivo}/desactivar")
 def deactivate_dispositivo(
     id_dispositivo: str,
-    _current_user: Dict[str, Any] = Depends(require_roles("Administrador")),
+    ctx: TenantContext = Depends(require_permission("puede_gestionar_dispositivos")),
 ) -> Dict[str, Any]:
     with db_cursor() as cursor:
         row = lock_device(cursor, id_dispositivo)
-        if row is None:
+        if row is None or row.get("organizacion_id") != ctx.organizacion_id:
             raise HTTPException(
                 status_code=status.HTTP_404_NOT_FOUND,
                 detail="Dispositivo no encontrado.",
             )
+        cursor.execute("SELECT invernadero_id FROM ubicaciones WHERE ubicacion_id = %s LIMIT 1", (row.get("ubicacion_id"),))
+        ubi = cursor.fetchone()
+        ctx.require_permission("puede_gestionar_dispositivos", ubi.get("invernadero_id") if ubi else None)
 
         deactivate_device(cursor, row)
 
@@ -763,16 +812,19 @@ def deactivate_dispositivo(
 @router.delete("/{id_dispositivo}")
 def delete_dispositivo_rn03(
     id_dispositivo: str,
-    _current_user: Dict[str, Any] = Depends(require_roles("Administrador")),
+    ctx: TenantContext = Depends(require_permission("puede_gestionar_dispositivos")),
 ) -> Dict[str, Any]:
     """RN-03: Impide la eliminación física cuando existe historial de mediciones."""
     with db_cursor() as cursor:
         device = lock_device(cursor, id_dispositivo)
-        if device is None:
+        if device is None or device.get("organizacion_id") != ctx.organizacion_id:
             raise HTTPException(
                 status_code=status.HTTP_404_NOT_FOUND,
                 detail="Dispositivo no encontrado.",
             )
+        cursor.execute("SELECT invernadero_id FROM ubicaciones WHERE ubicacion_id = %s LIMIT 1", (device.get("ubicacion_id"),))
+        ubi = cursor.fetchone()
+        ctx.require_permission("puede_gestionar_dispositivos", ubi.get("invernadero_id") if ubi else None)
 
         cursor.execute(
             "SELECT COUNT(*) AS cnt FROM mediciones WHERE dispositivo_id = %s",
@@ -806,15 +858,14 @@ def delete_dispositivo_rn03(
 @router.get("/{id_dispositivo}/ficha-tecnica")
 def get_ficha_tecnica(
     id_dispositivo: str,
-    current_user: Dict[str, Any] = Depends(
-        require_roles("Administrador")
-    ),
+    ctx: TenantContext = Depends(get_tenant_context),
 ) -> Dict[str, Any]:
     """RF-20: Consulta consolidada de la ficha técnica, hardware, conectividad, sensores y mantenimientos."""
+    ctx.require_admin_or_support()
     with db_cursor() as cursor:
         cursor.execute(
-            f"{_DEVICE_SELECT} WHERE d.id_dispositivo = %s GROUP BY d.id_dispositivo LIMIT 1",
-            (id_dispositivo,),
+            f"{_DEVICE_SELECT} WHERE d.id_dispositivo = %s AND d.organizacion_id = %s GROUP BY d.id_dispositivo LIMIT 1",
+            (id_dispositivo, ctx.organizacion_id),
         )
         dev_row = cursor.fetchone()
         if not dev_row:
@@ -886,8 +937,8 @@ def get_ficha_tecnica(
     # 5. Conectividad en tiempo real (RF-15 y RF-19)
     conectividad_info = serialize_connectivity(dev_row, utc_now())
 
-    user_role = current_user.get("rol", "")
-    puede_editar = user_role in ("Administrador", "Técnico")
+    user_role = ctx.rol
+    puede_editar = ctx.has_permission("puede_gestionar_dispositivos", dev_row.get("invernadero_id"))
 
     return {
         "dispositivo": _serialize_device(dev_row),
@@ -913,18 +964,24 @@ def get_ficha_tecnica(
 @router.get("/{id_dispositivo}/mantenimientos")
 def list_dispositivo_mantenimientos(
     id_dispositivo: str,
-    _current_user: Dict[str, Any] = Depends(
-        require_roles("Administrador")
-    ),
+    ctx: TenantContext = Depends(get_tenant_context),
 ) -> Dict[str, Any]:
     """Consulta el historial de intervenciones técnicas específico de un dispositivo."""
+    if ctx.is_operator and not ctx.has_permission("puede_registrar_mantenimientos"):
+        raise HTTPException(status_code=status.HTTP_403_FORBIDDEN, detail="Sin permiso.")
     with db_cursor() as cursor:
         cursor.execute(
-            "SELECT id_dispositivo, nombre, codigo FROM dispositivos WHERE id_dispositivo = %s LIMIT 1",
-            (id_dispositivo,),
+            """
+            SELECT d.id_dispositivo, d.nombre, d.codigo, u.invernadero_id
+            FROM dispositivos d
+            LEFT JOIN ubicaciones u ON u.ubicacion_id = d.ubicacion_id
+            WHERE d.id_dispositivo = %s AND d.organizacion_id = %s
+            LIMIT 1
+            """,
+            (id_dispositivo, ctx.organizacion_id),
         )
         dev = cursor.fetchone()
-        if not dev:
+        if not dev or not ctx.can_access_invernadero(dev.get("invernadero_id")):
             raise HTTPException(
                 status_code=status.HTTP_404_NOT_FOUND,
                 detail=f"Dispositivo '{id_dispositivo}' no encontrado.",
@@ -953,30 +1010,36 @@ def list_dispositivo_mantenimientos(
 def create_dispositivo_mantenimiento(
     id_dispositivo: str,
     payload: MantenimientoCreateRequest,
-    current_user: Dict[str, Any] = Depends(
-        require_roles("Administrador")
-    ),
+    ctx: TenantContext = Depends(get_tenant_context),
 ) -> Dict[str, Any]:
-    """RN-22: Solo Administrador y Técnico pueden registrar mantenimientos para este nodo."""
+    """RN-22: Solo Administrador o Operador autorizado puede registrar mantenimientos para este nodo."""
     now = utc_now()
     fecha_int = payload.fecha_intervencion or now
     mnt_id = f"mnt-{uuid.uuid4().hex[:8]}"
 
     with db_cursor() as cursor:
         cursor.execute(
-            "SELECT id_dispositivo FROM dispositivos WHERE id_dispositivo = %s",
-            (id_dispositivo,),
+            """
+            SELECT d.id_dispositivo, u.invernadero_id
+            FROM dispositivos d
+            LEFT JOIN ubicaciones u ON u.ubicacion_id = d.ubicacion_id
+            WHERE d.id_dispositivo = %s AND d.organizacion_id = %s
+            LIMIT 1
+            """,
+            (id_dispositivo, ctx.organizacion_id),
         )
-        if not cursor.fetchone():
+        dev_row = cursor.fetchone()
+        if not dev_row:
             raise HTTPException(
                 status_code=status.HTTP_404_NOT_FOUND,
                 detail=f"Dispositivo '{id_dispositivo}' no encontrado.",
             )
+        ctx.require_permission("puede_registrar_mantenimientos", dev_row.get("invernadero_id"))
 
         if payload.sensor_id:
             cursor.execute(
-                "SELECT id_sensor FROM sensores WHERE id_sensor = %s AND dispositivo_id = %s",
-                (payload.sensor_id, id_dispositivo),
+                "SELECT id_sensor FROM sensores WHERE id_sensor = %s AND dispositivo_id = %s AND organizacion_id = %s",
+                (payload.sensor_id, id_dispositivo, ctx.organizacion_id),
             )
             if not cursor.fetchone():
                 raise HTTPException(
@@ -986,8 +1049,8 @@ def create_dispositivo_mantenimiento(
 
         if payload.id_alerta_relacionada:
             cursor.execute(
-                "SELECT id_alerta FROM alertas WHERE id_alerta = %s",
-                (payload.id_alerta_relacionada,),
+                "SELECT id_alerta FROM alertas WHERE id_alerta = %s AND organizacion_id = %s",
+                (payload.id_alerta_relacionada, ctx.organizacion_id),
             )
             if not cursor.fetchone():
                 raise HTTPException(
@@ -998,18 +1061,19 @@ def create_dispositivo_mantenimiento(
         cursor.execute(
             """
             INSERT INTO mantenimientos (
-                id_mantenimiento, dispositivo_id, sensor_id, id_usuario_responsable,
+                id_mantenimiento, organizacion_id, dispositivo_id, sensor_id, id_usuario_responsable,
                 tecnico_nombre, tipo_mantenimiento, fecha_intervencion, descripcion,
                 actividades_realizadas, resultado, observaciones, proxima_fecha_sugerida,
                 costo_estimado_usd, id_alerta_relacionada, estado, fecha_registro
-            ) VALUES (%s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s)
+            ) VALUES (%s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s)
             """,
             (
                 mnt_id,
+                ctx.organizacion_id,
                 id_dispositivo,
                 payload.sensor_id,
-                int(current_user["id_usuario"]),
-                current_user.get("nombre") or "Técnico SIMOA",
+                ctx.user_id,
+                ctx.nombre or ctx.correo,
                 payload.tipo_mantenimiento,
                 fecha_int,
                 payload.descripcion.strip(),
@@ -1037,16 +1101,15 @@ def create_dispositivo_mantenimiento(
 def patch_dispositivo_tecnico(
     id_dispositivo: str,
     payload: DispositivoPatchTechnicalRequest,
-    current_user: Dict[str, Any] = Depends(
-        require_roles("Administrador")
-    ),
+    ctx: TenantContext = Depends(get_tenant_context),
 ) -> Dict[str, Any]:
-    """RN-22: Modificación de parámetros técnicos restringida a Administrador y Técnico.
+    """RN-22: Modificación de parámetros técnicos restringida a Administrador.
     Protege la clave primaria, código y credenciales MQTT."""
+    ctx.require_admin_or_support()
     with db_cursor() as cursor:
         cursor.execute(
-            "SELECT id_dispositivo, nombre, firmware_version, ubicacion_id, ubicacion, ip_address, observacion_tecnica FROM dispositivos WHERE id_dispositivo = %s LIMIT 1",
-            (id_dispositivo,),
+            "SELECT id_dispositivo, nombre, firmware_version, ubicacion_id, ubicacion, ip_address, observacion_tecnica FROM dispositivos WHERE id_dispositivo = %s AND organizacion_id = %s LIMIT 1",
+            (id_dispositivo, ctx.organizacion_id),
         )
         existing = cursor.fetchone()
         if not existing:
@@ -1064,7 +1127,7 @@ def patch_dispositivo_tecnico(
         new_ubi_name = existing["ubicacion"]
 
         if payload.ubicacion_id and payload.ubicacion_id != existing["ubicacion_id"]:
-            ubi = _resolve_active_ubicacion(cursor, payload.ubicacion_id, None)
+            ubi = _resolve_active_ubicacion(cursor, ctx.organizacion_id, payload.ubicacion_id, None)
             new_ubi_id = ubi["ubicacion_id"]
             new_ubi_name = ubi["nombre"]
 
@@ -1080,8 +1143,8 @@ def patch_dispositivo_tecnico(
                     id_dispositivo,
                     existing["ubicacion_id"],
                     new_ubi_id,
-                    int(current_user["id_usuario"]),
-                    current_user["correo"],
+                    ctx.user_id,
+                    ctx.correo,
                 ),
             )
 

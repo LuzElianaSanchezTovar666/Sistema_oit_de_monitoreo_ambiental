@@ -174,10 +174,11 @@ SIMOA es un sistema híbrido ciberfísico autónomo compuesto por tres subsistem
 
 | Perfil de Usuario | Nivel Técnico | Responsabilidades en SIMOA |
 | :--- | :--- | :--- |
-| **Administrador** | Alto | Gestión completa del sistema: administración de usuarios y roles, zonas, dispositivos físicos/virtuales, sensores, configuración de umbrales críticos, control de simuladores y MQTT, gestión de mantenimiento técnico (RF-20), alertas, análisis inteligente (incluido reentrenamiento IA), historial y reportes. |
-| **Operador** | Medio / Básico | Interfaz agrícola simplificada enfocada en el cultivo: consulta en tiempo real de temperatura y humedad en *Mi invernadero*, interpretación sencilla del análisis inteligente integrado, visualización y atención de *Mis alertas*, consulta del *Historial ambiental* (CSV) y generación/descarga de *Reportes* ambientales (RF-16). |
+| **Superadministrador** | Plataforma | Gestiona organizaciones, licencias y auditoría de plataforma. Para consultar datos operativos necesita una autorización temporal de soporte y actúa dentro de su alcance. |
+| **Administrador** | Organización | Gestiona usuarios, zonas, dispositivos, sensores, umbrales, mantenimiento, alertas, analítica y reportes de su organización. El simulador está habilitado en la organización demo. |
+| **Operador** | Invernaderos asignados | Consulta temperatura y humedad, atiende alertas, revisa el histórico y descarga reportes según los permisos otorgados en cada invernadero. |
 
-> **Nota de consolidación RBAC (MySQL 8.4 — Migraciones `020` y `021`):** Los perfiles previos *Técnico de Mantenimiento* y *Supervisor* fueron consolidados en los dos perfiles definitivos (**Administrador** y **Operador**) manteniendo íntegros los 20 Requerimientos Funcionales (`RF-01` a `RF-20`), las Historias de Usuario (`HU-01` a `HU-13`) y los Casos de Uso (`CU-01` a `CU-13`). Se incorporó además la tabla `preferencias_usuario` (`id_usuario`, `tema`, `zona_preferida_id`, `preferencias_visualizacion`, `fecha_actualizacion`) en el DER y Diccionario de Datos para persistencia multidispositivo de apariencia y zona preferida, así como `usuarios.token_version` para invalidación inmediata de sesiones tras cambios de permisos.
+Las migraciones `023` y `024` incorporan las organizaciones, el perfil de plataforma, las asignaciones por invernadero y las sesiones de soporte. La tabla anterior refleja el control de acceso vigente. Los diagramas y referencias a actores de etapas anteriores se conservan como historial del diseño. El [informe del Sprint 4](INFORME_SPRINT_04.md) recoge la validación de aislamiento y permisos.
 
 ### 2.3 Restricciones Técnicas y Operativas
 - **Tiempo de entrega:** 4 semanas estrictas según cronograma Scrum.
@@ -424,7 +425,7 @@ A continuación se presenta un diagrama UML individual por cada una de las 13 hi
 | **¿Crítico?:** | Sí |
 | **Prioridad:** | Alta |
 | **Requerimientos asociados:** | RF-02, RF-05, RF-12, RF-13 |
-| **Descripción:** | El sistema debe validar la identidad del usuario mediante correo electrónico y contraseña encriptada, generando un Token JWT firmado que delimita sus privilegios según el rol asignado (Administrador, Operador, Técnico o Supervisor). |
+| **Descripción:** | El sistema valida la identidad con el correo electrónico y una contraseña almacenada mediante hash bcrypt. Emite un JWT firmado y comprueba los permisos según el perfil vigente, el ámbito de organización e invernadero y la autorización de soporte cuando corresponda. |
 | **Entradas:** | Correo electrónico, Contraseña en texto plano. |
 | **Salidas:** | Token JWT de acceso, datos del perfil (nombre, rol), mensaje de confirmación o error de autenticación. |
 | **Flujo Principal:** | 1. El usuario accede a la pantalla de Login e ingresa credenciales.<br>2. El sistema consulta la base de datos y compara el hash bcrypt.<br>3. Al autenticar con éxito, se genera el JWT con vigencia de 8 horas.<br>4. El frontend almacena el token y redirige al Dashboard correspondiente. |

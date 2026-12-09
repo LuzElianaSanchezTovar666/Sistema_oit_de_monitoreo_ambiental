@@ -33,15 +33,28 @@ def _ensure_user_and_login(client: TestClient, email: str, rol: str, nombre: str
         if cursor.fetchone() is None:
             cursor.execute(
                 """
-                INSERT INTO usuarios (nombre, correo, password_hash, rol, estado)
-                VALUES (%s, %s, %s, %s, 'activo')
+                INSERT INTO usuarios (nombre, correo, password_hash, rol, organizacion_id, estado)
+                VALUES (%s, %s, %s, %s, 'org-simoa-demo', 'activo')
                 """,
                 (nombre, email, pwd_hash, rol),
             )
         else:
             cursor.execute(
-                "UPDATE usuarios SET nombre = %s, password_hash = %s, rol = %s, estado = 'activo' WHERE correo = %s",
+                "UPDATE usuarios SET nombre = %s, password_hash = %s, rol = %s, organizacion_id = 'org-simoa-demo', estado = 'activo' WHERE correo = %s",
                 (nombre, pwd_hash, rol, email),
+            )
+        if rol == "Operador":
+            cursor.execute(
+                """
+                INSERT INTO usuarios_invernaderos (
+                    id_usuario, invernadero_id, puede_consultar_estado,
+                    puede_atender_avisos, puede_consultar_historiales, puede_descargar_informes
+                )
+                SELECT id_usuario, 'inv-simoa-demo-01', 0, 0, 0, 1
+                FROM usuarios WHERE correo = %s
+                ON DUPLICATE KEY UPDATE puede_descargar_informes = 1
+                """,
+                (email,),
             )
     res = client.post("/api/auth/login", json={"correo": email, "password": pwd})
     assert res.status_code == 200, res.text
@@ -183,7 +196,7 @@ def test_csv_export_structure_bom_and_injection(rf17_test_context):
 
 def test_csv_export_date_validation_400():
     client = TestClient(app)
-    _ensure_user_and_login(client, "supervisor_rf17@simoa.com", "Supervisor", "Super RF17")
+    _ensure_user_and_login(client, "operador_csv17@simoa.com", "Operador", "Operador RF17")
 
     resp = client.post(
         "/api/mediciones/exportar/csv",
@@ -195,7 +208,7 @@ def test_csv_export_date_validation_400():
 
 def test_csv_export_empty_dataset_404():
     client = TestClient(app)
-    _ensure_user_and_login(client, "tecnico_rf17@simoa.com", "Técnico", "Tec RF17")
+    _ensure_user_and_login(client, "operador_empty17@simoa.com", "Operador", "Operador Empty RF17")
 
     resp = client.post(
         "/api/mediciones/exportar/csv",

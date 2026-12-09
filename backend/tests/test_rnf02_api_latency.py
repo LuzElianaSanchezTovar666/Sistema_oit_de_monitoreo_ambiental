@@ -38,8 +38,8 @@ def setup_rnf02():
         cursor.execute("DELETE FROM usuarios WHERE correo = %s", (BENCH_USER_EMAIL,))
         cursor.execute(
             """
-            INSERT INTO usuarios (nombre, correo, password_hash, rol, estado)
-            VALUES ('Admin Bench RNF02', %s, %s, 'Administrador', 'activo')
+            INSERT INTO usuarios (nombre, correo, password_hash, rol, organizacion_id, estado)
+            VALUES ('Admin Bench RNF02', %s, %s, 'Administrador', 'org-simoa-demo', 'activo')
             """,
             (BENCH_USER_EMAIL, hash_password("BenchPass123!")),
         )
@@ -50,7 +50,12 @@ def setup_rnf02():
 
 
 def _get_auth_headers() -> dict:
-    token, _, _ = create_access_token(user_id=_BENCH_USER_ID, rol="Administrador", correo=BENCH_USER_EMAIL)
+    token, _, _ = create_access_token(
+        user_id=_BENCH_USER_ID,
+        rol="Administrador",
+        correo=BENCH_USER_EMAIL,
+        organizacion_id="org-simoa-demo",
+    )
     return {"Authorization": f"Bearer {token}"}
 
 

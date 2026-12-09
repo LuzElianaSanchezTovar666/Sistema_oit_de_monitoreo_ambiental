@@ -103,8 +103,10 @@ def test_rnf11_mqtt_dlq_isolates_corrupted_messages():
             self.payload = payload
             self.retain = False
 
+    import os
+    dev_ns = os.environ.get("SIMOA_MQTT_DEVICE_NS", "dispositivos")
     # 1. Enviar mensaje con JSON corrupto
-    corrupt_msg = FakeMqttMessage("simoa/dispositivos/ESP32-INV-01/telemetria", b"{not a json at all---")
+    corrupt_msg = FakeMqttMessage(f"simoa/{dev_ns}/ESP32-INV-01/telemetria", b"{not a json at all---")
     initial_dlq = service.dlq_queue.qsize()
 
     service._on_message(None, None, corrupt_msg)
@@ -113,4 +115,4 @@ def test_rnf11_mqtt_dlq_isolates_corrupted_messages():
     assert service.dlq_queue.qsize() == initial_dlq + 1
     rejected: RejectedMqttRecord = service.dlq_queue.get_nowait()
     assert rejected.motivo == "JSON_MALFORMADO"
-    assert "simoa/dispositivos/ESP32-INV-01" in rejected.topico
+    assert f"simoa/{dev_ns}/ESP32-INV-01" in rejected.topico

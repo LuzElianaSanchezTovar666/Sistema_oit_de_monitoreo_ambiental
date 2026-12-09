@@ -1,6 +1,7 @@
 export interface AiDiagnosticDTO {
   sensor_id: string;
   sensor_identificador: string;
+  sensor_nombre?: string | null;
   ubicacion_id?: string | null;
   ubicacion_nombre: string;
   dispositivo_id?: string | null;

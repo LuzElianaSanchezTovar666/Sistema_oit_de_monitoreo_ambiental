@@ -10,6 +10,7 @@ export interface BackendAlertaDTO {
   ubicacion_nombre?: string | null;
   dispositivo_nombre?: string | null;
   sensor_identificador?: string | null;
+  sensor_nombre?: string | null;
   sensor_modelo?: string | null;
   tipo: string;
   variable: 'temperatura' | 'humedad' | 'conexion';
@@ -39,6 +40,7 @@ export interface LiveAlertRecord extends Alerta {
   ubicacion_nombre?: string | null;
   dispositivo_nombre?: string | null;
   sensor_identificador?: string | null;
+  sensor_nombre?: string | null;
   sensor_modelo?: string | null;
   usuario_responsable_correo?: string | null;
   usuario_responsable_nombre?: string | null;
@@ -231,6 +233,7 @@ export function mapBackendAlertaToUi(dto: BackendAlertaDTO): LiveAlertRecord {
     ubicacion_nombre: dto.ubicacion_nombre,
     dispositivo_nombre: dto.dispositivo_nombre,
     sensor_identificador: dto.sensor_identificador,
+    sensor_nombre: dto.sensor_nombre || dto.sensor_identificador,
     sensor_modelo: dto.sensor_modelo,
     tipo: (dto.tipo as Alerta['tipo']) || 'LIMITE_SUPERADO',
     mensaje: dto.mensaje,
