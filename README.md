@@ -7,15 +7,20 @@ Plataforma web de monitoreo ambiental exclusiva para invernaderos y sus zonas in
 ## Requisitos previos
 
 - **Docker Desktop / Docker Engine** con **Docker Compose v2** (entorno oficial con **MySQL 8.4** en el proyecto `sistema_oit_de_monitoreo_ambiental`, puerto externo `3307` e interno `db:3306`).
-- Perfiles oficiales RBAC: **Administrador** (gestión integral, mantenimiento, usuarios, simuladores y umbrales) y **Operador** (interfaz agrícola exclusiva: *Mi invernadero*, *Mis alertas*, *Historial ambiental* y *Reportes*).
 - Opcional para desarrollo o pruebas locales fuera de contenedores: **Node.js** 20+, **npm** 10+, **Python** 3.11+ y **MySQL 8.4**.
+
+## Perfiles de acceso
+
+- **Superadministrador**. Gestiona organizaciones y licencias desde la consola de plataforma. El acceso a los datos de una organización requiere una autorización temporal de soporte.
+- **Administrador**. Gestiona los usuarios, el inventario, el mantenimiento, los simuladores y los umbrales de su organización.
+- **Operador**. Accede a *Mi invernadero*, *Mis alertas*, *Historial ambiental* y *Reportes* según los permisos asignados en cada invernadero.
 
 ---
 
 ## Configuración de Base de Datos y Entorno
 
 1. Copia `.env.example` a `.env` en la raíz del proyecto y define tus valores reales (sin subir `.env` al repositorio):
-   - `DB_NAME=simoa`, `DB_USER=root`, `DB_PASSWORD`
+   - `DB_NAME=simoa`, `DB_USER=root` y `DB_PASSWORD` con un valor no vacío. Para el volumen existente, conserva la contraseña de `root` que ya usa MySQL. En una instalación nueva, define una contraseña propia antes del primer arranque.
    - `JWT_SECRET_KEY` (clave aleatoria secreta de al menos 32 caracteres)
    - `MQTT_USERNAME`, `MQTT_PASSWORD` (credenciales internas de ingestión del backend)
    - `NODERED_MQTT_USER`, `NODERED_MQTT_PASS` (credenciales del simulador Node-RED con ACL de publicación)
@@ -31,27 +36,30 @@ Plataforma web de monitoreo ambiental exclusiva para invernaderos y sus zonas in
 
 Desde la raíz del proyecto:
 
-\\ash
-cp .env.example .env   # en Windows CMD: copy .env.example .env
+```bash
 docker compose -p sistema_oit_de_monitoreo_ambiental up -d --build
-\
+```
+
 Comandos operativos frecuentes:
 
-\\ash
+```bash
 # Ver estado y healthchecks de los 5 servicios
 docker compose ps
 
-# Consultar registros en tiempo real (o de un servicio específico: backend, node-red, mosquitto, db, frontend)
+# Consultar los registros en tiempo real
 docker compose logs -f
 docker compose logs -f backend node-red mosquitto
 
-# Detener servicios conservando los volúmenes persistentes (NO usar -v para no borrar datos)
+# Detener servicios conservando los volúmenes persistentes (omite -v)
 docker compose stop
 docker compose down
-\
-Abre la interfaz en [http://localhost:3000](http://localhost:3000) y la documentación de FastAPI en [http://localhost:8000/docs](http://localhost:8000/docs). El frontend usa el proxy HTTP/SSE de Vite apuntando internamente a \http://backend:8000\, FastAPI ejecuta las migraciones al arrancar y activa automáticamente la simulación continua de sensores virtuales cada 15 segundos mediante ode-red\ y \mosquitto\.
+```
 
-Docker Compose conserva los datos en los volúmenes persistentes \mariadb-data\, \mosquitto-data\, odered-data\ y \ackend-data\. La primera vez, si aún no existe el administrador configurado en \.env\, créalo con \docker compose exec backend python -m app.seed_admin\. Usa \SIMOA_WEB_PORT\ o \SIMOA_API_PORT\ en \.env\ si los puertos À0\ u \8000\ están ocupados en el equipo anfitrión.
+Abre la interfaz en [http://localhost:3000](http://localhost:3000) y la documentación de FastAPI en [http://localhost:8000/docs](http://localhost:8000/docs). El frontend usa el proxy HTTP/SSE de Vite hacia `http://backend:8000`. FastAPI ejecuta las migraciones al arrancar y activa automáticamente la simulación continua de sensores virtuales cada 15 segundos mediante Node-RED y Mosquitto.
+
+MySQL conserva sus datos en el volumen externo `sistema_oit_de_monitoreo_ambiental_mysql-data`. Los demás volúmenes persistentes son `mosquitto-data`, `nodered-data` y `backend-data`. Cambiar `DB_PASSWORD` en `.env` no cambia la contraseña de una base ya inicializada. Si una instalación existente usa una contraseña vacía, conserva los servicios en ejecución y coordina el cambio de credencial antes de aplicar la nueva configuración.
+
+La primera vez, si aún no existe el Administrador configurado en `.env`, créalo con `docker compose exec backend python -m app.seed_admin`. Usa `SIMOA_WEB_PORT` o `SIMOA_API_PORT` si los puertos `3000` u `8000` están ocupados en el equipo anfitrión.
 
 Los cambios guardados en ubicaciones, dispositivos, sensores, umbrales, mantenimientos y alertas se reflejan en las pantallas que consumen esos datos. La interfaz consulta `GET /api/cambios` cada 3,5 segundos mientras la pestaña está visible. MySQL publica los cambios de los catálogos al confirmar cada transacción, incluso si la modificación se hizo por SQL. El historial sigue los registros nuevos de MySQL con **Actualizar historial automáticamente**.
 
@@ -79,7 +87,7 @@ python -m venv .venv
 ### 3. Frontend (React + Vite)
 
 ```cmd
-npm install
+npm ci
 npm run dev
 ```
 
@@ -129,7 +137,7 @@ En Swagger, ejecuta `POST /api/auth/login` con tu correo y contraseña. Copia el
 | Dispositivos | `POST /api/dispositivos` | `GET /api/dispositivos`, `GET /api/dispositivos/{id_dispositivo}` | `PUT /api/dispositivos/{id_dispositivo}` | `PATCH /api/dispositivos/{id_dispositivo}/desactivar`. `DELETE /api/dispositivos/{id_dispositivo}` aplica la regla RN-03. |
 | Sensores | `POST /api/sensores` | `GET /api/sensores`, `GET /api/sensores/{id_sensor}` | `PUT /api/sensores/{id_sensor}` | `PATCH /api/sensores/{id_sensor}/estado` con estado `INACTIVO` |
 
-Los cuatro roles pueden consultar el inventario. Las altas, actualizaciones y bajas de la tabla requieren el rol **Administrador**. El Administrador y el Técnico también pueden modificar los campos técnicos admitidos por `PATCH /api/dispositivos/{id_dispositivo}`. La baja cambia el estado y conserva el historial. `DELETE /api/dispositivos/{id_dispositivo}` aplica una baja lógica si el dispositivo carece de mediciones asociadas y devuelve `409` cuando hay historial de mediciones. Registra los recursos en el orden ubicación, dispositivo y sensor.
+El **Administrador** gestiona el inventario de su organización. El **Operador** puede consultar y gestionar recursos de los invernaderos asignados según sus permisos. El **Superadministrador** accede al inventario dentro del alcance de una sesión de soporte autorizada. `PATCH /api/dispositivos/{id_dispositivo}` requiere ser Administrador o tener una sesión de soporte completo. La baja cambia el estado y conserva el historial. `DELETE /api/dispositivos/{id_dispositivo}` aplica una baja lógica si el dispositivo carece de mediciones asociadas y devuelve `409` cuando hay historial de mediciones. Registra los recursos en el orden ubicación, dispositivo y sensor.
 
 ### Telemetría, alertas y reportes
 
@@ -149,12 +157,14 @@ Los cuatro roles pueden consultar el inventario. Las altas, actualizaciones y ba
 | GET | `/api/ia/diagnostico`, `/api/ia/metricas` | Consulta diagnósticos de anomalías y métricas del modelo. |
 | GET | `/api/alertas`, `/api/alertas/{alerta_id}/historial` | Consulta las alertas ambientales y su bitácora. |
 | PATCH | `/api/alertas/{alerta_id}/estado` | Actualiza la atención de una alerta según las reglas del módulo. |
-| GET, POST | `/api/reportes/ambientales` | Descarga reportes PDF o Excel. Disponible para Administrador y Operador. |
-| GET, POST | `/api/mantenimientos` | Consulta y registro de intervenciones técnicas. Exclusivo de Administrador. |
+| GET, POST | `/api/reportes/ambientales` | Descarga reportes PDF o Excel con el permiso correspondiente. |
+| GET, POST | `/api/mantenimientos` | Consulta y registro de intervenciones de mantenimiento según el alcance y los permisos de la sesión. |
 
 ---
 
 ## Pruebas automatizadas
+
+El [informe del Sprint 4](docs/INFORME_SPRINT_04.md) reúne los resultados de validación, las evidencias del MVP y el guion de sustentación.
 
 - **Backend (`pytest` sobre `simoa_test`):** las pruebas están protegidas por `backend/tests/conftest.py`, que fuerza el uso de `DB_NAME=simoa_test` y bloquea cualquier ejecución destructiva sobre la base principal `simoa`. Siembra y limpia sus propios registros de prueba.
   ```bash

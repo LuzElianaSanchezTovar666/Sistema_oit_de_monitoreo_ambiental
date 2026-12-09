@@ -205,7 +205,7 @@ export const SuperadminPlatformView: React.FC<SuperadminPlatformViewProps> = ({ 
   return (
     <div className="space-y-6">
       {/* Banner de aislamiento */}
-      <div className="rounded-2xl border border-[#C8E6C9] dark:border-[#35483C] bg-white dark:bg-[#1D2B23] p-5 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
+      <div className="rounded-2xl border border-[#C8E6C9] dark:border-[#35483C] bg-white dark:bg-[#1D2B23] p-5 flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4">
         <div className="flex items-start gap-3">
           <div className="p-2.5 rounded-xl bg-[#E8F5E9] dark:bg-[#24372C] text-[#164734] dark:text-[#A8C58F]">
             <ShieldCheck className="w-5 h-5" />
@@ -219,7 +219,7 @@ export const SuperadminPlatformView: React.FC<SuperadminPlatformViewProps> = ({ 
             </p>
           </div>
         </div>
-        <div className="flex items-center gap-2 shrink-0">
+        <div className="flex flex-wrap items-center gap-2 shrink-0">
           <button
             type="button"
             onClick={() => void loadAll()}

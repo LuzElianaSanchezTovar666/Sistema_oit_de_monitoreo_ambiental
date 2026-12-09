@@ -113,10 +113,10 @@ export const Navbar: React.FC<NavbarProps> = ({
           <button
             onClick={onBackToLanding}
             title="Volver a la página principal SIMOA"
-            className="flex items-center gap-2.5 focus:outline-none cursor-pointer group shrink-0"
+            className="flex min-w-0 items-center gap-2.5 focus:outline-none cursor-pointer group sm:shrink-0"
           >
             <SimoaLogo
-              className="w-[clamp(4.375rem,22vw,7.875rem)] sm:w-[144px] h-auto object-contain transition-transform duration-150 group-hover:scale-[1.02]"
+              className="w-[clamp(4.375rem,22vw,7.875rem)] sm:w-[144px] max-w-full h-auto object-contain transition-transform duration-150 group-hover:scale-[1.02]"
             />
           </button>
 
